@@ -1,0 +1,22 @@
+---
+title: "video_transform_failed"
+description: "The video could not be converted into a format the platform accepts."
+---
+
+The video could not be converted into a format the platform accepts.
+
+## When it happens
+
+On `POST /media`, a video that doesn’t meet a platform’s format requirements (container, codec, pixel format, frame rate or audio) is converted before it is checked. This code means the conversion failed, usually because of an unusual codec or a partly corrupt file. Returned as the asset’s `error`.
+
+## How to resolve
+
+Re-export the original as a standard MP4 (H.264 video / AAC audio) and re-upload. Show your user: "We couldn’t process this video — please re-export it as an MP4."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `video_transform_failed` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

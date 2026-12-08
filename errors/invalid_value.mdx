@@ -1,0 +1,22 @@
+---
+title: "invalid_value"
+description: "A field holds a value outside its allowed set."
+---
+
+A field holds a value outside its allowed set.
+
+## When it happens
+
+A field that takes one of a fixed set of values (an enum, a literal, or a variant’s `platform`) got another value. `allowed` lists the accepted values. Returned as an item of a `validation_failed` problem’s `errors[]`.
+
+## How to resolve
+
+Send one of the values in `allowed` (they are case-sensitive), then resend.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `invalid_value` |
+| Channel | Transport — HTTP 422 problem response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

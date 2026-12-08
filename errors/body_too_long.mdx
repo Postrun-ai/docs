@@ -1,17 +1,17 @@
 ---
 title: "body_too_long"
-description: "The post body exceeds the platform’s character limit."
+description: "The post body exceeds the platform’s length limit."
 ---
 
-The post body exceeds the platform’s character limit.
+The post body exceeds the platform’s length limit.
 
 ## When it happens
 
-A publish variant’s body is over the platform cap — X weighted length (280, or 25,000 for Premium long-form), LinkedIn 3,000, Instagram 2,200, Facebook 63,206. X counts weighted length (URLs = 23 chars, CJK/emoji weighted). Surfaced in the `not_publishable` `errors[]`.
+A publish variant’s body is over the platform cap — X weighted length (280, or 25,000 for Premium long-form), LinkedIn 3,000, Instagram 2,200, Facebook 63,206, YouTube 5,000 bytes of UTF-8 (the description). X counts weighted length (URLs = 23 chars, CJK/emoji weighted). Surfaced in the `not_publishable` `errors[]`.
 
 ## How to resolve
 
-Shorten the body under the limit (`allowed`/`got` give the cap and the measured length) and resubmit. For X, remember URLs and emoji are weighted. Show your user a live character counter.
+Shorten the body under the limit (`allowed`/`got` give the cap and the measured length, each with its unit) and resubmit. For X, remember URLs and emoji are weighted. Show your user a live character counter.
 
 ## Reference
 
@@ -19,4 +19,4 @@ Shorten the body under the limit (`allowed`/`got` give the cap and the measured 
 | --- | --- |
 | Code | `body_too_long` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

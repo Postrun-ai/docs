@@ -1,0 +1,22 @@
+---
+title: "tiktok_thumbnail_offset_invalid"
+description: "The cover frame offset is past the end of the video."
+---
+
+The cover frame offset is past the end of the video.
+
+## When it happens
+
+A TikTok video post set `thumbnail_offset` (the cover frame, in milliseconds) beyond the video’s duration. TikTok fails such a post, so it is rejected before sending, at `/validate` and at publish, with the video’s duration in `allowed` and the offset in `got`. Only checked when the video’s duration is known.
+
+## How to resolve
+
+Lower `thumbnail_offset` to a point inside the video (or omit it for the first frame) and republish. Show your user: "The cover frame is past the end of this video."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `tiktok_thumbnail_offset_invalid` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

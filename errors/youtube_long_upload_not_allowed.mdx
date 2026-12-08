@@ -1,0 +1,22 @@
+---
+title: "youtube_long_upload_not_allowed"
+description: "The YouTube channel can’t upload videos longer than 15 minutes."
+---
+
+The YouTube channel can’t upload videos longer than 15 minutes.
+
+## When it happens
+
+The video is longer than 15 minutes and the channel can’t upload long videos yet: its owner hasn’t verified the channel, or YouTube doesn’t allow long uploads on it. Checked only when the video’s duration is known, and skipped if YouTube can’t be reached. Surfaced in the `not_publishable` `errors[]`, with the 15-minute cap in `allowed`, the video’s duration in `got`, and the channel’s status in `message`.
+
+## How to resolve
+
+If the channel isn’t verified, its owner verifies it by phone in YouTube Studio (Settings → Channel → Feature eligibility), then you resubmit; the change can take up to 5 minutes to apply. If YouTube doesn’t allow long uploads on the channel (the same page says why), trim the video to 15 minutes or less. Show your user: "This YouTube channel can’t post videos over 15 minutes yet — check its feature eligibility in YouTube Studio, or use a shorter video."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `youtube_long_upload_not_allowed` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

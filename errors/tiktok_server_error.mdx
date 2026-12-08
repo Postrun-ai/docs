@@ -1,0 +1,22 @@
+---
+title: "tiktok_server_error"
+description: "TikTok reported a temporary error while processing the post."
+---
+
+TikTok reported a temporary error while processing the post.
+
+## When it happens
+
+TikTok reported a temporary internal problem while processing the post. Returned as the variant’s `error`. TikTok documents this as retryable.
+
+## How to resolve
+
+Republish after a short wait. Show your user: "TikTok had a temporary problem. Please try again shortly."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `tiktok_server_error` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

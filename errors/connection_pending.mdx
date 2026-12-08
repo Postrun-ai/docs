@@ -1,0 +1,22 @@
+---
+title: "connection_pending"
+description: "The connection was created, but its account was never selected."
+---
+
+The connection was created, but its account was never selected.
+
+## When it happens
+
+The variant’s connection exists, but no account was ever selected on it (a `pending` connection), so there is no account to publish to. Refused by `POST /v1/posts/validate` or a `now`/`schedule` write or dry run as a `not_publishable` field error at `connection_id`, and at publish time as the variant’s `error`, before anything is sent to the platform. The connection’s status does not become `needs_reauth`. A draft is saved as-is.
+
+## How to resolve
+
+Select the account with `PATCH /v1/connections/{id}` (`GET /v1/connections/{id}/accounts` lists the choices), or reconnect, then publish again: resubmit the write, or retry the failed variant with `POST /v1/posts/{id}/retry`. Show your user: "This account isn’t fully set up yet. Please finish connecting it."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `connection_pending` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

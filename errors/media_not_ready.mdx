@@ -19,4 +19,4 @@ Wait until the asset reaches `status: ready` (poll `GET /media/{id}`), then resu
 | --- | --- |
 | Code | `media_not_ready` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | Yes — the same request may succeed if retried. |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

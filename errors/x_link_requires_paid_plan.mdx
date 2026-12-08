@@ -1,0 +1,22 @@
+---
+title: "x_link_requires_paid_plan"
+description: "X posts containing a link aren’t available on the free plan."
+---
+
+X posts containing a link aren’t available on the free plan.
+
+## When it happens
+
+When the post was due to publish, an X variant had a URL in at least one tweet (the first or any later tweet in the thread) and the account is on the free plan. Posts to X with a link are available on the $29 plan. The variant is marked `failed` and nothing is sent.
+
+## How to resolve
+
+Start the paid plan on the dashboard billing page (it also starts automatically once the 50 free publishes are used), or remove the link, then republish. Show your user: "Posts to X with a link need the paid plan."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `x_link_requires_paid_plan` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

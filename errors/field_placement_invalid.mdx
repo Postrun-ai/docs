@@ -1,0 +1,22 @@
+---
+title: "field_placement_invalid"
+description: "A setting was used on the wrong post surface."
+---
+
+A setting was used on the wrong post surface.
+
+## When it happens
+
+A TikTok variant set a photo-only field (e.g. `photo_cover_index`, `auto_add_music`) on a video post, or a video-only field (e.g. `disable_duet`, `disable_stitch`, `video_cover_timestamp_ms`) on a photo post; or a Facebook variant set `video_format` on a post without a video. The platform would silently ignore the field, so Postrun rejects it instead. Surfaced in the `not_publishable` `errors[]`.
+
+## How to resolve
+
+Remove the field the error path names, or attach the media for the surface that field belongs to (a video vs photos), then resubmit.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `field_placement_invalid` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

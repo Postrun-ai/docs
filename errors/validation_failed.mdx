@@ -7,11 +7,11 @@ The request body or parameters failed schema validation.
 
 ## When it happens
 
-Input did not satisfy the endpoint’s Zod contract (wrong type, missing required field, out-of-range value). Raised by oRPC as a `BAD_REQUEST` and surfaced at 422 with a per-field `errors[]` array.
+The input doesn’t match the endpoint’s schema: a wrong type, a missing required field, or an out-of-range value. Returned as a 422 with a per-field `errors[]` array.
 
 ## How to resolve
 
-Read the `errors[]` array — each item names the offending `field` (dot-path) and a `detail`. Fix the field(s) and resend. This is a client bug; the same request will keep failing until the input changes.
+Read the `errors[]` array — each item names the offending `field` (dot-path), its `code` (`unknown_field`, `invalid_value` or `invalid_field`) and a `detail`. Fix the field(s) and resend. This is a client bug; the same request will keep failing until the input changes.
 
 ## Reference
 
@@ -19,4 +19,4 @@ Read the `errors[]` array — each item names the offending `field` (dot-path) a
 | --- | --- |
 | Code | `validation_failed` |
 | Channel | Transport — HTTP 422 problem response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

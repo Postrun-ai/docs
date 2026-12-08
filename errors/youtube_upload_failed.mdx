@@ -1,0 +1,22 @@
+---
+title: "youtube_upload_failed"
+description: "The upload ended before YouTube created a video."
+---
+
+The upload ended before YouTube created a video.
+
+## When it happens
+
+YouTube refused the upload for a reason other than the video’s details (for example a throttle), or the transfer failed, timed out, or couldn’t start because of a temporary problem. No video was created. The `message` gives the cause, and `source.platform_code` carries YouTube’s reason when YouTube gave one. Returned as the variant’s `error`. A refused title, description, tag list, category, recording date, privacy setting or license is `youtube_invalid_metadata` instead.
+
+## How to resolve
+
+Read the forwarded message, then retry the post (`POST /v1/posts/{id}/retry`). If it keeps running out of time, use a smaller video file. Show your user: "We couldn’t upload this video to YouTube — please try again."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `youtube_upload_failed` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

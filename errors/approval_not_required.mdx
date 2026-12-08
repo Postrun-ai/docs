@@ -1,0 +1,22 @@
+---
+title: "approval_not_required"
+description: "The post does not require approval."
+---
+
+The post does not require approval.
+
+## When it happens
+
+`POST /v1/posts/{id}/approve` or `/reject` was called on a post whose `approval_status` is `null`: its profile did not require approval when the post was created or its content was last edited. Turning the requirement on later doesn’t apply to posts already created.
+
+## How to resolve
+
+Nothing to approve: the post publishes on its own schedule. To require approval, turn it on for the profile (`PUT /v1/profiles/{id}/requires-approval`), then edit the post’s `variants`, which makes it `pending`.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `approval_not_required` |
+| Channel | Transport — HTTP 409 problem response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

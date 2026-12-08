@@ -7,11 +7,11 @@ The variant’s connection is on a different platform.
 
 ## When it happens
 
-At dispatch, a publish variant’s `platform` did not match the platform its `connection_id` actually belongs to (e.g. an X payload routed through a LinkedIn grant). Returned as the variant’s `outcome.error`, never published.
+A variant’s `platform` does not match the platform its `connection_id` belongs to (e.g. a `youtube` variant pointed at the profile’s TikTok connection). Writes refuse this up front with the 422 `invalid_connection_platform`, so only a variant saved before that check reaches this verdict: when its saved variants are checked for publishing (a `now`/`schedule` `PATCH /v1/posts/{id}` without new `variants`, or any edit to a scheduled post that keeps its variants) as a `not_publishable` field error at `connection_id`, and at publish time as the variant’s `error`. It is never published.
 
 ## How to resolve
 
-Point the variant at a connection that is on the same platform as `variant.platform`, then republish. This is a wiring bug; it will not pass until the connection and platform agree.
+Point the variant at a connection that is on the same platform as `variant.platform`, then republish. It will not pass until the connection and platform agree.
 
 ## Reference
 
@@ -19,4 +19,4 @@ Point the variant at a connection that is on the same platform as `variant.platf
 | --- | --- |
 | Code | `connection_platform_mismatch` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

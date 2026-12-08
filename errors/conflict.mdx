@@ -7,11 +7,11 @@ The request conflicts with the resource’s current state.
 
 ## When it happens
 
-A write contradicts the resource as it stands now — e.g. a uniqueness collision (`external_id` already in use) or a state transition that is not legal from the current state. The generic 409; specific conflicts carry their own code.
+A write contradicts the resource as it stands now — e.g. a uniqueness collision (`external_id` already in use), a state transition that is not legal from the current state, another write to the same post that was saved after this edit read it, or a profile, account or media item the write uses that was removed while it was saved. The generic 409; specific conflicts carry their own code.
 
 ## How to resolve
 
-Re-fetch the resource, reconcile the difference, and retry with a non-conflicting request. For an `external_id` collision, choose a unique value.
+Re-fetch the resource, reconcile the difference, and retry with a non-conflicting request. For an `external_id` collision, choose a unique value. For a concurrent edit, apply your change to the post as it is now. A request sent with an `Idempotency-Key` replays this 409, so send the retry with a new key.
 
 ## Reference
 
@@ -19,4 +19,4 @@ Re-fetch the resource, reconcile the difference, and retry with a non-conflictin
 | --- | --- |
 | Code | `conflict` |
 | Channel | Transport — HTTP 409 problem response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

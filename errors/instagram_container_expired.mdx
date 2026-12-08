@@ -1,17 +1,17 @@
 ---
 title: "instagram_container_expired"
-description: "The Instagram media container expired before publishing."
+description: "The Instagram media expired before it could be published."
 ---
 
-The Instagram media container expired before publishing.
+The Instagram media expired before it could be published.
 
 ## When it happens
 
-The container reached `status_code: EXPIRED` — it was not published within Instagram’s 24-hour window. Terminal. Returned as the Instagram variant’s `outcome.error`.
+Instagram expired the prepared media because it wasn’t published within Instagram’s 24-hour window, and it can’t be reused. Returned as the variant’s `error`.
 
 ## How to resolve
 
-Re-create the container by republishing from scratch (it cannot be reused). This is not a wait-and-retry case; the old container is dead.
+Retry the post (`POST /v1/posts/{id}/retry`). Each publish prepares the media again, so there is nothing to wait for. Show your user: "This Instagram post expired before it went live — please post it again."
 
 ## Reference
 
@@ -19,4 +19,4 @@ Re-create the container by republishing from scratch (it cannot be reused). This
 | --- | --- |
 | Code | `instagram_container_expired` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

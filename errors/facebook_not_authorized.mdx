@@ -1,17 +1,17 @@
 ---
 title: "facebook_not_authorized"
-description: "The Facebook Page token is invalid or lacks permission."
+description: "The Facebook Page authorization is invalid or lacks permission."
 ---
 
-The Facebook Page token is invalid or lacks permission.
+The Facebook Page authorization is invalid or lacks permission.
 
 ## When it happens
 
-The Graph API returned an `OAuthException` (or code 190) — an invalid/expired Page token or a missing permission. Returned as the Facebook variant’s `outcome.error`.
+Meta reported the Page’s access as invalid or expired, or missing a permission. Throttles, media problems and policy blocks have their own codes. `source.platform_code` carries Meta’s code. Returned as the variant’s `error`.
 
 ## How to resolve
 
-Reconnect the Facebook Page to refresh the token and grant the needed permissions, then republish. Show your user: "Please reconnect your Facebook Page."
+Reconnect the Facebook Page, granting every requested permission, then republish. Show your user: "Please reconnect your Facebook Page."
 
 ## Reference
 
@@ -19,4 +19,4 @@ Reconnect the Facebook Page to refresh the token and grant the needed permission
 | --- | --- |
 | Code | `facebook_not_authorized` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

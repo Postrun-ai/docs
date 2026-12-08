@@ -1,0 +1,22 @@
+---
+title: "tiktok_duration_exceeds_max"
+description: "The video is longer than the account’s maximum allowed duration."
+---
+
+The video is longer than the account’s maximum allowed duration.
+
+## When it happens
+
+At publish, the video’s duration exceeded the `max_video_post_duration_sec` TikTok reports for this account. The limit is per account, not a fixed platform spec. Returned as the variant’s `error` with the cap in `allowed`.
+
+## How to resolve
+
+Trim the video to within the account’s maximum (`allowed` states it) and republish. Show your user: "This video is too long for your TikTok account."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `tiktok_duration_exceeds_max` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

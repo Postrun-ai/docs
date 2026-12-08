@@ -1,0 +1,22 @@
+---
+title: "media_upload_abandoned"
+description: "The upload was started but never finished."
+---
+
+The upload was started but never finished.
+
+## When it happens
+
+A direct upload (`POST /media` without `source_url`) was started but its multipart upload was not completed within 24 hours. The next time you read the asset, it shows `status: failed` with this `error`, and its upload session is closed. Distinct from `media_upload_incomplete`, the 409 that `POST /media/{id}/multipart/complete` returns when there is nothing left to complete.
+
+## How to resolve
+
+Create a new media asset and upload the file again — this asset will never receive its file. Show your user: "This upload was never finished — please upload the file again."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `media_upload_abandoned` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

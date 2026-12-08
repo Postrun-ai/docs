@@ -1,0 +1,22 @@
+---
+title: "instagram_daily_limit_reached"
+description: "The Instagram account hit its daily publishing limit."
+---
+
+The Instagram account hit its daily publishing limit.
+
+## When it happens
+
+The account reached Instagram’s daily publishing limit (100 posts per rolling 24 hours; a carousel counts as one). Returned as the variant’s `error`. When Meta explains the rejection in end-user terms, `display_error` carries Meta’s own explanation instead of the default line, and `source` carries Meta’s code and request id.
+
+## How to resolve
+
+Wait for the 24-hour window to roll over and republish; spread Instagram posts across days. Show your user: "You’ve hit Instagram’s daily posting limit — please try again tomorrow."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `instagram_daily_limit_reached` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

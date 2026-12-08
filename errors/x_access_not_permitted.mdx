@@ -1,0 +1,22 @@
+---
+title: "x_access_not_permitted"
+description: "X did not allow this post right now."
+---
+
+X did not allow this post right now.
+
+## When it happens
+
+X refused to create the post for an access or usage-limit reason on its side that isn’t specific to this account. Nothing was posted. Returned as the variant’s `error`.
+
+## How to resolve
+
+Republish later. If it keeps failing, contact support. Show your user: "Posting to X isn’t available right now — please try again later."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `x_access_not_permitted` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

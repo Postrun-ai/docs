@@ -19,4 +19,4 @@ Add body text or the appropriate content object (media/poll/quote/card/link) for
 | --- | --- |
 | Code | `content_missing` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

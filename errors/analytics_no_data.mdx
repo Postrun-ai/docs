@@ -1,0 +1,22 @@
+---
+title: "analytics_no_data"
+description: "There are no metrics for this post."
+---
+
+There are no metrics for this post.
+
+## When it happens
+
+Returned as a variant’s `error` on `GET /v1/posts/{id}/analytics` when there is nothing to read: the variant has not been published, its connection was removed, the post is not publicly viewable (TikTok gives non-public posts, including ads-only videos and photos not shared with everyone, no public post id), or TikTok returned no data for it (the post was removed or made private, or the account has not turned on Analytics in the TikTok app). `message` names the cause for debugging; don’t branch on it. A published variant whose account was disconnected also shows `connection_id: null`.
+
+## How to resolve
+
+If the post was published in the last 48 hours, or isn’t published yet, try again later — TikTok takes 24–48 hours to report a new post. Otherwise it has no metrics: it isn’t public, was removed, or the account hasn’t turned on Analytics in the TikTok app. Show your user: "Analytics aren’t available for this post."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `analytics_no_data` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

@@ -1,0 +1,22 @@
+---
+title: "media_upload_init_failed"
+description: "We could not start the upload session for this asset."
+---
+
+We could not start the upload session for this asset.
+
+## When it happens
+
+On `POST /media` without a `source_url`, the upload session could not be started. This is a temporary failure on our side, never a problem with your request, and no asset is created. It does not use up an `Idempotency-Key`, so you can retry with the same key.
+
+## How to resolve
+
+Retry the create request — the failure is transient. If you sent an `Idempotency-Key`, you may reuse the same key. Show your user: "We couldn’t start the upload — please try again."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `media_upload_init_failed` |
+| Channel | Transport — HTTP 503 problem response |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

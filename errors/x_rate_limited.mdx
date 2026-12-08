@@ -7,11 +7,11 @@ X throttled the request (rate or usage cap).
 
 ## When it happens
 
-X returned a 429 or a usage-capped problem — application/user-level throttling. This is the in-200 domain code (distinct from the transport `rate_limited` 429 envelope). Returned as the X variant’s `outcome.error`.
+X throttled the request: too many requests, or a usage cap was reached. This is X’s limit, separate from Postrun’s own `rate_limited`. Returned as the variant’s `error`.
 
 ## How to resolve
 
-Wait and republish later; spread X publishes out. Transient — the same request can succeed once the window resets.
+Wait and republish later; spread X publishes out. Transient — the same request can succeed once the window resets. Show your user: "Too many posts right now — please try again in a little while."
 
 ## Reference
 
@@ -19,4 +19,4 @@ Wait and republish later; spread X publishes out. Transient — the same request
 | --- | --- |
 | Code | `x_rate_limited` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | Yes — the same request may succeed if retried. |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

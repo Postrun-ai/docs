@@ -1,0 +1,22 @@
+---
+title: "plan_limit_reached"
+description: "The account has no publishes left and the automatic charge hasn’t gone through."
+---
+
+The account has no publishes left and the automatic charge hasn’t gone through.
+
+## When it happens
+
+When the post was due to publish, the account had no publishes left, and the automatic charge that covers it — starting the $29 plan once the free publishes are used, or a $15 refill of 1,000 publishes on the paid plan — was declined, needs the card holder to confirm it, or hasn’t gone through yet. `message` names the specific reason. The variant is marked `failed` and nothing is sent; sibling variants on the same post are unaffected, so the post ends up `partially_published` or `post_publish_failed` depending on the rest.
+
+## How to resolve
+
+Have the account owner update the card on the dashboard billing page, then republish the failed variant. A refill that is only in flight clears within seconds. Show your user: "Publishing is paused — please check your billing details."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `plan_limit_reached` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

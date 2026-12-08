@@ -1,0 +1,22 @@
+---
+title: "youtube_invalid_metadata"
+description: "YouTube refused one of the video’s details."
+---
+
+YouTube refused one of the video’s details.
+
+## When it happens
+
+YouTube refused the upload because of the video’s details: its title, description, tags, category, recording date, privacy setting or license. `source.platform_code` carries YouTube’s reason and, when the reason names one, `source.field` the variant field it refers to (`settings.title`, `body`, `settings.tags`, `settings.category_id`, `settings.recording_date`, `settings.privacy_status` or `settings.license`); `message` is YouTube’s own explanation. No video was created. Returned as the variant’s `error`.
+
+## How to resolve
+
+Fix the field `source.field` names (a category id must be one YouTube offers in the channel’s region), then send `PATCH /v1/posts/{id}` with the corrected `variants` and `publish: "now"`, or create a new post. `POST /v1/posts/{id}/retry` refuses it: sent unchanged, it fails the same way. Show your user: "YouTube didn’t accept one of this video’s details — please check them and try again."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `youtube_invalid_metadata` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

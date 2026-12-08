@@ -1,13 +1,13 @@
 ---
 title: "instagram_container_failed"
-description: "The Instagram media container failed processing."
+description: "Instagram could not process the media."
 ---
 
-The Instagram media container failed processing.
+Instagram could not process the media.
 
 ## When it happens
 
-The container reached `status_code: ERROR` — Instagram could not process the media. Returned as the Instagram variant’s `outcome.error`.
+Instagram reported that it could not process the media. Returned as the variant’s `error`.
 
 ## How to resolve
 
@@ -19,4 +19,4 @@ Re-check the media against Instagram’s requirements, re-upload if needed, and 
 | --- | --- |
 | Code | `instagram_container_failed` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

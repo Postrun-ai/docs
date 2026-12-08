@@ -19,4 +19,4 @@ Split the document or remove pages to fit under the limit (`allowed` states it) 
 | --- | --- |
 | Code | `document_too_many_pages` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

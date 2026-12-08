@@ -19,4 +19,4 @@ Crop or pad the image into the accepted band (`allowed` names it) and re-upload,
 | --- | --- |
 | Code | `media_aspect_ratio_unsupported` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

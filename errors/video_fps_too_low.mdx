@@ -1,0 +1,22 @@
+---
+title: "video_fps_too_low"
+description: "The video frame rate is below the platform’s minimum."
+---
+
+The video frame rate is below the platform’s minimum.
+
+## When it happens
+
+On `POST /media`, the video’s frame rate is below the target platform’s documented minimum FPS (e.g. TikTok’s 23 / Facebook reels’ 24). A distinct code from the too-high cap so you can branch on it. Returned per-platform with `allowed`/`got`.
+
+## How to resolve
+
+Re-encode the video to a frame rate at or above the floor (`allowed` states it) and re-upload. Show your user: "This video’s frame rate is too low for &lt;platform>."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `video_fps_too_low` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

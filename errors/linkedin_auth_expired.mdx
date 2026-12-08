@@ -7,11 +7,11 @@ The LinkedIn access grant has expired.
 
 ## When it happens
 
-LinkedIn returned a 401 / `EMPTY_ACCESS_TOKEN` — the token is missing or expired. Returned as the LinkedIn variant’s `outcome.error`.
+LinkedIn reported the account’s authorization as missing or expired. Returned as the variant’s `error`.
 
 ## How to resolve
 
-Send the user back through the LinkedIn OAuth flow to reconnect, then republish. Show your user: "Please reconnect your LinkedIn account."
+Send the user back through the LinkedIn connect flow to reconnect, then republish. Show your user: "Please reconnect your LinkedIn account."
 
 ## Reference
 
@@ -19,4 +19,4 @@ Send the user back through the LinkedIn OAuth flow to reconnect, then republish.
 | --- | --- |
 | Code | `linkedin_auth_expired` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

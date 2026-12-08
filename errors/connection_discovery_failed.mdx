@@ -1,0 +1,22 @@
+---
+title: "connection_discovery_failed"
+description: "We could not list this connection’s accounts."
+---
+
+We could not list this connection’s accounts.
+
+## When it happens
+
+Listing the accounts a connection can reach (for example Facebook Pages) failed on the platform’s side: an authorization or permission problem, a rate limit, or a network error.
+
+## How to resolve
+
+Retry after a short delay; rate limits and temporary errors usually clear. If it persists, the authorization may have been revoked or expired: reconnect the account.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `connection_discovery_failed` |
+| Channel | Transport — HTTP 502 problem response |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

@@ -1,17 +1,17 @@
 ---
 title: "instagram_not_authorized"
-description: "The Instagram/Page token is invalid or lacks permission."
+description: "The Instagram authorization is invalid or lacks permission."
 ---
 
-The Instagram/Page token is invalid or lacks permission.
+The Instagram authorization is invalid or lacks permission.
 
 ## When it happens
 
-The Graph API returned an `OAuthException` (or code 190) — an invalid/expired Page token or a missing permission. Returned as the Instagram variant’s `outcome.error`.
+Meta reported the account’s access as invalid or expired, or missing a permission. Throttles, media problems and policy blocks have their own codes. `source.platform_code` carries Meta’s code. Returned as the variant’s `error`.
 
 ## How to resolve
 
-Reconnect the Instagram/Facebook Page to refresh the token and grant the needed permissions, then republish. Show your user: "Please reconnect your Instagram account."
+Reconnect the Instagram account, granting every requested permission, then republish. Show your user: "Please reconnect your Instagram account."
 
 ## Reference
 
@@ -19,4 +19,4 @@ Reconnect the Instagram/Facebook Page to refresh the token and grant the needed 
 | --- | --- |
 | Code | `instagram_not_authorized` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

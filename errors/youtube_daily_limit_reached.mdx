@@ -1,0 +1,22 @@
+---
+title: "youtube_daily_limit_reached"
+description: "A daily YouTube upload limit has been reached."
+---
+
+A daily YouTube upload limit has been reached.
+
+## When it happens
+
+YouTube refused the upload because a daily upload limit was reached: the daily limit on uploads made through Postrun, which resets at midnight Pacific Time, or the channel’s own daily limit, set by YouTube. The `message` says which, and `source.platform_code` carries YouTube’s reason. For the Postrun limit, `retry_at` is the reset time; YouTube publishes none for a channel’s own limit, so it is absent there. No video was created. Returned as the variant’s `error`.
+
+## How to resolve
+
+Retry the post (`POST /v1/posts/{id}/retry`) after `retry_at`, or the next day when it is absent. It is not retried automatically. Show your user: "YouTube isn’t accepting more uploads today — please try again tomorrow."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `youtube_daily_limit_reached` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

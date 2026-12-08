@@ -7,7 +7,7 @@ The chosen account is not selectable on this connection.
 
 ## When it happens
 
-During connection account-selection (`POST /connections/{id}/select`), the requested account id is not among the accounts discoverable on that connection (e.g. the user lacks access, or it was never offered).
+During connection account-selection (`PATCH /connections/{id}`), the requested account id is not among the accounts discoverable on that connection (e.g. the user lacks access, or it was never offered). Accounts already connected to the profile are also not selectable — they are omitted from discovery.
 
 ## How to resolve
 
@@ -19,4 +19,4 @@ Re-list the discoverable accounts for the connection and pick one from that set.
 | --- | --- |
 | Code | `account_not_available` |
 | Channel | Transport — HTTP 422 problem response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

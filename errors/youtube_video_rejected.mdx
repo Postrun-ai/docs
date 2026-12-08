@@ -1,0 +1,22 @@
+---
+title: "youtube_video_rejected"
+description: "YouTube rejected the uploaded video."
+---
+
+YouTube rejected the uploaded video.
+
+## When it happens
+
+The upload created a video, but YouTube marked it `rejected`, for example as a duplicate of a video already on the channel or for copyright. YouTube can do so while publishing, or later, while it is still processing a published video: the variant then turns `failed` with this same error, its `platform_status` turns `rejected`, and `post.platform_status_changed` and `post.failed` are sent. The `message` carries YouTube’s rejection reason and the video id, and `source.platform_code` carries the reason. The rejected video stays on the channel, so it is never re-sent. Returned as the variant’s `error`.
+
+## How to resolve
+
+Read the reason. A duplicate is already on the channel; for copyright, terms of use or a claim, change the video. Then publish it as a new post. Show your user: "YouTube rejected this video."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `youtube_video_rejected` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

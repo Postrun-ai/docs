@@ -1,0 +1,22 @@
+---
+title: "tiktok_spam_risk"
+description: "TikTok flagged the account for a posting limit (too many posts, a spam check, or a posting restriction)."
+---
+
+TikTok flagged the account for a posting limit (too many posts, a spam check, or a posting restriction).
+
+## When it happens
+
+TikTok refused the post because the account hit a posting limit, failed a spam check, or is restricted from posting. Returned as the variant’s `error`; `message` carries TikTok’s reason.
+
+## How to resolve
+
+`POST /v1/posts/{id}/retry` refuses this code: every new attempt from a flagged account makes TikTok’s restriction worse. Slow the posting cadence and create a new post later. If the reason says the account is banned from posting, the account holder must resolve it with TikTok first. Show your user: "TikTok has limited posting for this account. Wait a while before posting again."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `tiktok_spam_risk` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

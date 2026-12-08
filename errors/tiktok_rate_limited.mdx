@@ -1,0 +1,22 @@
+---
+title: "tiktok_rate_limited"
+description: "TikTok throttled the request."
+---
+
+TikTok throttled the request.
+
+## When it happens
+
+TikTok throttled the request (too many requests per minute for the account). This is TikTok’s limit, separate from Postrun’s own `rate_limited`. Returned as the variant’s `error`.
+
+## How to resolve
+
+Wait and republish later; spread TikTok publishes out. Transient — the same request can succeed once the limit resets.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `tiktok_rate_limited` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

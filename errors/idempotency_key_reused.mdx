@@ -7,7 +7,7 @@ This Idempotency-Key was reused with a different payload.
 
 ## When it happens
 
-An `Idempotency-Key` already seen on a prior request was sent again with a different request body. The middleware refuses to let one key stand for two distinct operations.
+An `Idempotency-Key` used on an earlier request was sent again with a different request body. One key can stand for only one operation.
 
 ## How to resolve
 
@@ -19,4 +19,4 @@ Use a fresh key for a new operation, or resend the EXACT original payload to rep
 | --- | --- |
 | Code | `idempotency_key_reused` |
 | Channel | Transport — HTTP 422 problem response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

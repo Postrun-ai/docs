@@ -7,7 +7,7 @@ The media asset is still being processed.
 
 ## When it happens
 
-A `PATCH /media/{id}` tried to change the target extension while the asset is still processing its renditions.
+A `PATCH /media/{id}` tried to change the target extension while the asset is still processing.
 
 ## How to resolve
 
@@ -19,4 +19,4 @@ Poll the asset (`GET /media/{id}`) until `status` is `ready`, then retry the upd
 | --- | --- |
 | Code | `media_processing` |
 | Channel | Transport — HTTP 409 problem response |
-| Retryable | Yes — the same request may succeed if retried. |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

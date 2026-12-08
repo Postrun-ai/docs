@@ -7,7 +7,7 @@ The video’s audio codec is not accepted by the platform.
 
 ## When it happens
 
-On `POST /media`, the probed audio track’s codec is not in the target platform’s accepted set (e.g. an exotic codec where only AAC is allowed). Returned per-platform with `allowed`/`got`.
+On `POST /media`, the video’s audio codec is not in the target platform’s accepted set (e.g. an exotic codec where only AAC is allowed). Returned per-platform with `allowed`/`got`.
 
 ## How to resolve
 
@@ -19,4 +19,4 @@ Re-encode the audio to an accepted codec (typically AAC) and re-upload. Show you
 | --- | --- |
 | Code | `video_audio_codec_unsupported` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

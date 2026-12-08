@@ -1,0 +1,22 @@
+---
+title: "tiktok_publish_failed"
+description: "TikTok publish failed for an unclassified reason."
+---
+
+TikTok publish failed for an unclassified reason.
+
+## When it happens
+
+TikTok returned an error or status that doesn’t match a more specific code, or the publish’s outcome is unknown. `message` carries TikTok’s code, message and request id. The post may already be live, so it is never re-sent automatically. Returned as the variant’s `error`.
+
+## How to resolve
+
+Read the forwarded message for the cause; some causes require changing the post or media. The post may already be live, so check the TikTok account before republishing. Show your user: "We couldn’t confirm this posted to TikTok. Check your TikTok account before posting again."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `tiktok_publish_failed` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

@@ -1,0 +1,22 @@
+---
+title: "youtube_upload_unconfirmed"
+description: "The whole video was sent, but YouTube never confirmed the upload."
+---
+
+The whole video was sent, but YouTube never confirmed the upload.
+
+## When it happens
+
+Every byte of the video reached YouTube, but YouTube never confirmed the upload. The video may exist on the channel, so it is never re-sent automatically. Returned as the variant’s `error`.
+
+## How to resolve
+
+Check the channel in YouTube Studio, and post it again only if the video is not there. Show your user: "We couldn’t confirm this upload. Check your YouTube channel before posting it again."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `youtube_upload_unconfirmed` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

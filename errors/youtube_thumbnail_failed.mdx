@@ -1,0 +1,22 @@
+---
+title: "youtube_thumbnail_failed"
+description: "The video published but its custom thumbnail did not."
+---
+
+The video published but its custom thumbnail did not.
+
+## When it happens
+
+The YouTube video published, but setting its custom thumbnail failed: for example, the channel isn’t verified for custom thumbnails, it uploaded too many thumbnails recently, or YouTube refused the image. A Short’s thumbnail can be set only after YouTube finishes processing it: a Short still processing about 90 seconds after upload is published with this warning, and Postrun sets the thumbnail once YouTube reports it `ready` (`post.platform_status_changed`), clearing the warning or replacing it with the real failure. The video stays `published`, and this comes back as the variant’s `warning` with YouTube’s message and reason. Never returned as an HTTP error.
+
+## How to resolve
+
+The video is live and is not re-sent. Read the forwarded message; if the channel isn’t verified, its owner verifies it in YouTube Studio, then sets the thumbnail there. Show your user: "Your video is live, but its custom thumbnail didn’t upload."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `youtube_thumbnail_failed` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

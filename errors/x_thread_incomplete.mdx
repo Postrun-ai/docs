@@ -1,0 +1,22 @@
+---
+title: "x_thread_incomplete"
+description: "The thread was only partially posted to X."
+---
+
+The thread was only partially posted to X.
+
+## When it happens
+
+The first tweet published, but a later tweet in the thread failed even after retries, so the thread stopped. The variant is still `published` (the first tweet is live). This comes back as the variant’s `warning`, which says which tweet failed and how many of the thread’s tweets posted. Never returned as an HTTP error.
+
+## How to resolve
+
+The posted tweets are live and are not re-sent (republishing a `published` variant is skipped, so the first tweet is never duplicated). Post the missing tweets yourself as replies to the last live one. Read the forwarded message for which tweet failed. Show your user: "Only part of your thread posted — please add the rest as replies."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `x_thread_incomplete` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

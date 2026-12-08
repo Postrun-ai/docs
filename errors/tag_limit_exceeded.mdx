@@ -1,17 +1,17 @@
 ---
 title: "tag_limit_exceeded"
-description: "The Instagram caption has too many hashtags or mentions."
+description: "The post has too many hashtags, mentions or tags."
 ---
 
-The Instagram caption has too many hashtags or mentions.
+The post has too many hashtags, mentions or tags.
 
 ## When it happens
 
-An Instagram variant’s caption exceeds Instagram’s limits — at most 30 hashtags or 20 @mentions. Surfaced in the `not_publishable` `errors[]`.
+An Instagram caption has more than 30 hashtags or 20 @mentions, a TikTok caption more than 30 @mentions, or a YouTube variant’s `settings.tags` total more than 500 characters (YouTube counts the commas between tags, and the quotes around a tag that contains a space). Surfaced in the `not_publishable` `errors[]`.
 
 ## How to resolve
 
-Reduce the number of hashtags (≤30) or @mentions (≤20) in the caption and resubmit. Show your user a count as they type.
+Remove hashtags, @mentions or tags until under the limit (the error path names the field) and resubmit. Show your user a count as they type.
 
 ## Reference
 
@@ -19,4 +19,4 @@ Reduce the number of hashtags (≤30) or @mentions (≤20) in the caption and re
 | --- | --- |
 | Code | `tag_limit_exceeded` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

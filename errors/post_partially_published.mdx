@@ -1,0 +1,22 @@
+---
+title: "post_partially_published"
+description: "Some targets published and some failed."
+---
+
+Some targets published and some failed.
+
+## When it happens
+
+A publish to several targets finished with some variants `published` and some `failed`, so the post’s status is `partially_published`. Returned as the top-level `error` on the request log entry (`status: error`). Distinct from each target’s own code: the per-platform reasons are in `outcome.targets[].error.code`, and the successful targets carry their live `permalink`/`platform_post_id`.
+
+## How to resolve
+
+The successful targets are live (see their `outcome.targets[]` permalinks). Retry ONLY the failed targets — read each failed entry’s `error.code` and resolve it. Do not republish the whole post (that would duplicate the already-live targets). Show your user: "This post went out to some accounts but not all. Please retry the ones that failed."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `post_partially_published` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

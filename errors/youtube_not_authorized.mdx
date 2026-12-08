@@ -1,0 +1,22 @@
+---
+title: "youtube_not_authorized"
+description: "The YouTube authorization is invalid or lacks the required access."
+---
+
+The YouTube authorization is invalid or lacks the required access.
+
+## When it happens
+
+YouTube refused the upload because the authorization expired or was revoked, the Google account has no YouTube channel, or a permission is missing; or the authorization can no longer be renewed. Returned as the variant’s `error`, and the connection’s status becomes `needs_reauth`. No video was created.
+
+## How to resolve
+
+Reconnect the YouTube account, granting every requested permission, then republish. Show your user: "Please reconnect your YouTube account."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `youtube_not_authorized` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

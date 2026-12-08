@@ -19,4 +19,4 @@ Keep only one content shape per the platform’s rules and remove the conflictin
 | --- | --- |
 | Code | `content_conflict` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

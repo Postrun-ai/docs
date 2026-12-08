@@ -1,0 +1,22 @@
+---
+title: "video_dimensions_too_large"
+description: "A video side exceeds the platform’s maximum pixel dimension."
+---
+
+A video side exceeds the platform’s maximum pixel dimension.
+
+## When it happens
+
+On `POST /media`, the longer side of the video is above the target platform’s documented both-axes pixel ceiling (e.g. TikTok’s 4096px). A distinct code from the too-small floor so you can branch on it. Returned per-platform with `allowed`/`got`.
+
+## How to resolve
+
+Re-export the video at a lower resolution so both sides are within the cap (`allowed` states it), and re-upload. Show your user: "This video’s resolution is too high for &lt;platform>."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `video_dimensions_too_large` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

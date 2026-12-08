@@ -1,0 +1,22 @@
+---
+title: "instagram_aspect_ratio_unsupported"
+description: "The image’s aspect ratio is outside Instagram’s range for a single feed photo."
+---
+
+The image’s aspect ratio is outside Instagram’s range for a single feed photo.
+
+## When it happens
+
+On `POST /media`, a non-blocking warning on the `instagram` entry when the image’s ratio is outside 4:5–1.91:1: the asset stays `ready` and works in a carousel (Instagram crops it), but Instagram rejects it as a single feed photo. At publish, Instagram refused the image because its aspect ratio is outside that range; returned as the variant’s `error`. When Meta explains the rejection in end-user terms, `display_error` carries Meta’s own explanation instead of the default line, and `source` carries Meta’s code and request id.
+
+## How to resolve
+
+Crop the image so its aspect ratio is between 4:5 (portrait) and 1.91:1 (landscape), or post it in a carousel. Show your user: "This image’s shape works in a carousel but not as a single Instagram photo — please crop it to between 4:5 and 1.91:1."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `instagram_aspect_ratio_unsupported` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

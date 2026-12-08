@@ -7,7 +7,7 @@ The video container format is not accepted by the platform.
 
 ## When it happens
 
-On `POST /media`, the probed video’s container (e.g. MKV, AVI) is not in the target platform’s accepted set. Returned per-platform with `allowed`/`got`.
+On `POST /media`, the video’s container (e.g. MKV, AVI) is not in the target platform’s accepted set. Returned per-platform with `allowed`/`got`.
 
 ## How to resolve
 
@@ -19,4 +19,4 @@ Remux/re-encode into an accepted container (typically MP4) and re-upload. Show y
 | --- | --- |
 | Code | `video_container_unsupported` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

@@ -7,7 +7,7 @@ The video aspect ratio is outside the platform’s accepted band.
 
 ## When it happens
 
-On `POST /media`, the video’s width:height ratio falls outside the target platform’s documented aspect range. Returned per-platform with the accepted bounds in `allowed`.
+On `POST /media`, the video’s width:height ratio falls outside the target platform’s documented aspect range. Returned per-platform with the accepted bounds in `allowed`. Also returned at schedule/publish/validate for a Facebook `video_format: "reel"` outside the Reel’s 16:9 to 9:16 band.
 
 ## How to resolve
 
@@ -19,4 +19,4 @@ Re-frame or pad the video into the accepted aspect band and re-upload, or drop t
 | --- | --- |
 | Code | `video_aspect_unsupported` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

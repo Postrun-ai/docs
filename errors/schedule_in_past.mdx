@@ -1,0 +1,22 @@
+---
+title: "schedule_in_past"
+description: "The post’s scheduled time is less than a minute away."
+---
+
+The post’s scheduled time is less than a minute away.
+
+## When it happens
+
+A post create or update (`POST /v1/posts`, `PATCH /v1/posts/{id}`) asked to schedule the post (`publish: "schedule"`, or a `schedule_at` on an update) for a `schedule_at` in the past or less than a minute from now. A post can’t be changed in the minute before it publishes, so a schedule needs at least that much lead. Nothing is stored or scheduled.
+
+## How to resolve
+
+Send a `schedule_at` at least a minute ahead, or `publish: "now"` to publish right away, then resend. Show your user: "Please choose a time at least a minute from now."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `schedule_in_past` |
+| Channel | Transport — HTTP 422 problem response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

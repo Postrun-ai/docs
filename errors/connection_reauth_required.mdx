@@ -1,17 +1,17 @@
 ---
 title: "connection_reauth_required"
-description: "The connection must be reconnected before selecting an account."
+description: "The connection must be reconnected."
 ---
 
-The connection must be reconnected before selecting an account.
+The connection must be reconnected.
 
 ## When it happens
 
-On account-selection, the short-lived platform token (e.g. a Facebook user token) had already expired before the account could be selected.
+The platform rejected the connection’s authorization. During account selection, the platform’s short-lived sign-in (for example Facebook’s) expired before an account was chosen. Or a TikTok read (creator info, analytics) was refused because the authorization is invalid, expired, or missing a permission it needs.
 
 ## How to resolve
 
-Send the user back through the OAuth connect flow to refresh the grant, then retry account selection. Show your user: "Please reconnect your account to continue."
+Send the user back through the connect flow, granting every requested permission, then retry. Show your user: "Please reconnect your account to continue."
 
 ## Reference
 
@@ -19,4 +19,4 @@ Send the user back through the OAuth connect flow to refresh the grant, then ret
 | --- | --- |
 | Code | `connection_reauth_required` |
 | Channel | Transport — HTTP 409 problem response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

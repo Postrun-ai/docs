@@ -7,7 +7,7 @@ X rejected the post as duplicate content.
 
 ## When it happens
 
-X returned a 403 with a "duplicate content" detail — the same text was already posted recently. Returned as the X variant’s `outcome.error`.
+X refused the post as duplicate content: the same text was posted recently. Returned as the variant’s `error`.
 
 ## How to resolve
 
@@ -19,4 +19,4 @@ Change the post text (X forbids posting identical content repeatedly) and republ
 | --- | --- |
 | Code | `x_duplicate_content` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

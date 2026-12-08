@@ -1,0 +1,22 @@
+---
+title: "tiktok_media_pull_failed"
+description: "TikTok could not fetch the media."
+---
+
+TikTok could not fetch the media.
+
+## When it happens
+
+TikTok couldn’t fetch the media for the post because of a connection error or timeout. Returned as the variant’s `error`.
+
+## How to resolve
+
+Republish; this is usually temporary. Show your user: "We couldn’t send your media to TikTok. Please try again."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `tiktok_media_pull_failed` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

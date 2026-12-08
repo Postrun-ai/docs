@@ -1,0 +1,22 @@
+---
+title: "title_too_long"
+description: "The post title exceeds the platform’s character limit."
+---
+
+The post title exceeds the platform’s character limit.
+
+## When it happens
+
+A YouTube variant’s `settings.title` is over 100 characters. Characters are counted as Unicode code points, so most emoji count as one. Surfaced in the `not_publishable` `errors[]`.
+
+## How to resolve
+
+Shorten the title under the limit (`allowed`/`got` give the cap and the measured length, each with its unit) and resubmit. Show your user a live character counter.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `title_too_long` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

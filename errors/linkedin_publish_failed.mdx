@@ -7,11 +7,11 @@ LinkedIn publish failed for an unclassified reason.
 
 ## When it happens
 
-LinkedIn returned an error (or a non-LinkedIn throw such as a network failure) that does not map to a more specific code. The real message is carried through (never swallowed). Returned as the LinkedIn variant’s `outcome.error`.
+LinkedIn returned an error that doesn’t match a more specific code, or the request failed without an answer from LinkedIn (for example a network failure). `message` carries the real reason. The post may already be live, so it is never re-sent automatically. Returned as the variant’s `error`.
 
 ## How to resolve
 
-Read the forwarded message for the cause. Some causes are transient (retry later); others require changing the post. If it persists, capture the message and contact support.
+Read the forwarded message for the cause; some causes require changing the post. The post may already be live, so check the LinkedIn account before republishing. If it persists, capture the message and contact support. Show your user: "We couldn’t confirm this posted to LinkedIn. Check your LinkedIn account before posting again."
 
 ## Reference
 
@@ -19,4 +19,4 @@ Read the forwarded message for the cause. Some causes are transient (retry later
 | --- | --- |
 | Code | `linkedin_publish_failed` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

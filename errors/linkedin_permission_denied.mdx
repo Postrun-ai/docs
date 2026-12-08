@@ -7,11 +7,11 @@ The LinkedIn grant lacks permission for this action.
 
 ## When it happens
 
-LinkedIn returned a 403 / `ACCESS_DENIED` — a missing scope or insufficient member/page role. Returned as the LinkedIn variant’s `outcome.error`.
+LinkedIn refused the action: the authorization is missing a permission, the member lacks the required role, or the member is no longer an administrator of the Company Page being posted to. Returned as the variant’s `error`.
 
 ## How to resolve
 
-Reconnect with the required scopes, or ensure the member has the needed role on the target, then republish. Show your user: "Your LinkedIn account doesn’t have permission to post here."
+Reconnect the account, granting every requested permission, or make sure the member has the needed role on the target (for a Company Page, administrator access), then republish. Show your user: "Your LinkedIn account doesn’t have permission to post here, or you’re no longer an admin of this Page."
 
 ## Reference
 
@@ -19,4 +19,4 @@ Reconnect with the required scopes, or ensure the member has the needed role on 
 | --- | --- |
 | Code | `linkedin_permission_denied` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

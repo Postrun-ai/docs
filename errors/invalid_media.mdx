@@ -1,0 +1,22 @@
+---
+title: "invalid_media"
+description: "A variant references a media asset that does not belong to the post’s profile."
+---
+
+A variant references a media asset that does not belong to the post’s profile.
+
+## When it happens
+
+On a post create / update / validate (`POST /v1/posts`, `PATCH /v1/posts/{id}`, `POST /v1/posts/validate`), a variant references a `media_id` (body media or an embedded thumbnail) that is not in the target profile’s media. The body names the offending variant index.
+
+## How to resolve
+
+Reference a media asset that belongs to this profile (upload it under the same profile via `POST /v1/media`), then resubmit. This will not pass until the reference is corrected.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `invalid_media` |
+| Channel | Transport — HTTP 422 problem response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

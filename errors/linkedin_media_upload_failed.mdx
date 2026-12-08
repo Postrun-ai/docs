@@ -7,11 +7,11 @@ Uploading media to LinkedIn failed.
 
 ## When it happens
 
-A LinkedIn image/document upload step (register or byte PUT) failed. Returned as the LinkedIn variant’s `outcome.error`.
+Uploading an image or document to LinkedIn failed. Returned as the variant’s `error`.
 
 ## How to resolve
 
-Retry the publish; if it persists, re-check and re-upload the asset. The forwarded message gives the specific cause. Transient upload failures can clear on retry.
+Retry the publish; if it persists, re-check and re-upload the asset. The forwarded message gives the specific cause. Temporary failures can clear on retry. Show your user: "We couldn’t upload your media to LinkedIn — please try again."
 
 ## Reference
 
@@ -19,4 +19,4 @@ Retry the publish; if it persists, re-check and re-upload the asset. The forward
 | --- | --- |
 | Code | `linkedin_media_upload_failed` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | Yes — the same request may succeed if retried. |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

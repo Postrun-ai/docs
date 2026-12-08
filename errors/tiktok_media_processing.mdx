@@ -1,0 +1,22 @@
+---
+title: "tiktok_media_processing"
+description: "The TikTok post is still processing."
+---
+
+The TikTok post is still processing.
+
+## When it happens
+
+The post was sent to TikTok, but TikTok was still processing it (or its status couldn’t be read) when Postrun stopped waiting. TikTok may still publish it, so it is never re-sent automatically. Returned as the variant’s `error`.
+
+## How to resolve
+
+Do not re-send it automatically — the post may already be live. Check the account and republish only if it never appeared. Show your user: "TikTok is still processing this post. Check your TikTok profile before posting it again."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `tiktok_media_processing` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

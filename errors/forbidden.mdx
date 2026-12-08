@@ -7,7 +7,7 @@ The credential is valid but not permitted to do this.
 
 ## When it happens
 
-A read-only secret key attempted a write, OR a frontend token lacks the required scope or is bound to a profile it may not touch. Enforced globally by the scope/binding gate in `base.ts`.
+A read-only secret key attempted a write, or a frontend token lacks the required scope or is limited to profiles that don’t include the target. Every endpoint checks this.
 
 ## How to resolve
 
@@ -19,4 +19,4 @@ Use a write-enabled key for mutating calls, or mint a token whose scopes include
 | --- | --- |
 | Code | `forbidden` |
 | Channel | Transport — HTTP 403 problem response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

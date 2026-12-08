@@ -1,0 +1,22 @@
+---
+title: "youtube_processing_failed"
+description: "YouTube could not process the uploaded video file."
+---
+
+YouTube could not process the uploaded video file.
+
+## When it happens
+
+The upload created a video, but YouTube marked it `failed`, for example for an unsupported codec or an invalid file. YouTube can do so while publishing, or later, while it is still processing a published video: the variant then turns `failed` with this same error, its `platform_status` turns `failed`, and `post.platform_status_changed` and `post.failed` are sent. The `message` carries YouTube’s failure reason and the video id, and `source.platform_code` carries the reason. The failed video stays on the channel, so it is never re-sent. Returned as the variant’s `error`.
+
+## How to resolve
+
+Re-export the video in YouTube’s recommended format (an MP4 with H.264 video and AAC-LC audio) and publish it as a new post. Show your user: "YouTube couldn’t process this video file."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `youtube_processing_failed` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

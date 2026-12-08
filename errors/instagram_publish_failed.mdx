@@ -7,11 +7,11 @@ Instagram publish failed for an unclassified reason.
 
 ## When it happens
 
-The Graph API returned an error that does not map to a more specific code. The real message is carried through (never swallowed). Returned as the Instagram variant’s `outcome.error`.
+Instagram returned an error that doesn’t match a more specific code, or the request failed without an answer from Instagram (for example a network failure), so the outcome is unknown. `message` carries the real reason. The post may already be live, so it is never re-sent automatically. Returned as the variant’s `error`. When Meta explains the rejection in end-user terms, `display_error` carries Meta’s own explanation instead of the default line, and `source` carries Meta’s code and request id.
 
 ## How to resolve
 
-Read the forwarded message for the cause. Some causes are transient (retry later); others require changing the post or media. If it persists, capture the message and contact support.
+Read the forwarded message for the cause; some causes require changing the post or media. The post may already be live, so check the Instagram account before republishing. If it persists, capture the message and contact support. Show your user: "We couldn’t confirm this posted to Instagram. Check your Instagram account before posting again."
 
 ## Reference
 
@@ -19,4 +19,4 @@ Read the forwarded message for the cause. Some causes are transient (retry later
 | --- | --- |
 | Code | `instagram_publish_failed` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

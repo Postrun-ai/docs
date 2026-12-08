@@ -1,0 +1,22 @@
+---
+title: "media_format_indeterminate"
+description: "We could not identify this file from its contents."
+---
+
+We could not identify this file from its contents.
+
+## When it happens
+
+After the file arrived (direct upload or `source_url` import), its type could not be identified: its contents match no known format, it is empty, or it is a generic archive with no recognizable document inside. The type comes from the file’s contents, not its name or a declared content type. Returned as the asset’s `error` with `status: failed`. Distinct from `media_unprobeable` (a known type, but the file is corrupt) and `media_format_unsupported` (a recognized format Postrun doesn’t accept).
+
+## How to resolve
+
+Re-export the file as a supported, self-describing format — an image (JPEG/PNG/WebP/GIF/AVIF/TIFF), a video (MP4/MOV/WebM), or a document (PDF / Word / PowerPoint, including legacy .doc/.ppt; documents post only to LinkedIn) — and upload again. Re-uploading the same bytes fails identically. Show your user: "We couldn’t recognize this file."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `media_format_indeterminate` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

@@ -1,0 +1,22 @@
+---
+title: "publish_interrupted"
+description: "The publish was interrupted before this post was sent."
+---
+
+The publish was interrupted before this post was sent.
+
+## When it happens
+
+Publishing stopped unexpectedly before it reached this variant, so nothing was sent to the platform. About 20 minutes later the variant is marked `failed` with this code and the post can be edited again. No webhook is sent for these yet, so read the post to find them. A `publish: "now"` request that could not start publishing at all returns its variants with this code straight away, in the response.
+
+## How to resolve
+
+Retry it with `POST /v1/posts/{id}/retry`: nothing was sent, so a retry can’t create a duplicate. Show your user: "This post was interrupted — please try again."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `publish_interrupted` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

@@ -7,11 +7,11 @@ This capability is not yet available for the platform.
 
 ## When it happens
 
-A feature was requested for a platform that has no adapter wired yet — e.g. account discovery on a connection whose platform Postrun does not yet support for that operation.
+The feature isn’t available for this platform yet, for example account discovery, or `GET /v1/connections/{id}/analytics` on a connection whose platform doesn’t support it.
 
 ## How to resolve
 
-Do not retry; the capability does not exist yet for this platform. Check the docs/changelog for supported platforms, or contact us about the roadmap.
+Do not retry; the capability does not exist yet for this platform. Check the docs/changelog for supported platforms, or contact us about the roadmap. Show your user: "This isn’t available yet."
 
 ## Reference
 
@@ -19,4 +19,4 @@ Do not retry; the capability does not exist yet for this platform. Check the doc
 | --- | --- |
 | Code | `not_implemented` |
 | Channel | Transport — HTTP 501 problem response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

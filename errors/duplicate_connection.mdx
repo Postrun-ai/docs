@@ -1,0 +1,22 @@
+---
+title: "duplicate_connection"
+description: "Two variants of the post publish to the same connection."
+---
+
+Two variants of the post publish to the same connection.
+
+## When it happens
+
+On a post create / update / validate (`POST /v1/posts`, `PATCH /v1/posts/{id}` with `variants`, `POST /v1/posts/validate`), two variants carry the same `connection_id`, so the post would publish to that account twice. The request is refused whatever its `publish` mode, drafts and dry runs included, and nothing is stored. Variants without a `connection_id` never count. Checked after ownership (`invalid_connection`) and platform (`invalid_connection_platform`), before media. `errors[]` names the later variant’s field (`variants.<index>.connection_id`), and `detail` names both variant indexes.
+
+## How to resolve
+
+Keep one variant per connection: remove the repeated variant, or point it at another of the profile’s connections (list them via `GET /v1/profiles/{id}/connections`), then resend. To publish to one account more than once, create separate posts. Show your user: "This post is already going to that account. Please pick a different one."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `duplicate_connection` |
+| Channel | Transport — HTTP 422 problem response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

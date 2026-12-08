@@ -7,11 +7,11 @@ Too many requests for this account in the current window.
 
 ## When it happens
 
-The per-account fair-use limiter (separate read and write buckets, 1-minute sliding window) was exceeded. Applies to every endpoint; the response carries `X-RateLimit-*` and `Retry-After`.
+Your account sent more requests than its per-minute limit allows. Reads and writes have separate limits, and every endpoint counts toward them. The response carries `X-RateLimit-*` and `Retry-After` headers.
 
 ## How to resolve
 
-Back off and retry after the `Retry-After` interval. Smooth out bursts and honour the `X-RateLimit-Remaining` header. This is the transport 429 envelope; a platform’s own throttle surfaces as a per-platform `*_rate_limited` domain code instead.
+Back off and retry after the `Retry-After` interval. Smooth out bursts and honour the `X-RateLimit-Remaining` header. This is Postrun’s own limit; a platform’s throttle comes back as that platform’s `*_rate_limited` code instead.
 
 ## Reference
 
@@ -19,4 +19,4 @@ Back off and retry after the `Retry-After` interval. Smooth out bursts and honou
 | --- | --- |
 | Code | `rate_limited` |
 | Channel | Transport — HTTP 429 problem response |
-| Retryable | Yes — the same request may succeed if retried. |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

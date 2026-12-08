@@ -7,11 +7,11 @@ X publish failed for an unclassified reason.
 
 ## When it happens
 
-The X API returned a problem that does not map to a more specific code. The real X message is carried through (never swallowed). Returned as the X variant’s `outcome.error`.
+X returned an error that doesn’t match a more specific code, or the request failed without an answer from X (for example a network failure), so the outcome is unknown. `message` carries X’s own message. The post may already be live, so it is never re-sent automatically. Returned as the variant’s `error`.
 
 ## How to resolve
 
-Read the forwarded message for the specific cause. Some causes are transient (retry later); others require changing the post. If it persists, capture the message and contact support.
+Read the forwarded message for the specific cause; some causes require changing the post. The post may already be live, so check the X account before republishing. If it persists, capture the message and contact support. Show your user: "We couldn’t confirm this posted to X. Check your X account before posting again."
 
 ## Reference
 
@@ -19,4 +19,4 @@ Read the forwarded message for the specific cause. Some causes are transient (re
 | --- | --- |
 | Code | `x_publish_failed` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

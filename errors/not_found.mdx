@@ -19,4 +19,4 @@ Verify the id and that it belongs to the authenticated account. If you keyed it 
 | --- | --- |
 | Code | `not_found` |
 | Channel | Transport — HTTP 404 problem response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

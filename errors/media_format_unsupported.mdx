@@ -1,0 +1,22 @@
+---
+title: "media_format_unsupported"
+description: "This file format is not supported."
+---
+
+This file format is not supported.
+
+## When it happens
+
+After the file arrived (direct upload or `source_url` import), it was recognized as a format Postrun doesn’t accept, such as a legacy Office file that isn’t a supported document (`.xls`, `.vsd`, `.pub`) or an installer (`.msi`). Returned as the asset’s `error` with `status: failed`. Distinct from `media_format_indeterminate`, where the file couldn’t be identified at all.
+
+## How to resolve
+
+Convert the file to a supported type — an image (JPEG/PNG/WebP/GIF/AVIF/TIFF), a video (MP4/MOV/WebM), or a document (PDF/Word/PowerPoint; documents post only to LinkedIn) — and upload again. Re-uploading the same bytes fails identically. Show your user: "This file type isn’t supported."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `media_format_unsupported` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

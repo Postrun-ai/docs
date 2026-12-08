@@ -1,0 +1,22 @@
+---
+title: "tiktok_creator_info_unavailable"
+description: "We could not load this connection’s TikTok creator info."
+---
+
+We could not load this connection’s TikTok creator info.
+
+## When it happens
+
+A `GET /v1/connections/{id}/tiktok/creator-info` request asked TikTok for the account’s posting settings and profile, and TikTok failed for a reason other than authorization: a rate limit, a temporary error, or an unexpected error.
+
+## How to resolve
+
+Retry after a short delay; rate limits and temporary errors usually clear. If it persists, reconnect the TikTok account. Show your user: "We couldn’t load your TikTok posting options — please try again."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `tiktok_creator_info_unavailable` |
+| Channel | Transport — HTTP 502 problem response |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

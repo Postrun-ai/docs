@@ -7,11 +7,11 @@ One or more variants are not ready to publish.
 
 ## When it happens
 
-A publish call (`now` / `schedule` / `dry_run`) ran the readiness gate and at least one variant failed. The 422 body’s `errors[]` carries the per-variant `not_publishable` domain codes (content/media/placement reasons) with their `variant_index` and `path`.
+A publish call (`now`, `schedule` or `dry_run`) checked the post and at least one variant isn’t ready. The 422 body’s `errors[]` lists each problem with its `variant_index`, `path` and a specific code (a content, media or placement reason).
 
 ## How to resolve
 
-Inspect each item in `errors[]`, fix the named variant problems (see the specific domain codes — `content_missing`, `media_not_ready`, etc.), and resubmit. Some inner reasons (e.g. `media_not_ready`) become resolvable once processing completes.
+Inspect each item in `errors[]`, fix the named variant problems (see the specific codes, such as `content_missing` and `media_not_ready`), and resubmit. Some (e.g. `media_not_ready`) clear on their own once processing completes.
 
 ## Reference
 
@@ -19,4 +19,4 @@ Inspect each item in `errors[]`, fix the named variant problems (see the specifi
 | --- | --- |
 | Code | `not_publishable` |
 | Channel | Transport — HTTP 422 problem response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

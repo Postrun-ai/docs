@@ -1,0 +1,22 @@
+---
+title: "invalid_connection_platform"
+description: "A variant’s connection is on a different platform than the variant."
+---
+
+A variant’s connection is on a different platform than the variant.
+
+## When it happens
+
+On a post create / update / validate (`POST /v1/posts`, `PATCH /v1/posts/{id}` with `variants`, `POST /v1/posts/validate`), a variant’s `connection_id` is one of the profile’s connections, but on a different platform than the variant’s `platform` — e.g. an `x` variant pointed at the profile’s LinkedIn connection. A connection’s platform never changes, so the request is refused whatever its `publish` mode, drafts and dry runs included, and nothing is stored. Ownership is checked first: a connection outside the profile is `invalid_connection`. `errors[]` names the variant’s field (`variants.<index>.connection_id`), and `detail` names both platforms. A post saved before this check can still hold such a variant; it fails at publish with `connection_platform_mismatch`.
+
+## How to resolve
+
+Point the variant at one of the profile’s connections whose `platform` matches the variant’s (list them via `GET /v1/profiles/{id}/connections`), or change the variant’s `platform` to the connection’s, then resend. The request keeps failing until the two agree. Show your user: "That account is on a different network than this post. Please pick another."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `invalid_connection_platform` |
+| Channel | Transport — HTTP 422 problem response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

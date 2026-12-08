@@ -1,0 +1,22 @@
+---
+title: "tiktok_file_format_invalid"
+description: "TikTok rejected the media’s format."
+---
+
+TikTok rejected the media’s format.
+
+## When it happens
+
+After accepting the post, TikTok rejected the media’s format: its container or codec isn’t one TikTok accepts. Returned as the variant’s `error`; `message` carries TikTok’s reason.
+
+## How to resolve
+
+Re-encode the media to a TikTok-supported format (MP4, MOV or WebM) and republish. Show your user: "This video’s format isn’t supported by TikTok."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `tiktok_file_format_invalid` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

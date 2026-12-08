@@ -7,7 +7,7 @@ The video frame rate exceeds the platform’s maximum.
 
 ## When it happens
 
-On `POST /media`, the probed frame rate is above the target platform’s documented maximum FPS. Returned per-platform with `allowed`/`got`.
+On `POST /media`, the video’s frame rate is above the target platform’s documented maximum FPS. Returned per-platform with `allowed`/`got`.
 
 ## How to resolve
 
@@ -19,4 +19,4 @@ Re-encode the video to a frame rate at or below the cap (`allowed` states it) an
 | --- | --- |
 | Code | `video_fps_unsupported` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

@@ -1,0 +1,22 @@
+---
+title: "media_upload_incomplete"
+description: "The multipart upload could not be completed."
+---
+
+The multipart upload could not be completed.
+
+## When it happens
+
+On `POST /media/{id}/multipart/complete`, the upload session no longer exists (it was already completed or was aborted) and the asset has no finished file, so there is nothing to complete. Completing an upload that already finished returns success.
+
+## How to resolve
+
+Check which parts were received (`GET /media/{id}/multipart/parts`), upload any missing parts, then call `complete` again. If the upload was aborted, create a new media asset and upload from scratch. Show your user: "This upload couldn’t be finished — please try again."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `media_upload_incomplete` |
+| Channel | Transport — HTTP 409 problem response |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

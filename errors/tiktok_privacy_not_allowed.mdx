@@ -1,0 +1,22 @@
+---
+title: "tiktok_privacy_not_allowed"
+description: "The requested audience is not allowed for this account’s photo posts."
+---
+
+The requested audience is not allowed for this account’s photo posts.
+
+## When it happens
+
+At publish, a TikTok photo post’s `privacy_level` was not one of the audiences TikTok reports for the account (for example `PUBLIC_TO_EVERYONE` is absent on a private account). Videos have no audience setting — TikTok publishes them publicly. Returned as the variant’s `error` with the allowed audiences in `allowed`.
+
+## How to resolve
+
+Choose a `privacy_level` from `allowed` (the creator-info read lists the same set) and republish. Show your user: "This audience isn’t available for your TikTok account."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `tiktok_privacy_not_allowed` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

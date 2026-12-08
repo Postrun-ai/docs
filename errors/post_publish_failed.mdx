@@ -1,0 +1,22 @@
+---
+title: "post_publish_failed"
+description: "Every target of this publish failed."
+---
+
+Every target of this publish failed.
+
+## When it happens
+
+A publish (to one target or several) finished with every variant `failed`. Returned as the top-level `error` on the request log entry (`status: error`), summarizing the result. It is distinct from each target’s own code: the exact per-platform reason for each failure is in `outcome.targets[].error.code`. A target whose outcome is unknown (e.g. `*_publish_failed`) may already be live.
+
+## How to resolve
+
+Read `outcome.targets[]` for the per-target `error.code` and fix each (some, e.g. `*_rate_limited`, are transient; others require changing the post). A target whose outcome is unknown (e.g. `*_publish_failed`) may already be live, so check that account before republishing. Show your user: "We couldn’t confirm this post was published. Check your accounts before posting again."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `post_publish_failed` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

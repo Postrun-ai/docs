@@ -7,7 +7,7 @@ The uploaded original could not be decoded.
 
 ## When it happens
 
-After upload, probing the asset failed — the image/video/document is corrupt, truncated, or in a format the probe cannot read (e.g. a video with no video track, a PDF whose page count is unreadable). Surfaced as the asset-wide `MediaResource.error` with `status: failed`.
+After upload, the file could not be read: the image, video or document is corrupt, truncated, or can’t be decoded (for example a video with no video track, or a PDF whose page count can’t be read). Returned as the asset’s `error` with `status: failed`.
 
 ## How to resolve
 
@@ -19,4 +19,4 @@ Re-export the original from its source in a supported format and upload a fresh 
 | --- | --- |
 | Code | `media_unprobeable` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

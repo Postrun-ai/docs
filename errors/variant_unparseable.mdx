@@ -1,0 +1,22 @@
+---
+title: "variant_unparseable"
+description: "A saved variant’s settings are no longer valid."
+---
+
+A saved variant’s settings are no longer valid.
+
+## When it happens
+
+When a publish (`now`, `schedule` or `dry_run`) checks the post’s saved variants rather than variants in the request, one variant’s saved `settings` are no longer valid for its platform. This is rare. It is reported in the `not_publishable` `errors[]` so the post never publishes with only some of its variants.
+
+## How to resolve
+
+Re-save the variant with valid settings for its platform (re-create the post if needed). This will not pass until the saved settings are valid again.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `variant_unparseable` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

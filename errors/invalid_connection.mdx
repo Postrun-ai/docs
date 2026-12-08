@@ -1,0 +1,22 @@
+---
+title: "invalid_connection"
+description: "A variant references a connection that does not belong to the post’s profile."
+---
+
+A variant references a connection that does not belong to the post’s profile.
+
+## When it happens
+
+On a post create / update / validate (`POST /v1/posts`, `PATCH /v1/posts/{id}`, `POST /v1/posts/validate`), a variant’s `connection_id` is not one of the target profile’s connections. The body names the offending variant index.
+
+## How to resolve
+
+Point the variant at a connection that belongs to this profile (list them via `GET /v1/profiles/{id}/connections`), then resubmit. This will not pass until the reference is corrected.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `invalid_connection` |
+| Channel | Transport — HTTP 422 problem response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

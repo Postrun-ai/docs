@@ -21,18 +21,36 @@ There are two channels, same vocabulary:
 | [`not_found`](/errors/not_found) | 404 | No | The requested resource does not exist for this account. |
 | [`conflict`](/errors/conflict) | 409 | No | The request conflicts with the resource’s current state. |
 | [`validation_failed`](/errors/validation_failed) | 422 | No | The request body or parameters failed schema validation. |
+| [`unknown_field`](/errors/unknown_field) | 422 | No | The request contains a field the endpoint doesn’t accept. |
+| [`invalid_value`](/errors/invalid_value) | 422 | No | A field holds a value outside its allowed set. |
+| [`invalid_field`](/errors/invalid_field) | 422 | No | A field failed validation. |
 | [`rate_limited`](/errors/rate_limited) | 429 | Yes | Too many requests for this account in the current window. |
 | [`internal_error`](/errors/internal_error) | 500 | Yes | An unexpected server-side failure. |
 | [`idempotency_key_invalid`](/errors/idempotency_key_invalid) | 400 | No | The Idempotency-Key header is malformed. |
 | [`idempotency_key_reused`](/errors/idempotency_key_reused) | 422 | No | This Idempotency-Key was reused with a different payload. |
 | [`idempotency_request_in_progress`](/errors/idempotency_request_in_progress) | 409 | Yes | A request with this Idempotency-Key is still running. |
-| [`source_url_unsupported`](/errors/source_url_unsupported) | 422 | No | Server-side fetch of a `source_url` is not supported in v1. |
 | [`account_not_available`](/errors/account_not_available) | 422 | No | The chosen account is not selectable on this connection. |
-| [`connection_reauth_required`](/errors/connection_reauth_required) | 409 | No | The connection must be reconnected before selecting an account. |
+| [`connection_reauth_required`](/errors/connection_reauth_required) | 409 | Yes | The connection must be reconnected. |
 | [`connection_not_pending`](/errors/connection_not_pending) | 409 | No | This connection already has an account selected. |
 | [`not_implemented`](/errors/not_implemented) | 501 | No | This capability is not yet available for the platform. |
+| [`connection_discovery_failed`](/errors/connection_discovery_failed) | 502 | Yes | We could not list this connection’s accounts. |
+| [`tiktok_creator_info_unavailable`](/errors/tiktok_creator_info_unavailable) | 502 | Yes | We could not load this connection’s TikTok creator info. |
+| [`tiktok_analytics_unavailable`](/errors/tiktok_analytics_unavailable) | 502 | Yes | We could not load analytics from TikTok. |
+| [`instagram_analytics_unavailable`](/errors/instagram_analytics_unavailable) | 502 | Yes | We could not load analytics from Instagram. |
+| [`facebook_analytics_unavailable`](/errors/facebook_analytics_unavailable) | 502 | Yes | We could not load analytics from Facebook. |
 | [`media_processing`](/errors/media_processing) | 409 | Yes | The media asset is still being processed. |
+| [`media_upload_init_failed`](/errors/media_upload_init_failed) | 503 | Yes | We could not start the upload session for this asset. |
+| [`media_upload_incomplete`](/errors/media_upload_incomplete) | 409 | Yes | The multipart upload could not be completed. |
+| [`media_upload_invalid_parts`](/errors/media_upload_invalid_parts) | 422 | No | The parts sent do not form a valid multipart upload. |
 | [`not_publishable`](/errors/not_publishable) | 422 | No | One or more variants are not ready to publish. |
+| [`post_not_retryable`](/errors/post_not_retryable) | 409 | No | The post has no failed variant that is safe to publish again. |
+| [`approval_not_required`](/errors/approval_not_required) | 409 | No | The post does not require approval. |
+| [`invalid_connection`](/errors/invalid_connection) | 422 | No | A variant references a connection that does not belong to the post’s profile. |
+| [`invalid_connection_platform`](/errors/invalid_connection_platform) | 422 | No | A variant’s connection is on a different platform than the variant. |
+| [`duplicate_connection`](/errors/duplicate_connection) | 422 | No | Two variants of the post publish to the same connection. |
+| [`invalid_media`](/errors/invalid_media) | 422 | No | A variant references a media asset that does not belong to the post’s profile. |
+| [`schedule_in_past`](/errors/schedule_in_past) | 422 | No | The post’s scheduled time is less than a minute away. |
+| [`profile_scope_invalid`](/errors/profile_scope_invalid) | 422 | No | The token mint request’s `profile_ids` profile scope names a profile that is not in your account. |
 
 ## Domain verdicts (in-response validation)
 
@@ -41,57 +59,114 @@ There are two channels, same vocabulary:
 | [`media_unprobeable`](/errors/media_unprobeable) | — | No | The uploaded original could not be decoded. |
 | [`media_too_large`](/errors/media_too_large) | — | No | The media exceeds the target platform’s byte limit. |
 | [`media_aspect_ratio_unsupported`](/errors/media_aspect_ratio_unsupported) | — | No | The image aspect ratio is outside the platform’s accepted band. |
-| [`media_resolution_too_low`](/errors/media_resolution_too_low) | — | No | The image is smaller than the platform’s minimum dimensions. |
 | [`media_gif_unsupported`](/errors/media_gif_unsupported) | — | No | The target platform does not accept GIF uploads. |
-| [`media_format_recompressed`](/errors/media_format_recompressed) | — | No | The platform may re-encode this format (non-blocking advisory). |
-| [`media_resolution_downscaled`](/errors/media_resolution_downscaled) | — | No | The platform may downscale beyond its max width (non-blocking advisory). |
+| [`media_gif_too_many_frames`](/errors/media_gif_too_many_frames) | — | No | The GIF has more frames than the platform allows. |
+| [`media_resolution_too_high`](/errors/media_resolution_too_high) | — | No | The image has more pixels than the platform allows. |
+| [`media_format_recompressed`](/errors/media_format_recompressed) | — | No | The image is not a JPEG, the format we deliver to the platform. |
+| [`media_resolution_downscaled`](/errors/media_resolution_downscaled) | — | No | The image is larger than the platform allows. |
 | [`video_container_unsupported`](/errors/video_container_unsupported) | — | No | The video container format is not accepted by the platform. |
 | [`video_codec_unsupported`](/errors/video_codec_unsupported) | — | No | The video’s video codec is not accepted by the platform. |
 | [`video_audio_codec_unsupported`](/errors/video_audio_codec_unsupported) | — | No | The video’s audio codec is not accepted by the platform. |
 | [`video_too_large`](/errors/video_too_large) | — | No | The video file exceeds the platform’s maximum size. |
 | [`video_too_small`](/errors/video_too_small) | — | No | The video file is below the platform’s minimum size. |
 | [`video_dimensions_unsupported`](/errors/video_dimensions_unsupported) | — | No | A video side is below the platform’s minimum pixel dimension. |
+| [`video_dimensions_too_large`](/errors/video_dimensions_too_large) | — | No | A video side exceeds the platform’s maximum pixel dimension. |
 | [`video_fps_unsupported`](/errors/video_fps_unsupported) | — | No | The video frame rate exceeds the platform’s maximum. |
+| [`video_fps_too_low`](/errors/video_fps_too_low) | — | No | The video frame rate is below the platform’s minimum. |
 | [`video_aspect_unsupported`](/errors/video_aspect_unsupported) | — | No | The video aspect ratio is outside the platform’s accepted band. |
 | [`video_duration_too_short`](/errors/video_duration_too_short) | — | No | The video is shorter than the platform’s minimum duration. |
 | [`video_duration_exceeds_max`](/errors/video_duration_exceeds_max) | — | No | The video is longer than the platform’s maximum duration. |
+| [`video_transform_failed`](/errors/video_transform_failed) | — | No | The video could not be converted into a format the platform accepts. |
+| [`media_format_indeterminate`](/errors/media_format_indeterminate) | — | No | We could not identify this file from its contents. |
+| [`media_format_unsupported`](/errors/media_format_unsupported) | — | No | This file format is not supported. |
+| [`media_fetch_failed`](/errors/media_fetch_failed) | — | No | We could not fetch the media from the supplied `source_url`. |
+| [`media_upload_abandoned`](/errors/media_upload_abandoned) | — | No | The upload was started but never finished. |
 | [`document_format_unsupported`](/errors/document_format_unsupported) | — | No | The document format is not accepted by the platform. |
 | [`document_too_large`](/errors/document_too_large) | — | No | The document exceeds the platform’s byte limit. |
 | [`document_too_many_pages`](/errors/document_too_many_pages) | — | No | The document has more pages than the platform allows. |
 | [`media_count_invalid`](/errors/media_count_invalid) | — | No | The number of media items does not match the post type. |
-| [`body_too_long`](/errors/body_too_long) | — | No | The post body exceeds the platform’s character limit. |
+| [`body_too_long`](/errors/body_too_long) | — | No | The post body exceeds the platform’s length limit. |
 | [`content_missing`](/errors/content_missing) | — | No | The variant has no publishable content. |
 | [`content_conflict`](/errors/content_conflict) | — | No | The variant declares mutually-exclusive content shapes. |
 | [`content_incomplete`](/errors/content_incomplete) | — | No | A declared content shape is missing a required part. |
-| [`content_kind_mismatch`](/errors/content_kind_mismatch) | — | No | The LinkedIn content_kind does not match the post_type. |
-| [`media_type_mismatch`](/errors/media_type_mismatch) | — | No | The Instagram media_type does not match the post_type. |
-| [`tag_limit_exceeded`](/errors/tag_limit_exceeded) | — | No | The Instagram caption has too many hashtags or mentions. |
+| [`media_type_mismatch`](/errors/media_type_mismatch) | — | No | The attached media has no valid post shape for this platform. |
+| [`tag_limit_exceeded`](/errors/tag_limit_exceeded) | — | No | The post has too many hashtags, mentions or tags. |
 | [`reel_field_on_non_reel`](/errors/reel_field_on_non_reel) | — | No | A reel-only field was set on a non-reel post. |
+| [`field_placement_invalid`](/errors/field_placement_invalid) | — | No | A setting was used on the wrong post surface. |
+| [`title_too_long`](/errors/title_too_long) | — | No | The post title exceeds the platform’s character limit. |
+| [`characters_not_allowed`](/errors/characters_not_allowed) | — | No | The post text contains a character the platform rejects. |
 | [`media_not_ready`](/errors/media_not_ready) | — | Yes | A referenced media asset has not finished processing. |
 | [`media_failed`](/errors/media_failed) | — | No | A referenced media asset terminally failed to process. |
-| [`media_unsupported`](/errors/media_unsupported) | — | No | A referenced asset has no usable rendition for the platform. |
+| [`media_unsupported`](/errors/media_unsupported) | — | No | A referenced asset isn’t ready for this platform. |
 | [`media_kind_mismatch`](/errors/media_kind_mismatch) | — | No | The asset kind does not fit the post type’s placement. |
-| [`publishing_unavailable`](/errors/publishing_unavailable) | — | No | No publish adapter is wired for this platform yet. |
+| [`variant_unparseable`](/errors/variant_unparseable) | — | No | A saved variant’s settings are no longer valid. |
+| [`publishing_unavailable`](/errors/publishing_unavailable) | — | No | Publishing to this platform isn’t available yet. |
 | [`x_duplicate_content`](/errors/x_duplicate_content) | — | No | X rejected the post as duplicate content. |
-| [`x_not_authorized`](/errors/x_not_authorized) | — | No | X rejected the request as unauthorized. |
+| [`x_not_authorized`](/errors/x_not_authorized) | — | Yes | X rejected the request as unauthorized. |
+| [`x_access_not_permitted`](/errors/x_access_not_permitted) | — | Yes | X did not allow this post right now. |
 | [`x_rate_limited`](/errors/x_rate_limited) | — | Yes | X throttled the request (rate or usage cap). |
 | [`x_publish_failed`](/errors/x_publish_failed) | — | No | X publish failed for an unclassified reason. |
 | [`x_media_upload_failed`](/errors/x_media_upload_failed) | — | Yes | Uploading or processing media to X failed. |
+| [`x_thread_incomplete`](/errors/x_thread_incomplete) | — | No | The thread was only partially posted to X. |
 | [`linkedin_duplicate_content`](/errors/linkedin_duplicate_content) | — | No | LinkedIn rejected the post as a duplicate share. |
-| [`linkedin_auth_expired`](/errors/linkedin_auth_expired) | — | No | The LinkedIn access grant has expired. |
-| [`linkedin_permission_denied`](/errors/linkedin_permission_denied) | — | No | The LinkedIn grant lacks permission for this action. |
-| [`linkedin_media_processing`](/errors/linkedin_media_processing) | — | Yes | LinkedIn media was still processing after the retry budget. |
+| [`linkedin_auth_expired`](/errors/linkedin_auth_expired) | — | Yes | The LinkedIn access grant has expired. |
+| [`linkedin_permission_denied`](/errors/linkedin_permission_denied) | — | Yes | The LinkedIn grant lacks permission for this action. |
+| [`linkedin_rate_limited`](/errors/linkedin_rate_limited) | — | Yes | LinkedIn throttled the request (rate or daily quota). |
+| [`linkedin_media_processing`](/errors/linkedin_media_processing) | — | Yes | LinkedIn was still processing this media. |
+| [`linkedin_media_failed`](/errors/linkedin_media_failed) | — | No | LinkedIn couldn’t process this media file. |
 | [`linkedin_media_upload_failed`](/errors/linkedin_media_upload_failed) | — | Yes | Uploading media to LinkedIn failed. |
 | [`linkedin_publish_failed`](/errors/linkedin_publish_failed) | — | No | LinkedIn publish failed for an unclassified reason. |
-| [`instagram_media_processing`](/errors/instagram_media_processing) | — | Yes | The Instagram media container is still processing. |
-| [`instagram_container_expired`](/errors/instagram_container_expired) | — | No | The Instagram media container expired before publishing. |
-| [`instagram_container_failed`](/errors/instagram_container_failed) | — | No | The Instagram media container failed processing. |
+| [`instagram_media_processing`](/errors/instagram_media_processing) | — | Yes | The Instagram media is still processing. |
+| [`instagram_container_expired`](/errors/instagram_container_expired) | — | Yes | The Instagram media expired before it could be published. |
+| [`instagram_container_failed`](/errors/instagram_container_failed) | — | No | Instagram could not process the media. |
 | [`instagram_rate_limited`](/errors/instagram_rate_limited) | — | Yes | Instagram throttled the request. |
-| [`instagram_not_authorized`](/errors/instagram_not_authorized) | — | No | The Instagram/Page token is invalid or lacks permission. |
+| [`instagram_daily_limit_reached`](/errors/instagram_daily_limit_reached) | — | Yes | The Instagram account hit its daily publishing limit. |
+| [`instagram_aspect_ratio_unsupported`](/errors/instagram_aspect_ratio_unsupported) | — | No | The image’s aspect ratio is outside Instagram’s range for a single feed photo. |
+| [`instagram_media_unsupported`](/errors/instagram_media_unsupported) | — | No | The media file isn’t supported by Instagram. |
+| [`instagram_not_authorized`](/errors/instagram_not_authorized) | — | Yes | The Instagram authorization is invalid or lacks permission. |
 | [`instagram_publish_failed`](/errors/instagram_publish_failed) | — | No | Instagram publish failed for an unclassified reason. |
-| [`facebook_reel_processing`](/errors/facebook_reel_processing) | — | Yes | The Facebook reel is still processing. |
-| [`facebook_reel_failed`](/errors/facebook_reel_failed) | — | No | The Facebook reel failed processing or publishing. |
+| [`instagram_comment_failed`](/errors/instagram_comment_failed) | — | No | The post published but its first comment did not. |
+| [`facebook_video_processing`](/errors/facebook_video_processing) | — | No | The Facebook video is still processing. |
+| [`facebook_video_failed`](/errors/facebook_video_failed) | — | No | The Facebook video failed processing or publishing. |
 | [`facebook_rate_limited`](/errors/facebook_rate_limited) | — | Yes | Facebook throttled the request. |
-| [`facebook_not_authorized`](/errors/facebook_not_authorized) | — | No | The Facebook Page token is invalid or lacks permission. |
+| [`facebook_duplicate_content`](/errors/facebook_duplicate_content) | — | No | Facebook rejected the post as duplicate content. |
+| [`facebook_temporarily_blocked`](/errors/facebook_temporarily_blocked) | — | No | Facebook temporarily blocked the action for a policy reason. |
+| [`facebook_not_authorized`](/errors/facebook_not_authorized) | — | Yes | The Facebook Page authorization is invalid or lacks permission. |
 | [`facebook_publish_failed`](/errors/facebook_publish_failed) | — | No | Facebook publish failed for an unclassified reason. |
+| [`facebook_comment_failed`](/errors/facebook_comment_failed) | — | No | The post published but its first comment did not. |
+| [`tiktok_privacy_not_allowed`](/errors/tiktok_privacy_not_allowed) | — | No | The requested audience is not allowed for this account’s photo posts. |
+| [`tiktok_interaction_not_allowed`](/errors/tiktok_interaction_not_allowed) | — | No | An interaction this TikTok account has turned off was enabled on the post. |
+| [`tiktok_thumbnail_offset_invalid`](/errors/tiktok_thumbnail_offset_invalid) | — | No | The cover frame offset is past the end of the video. |
+| [`tiktok_duration_exceeds_max`](/errors/tiktok_duration_exceeds_max) | — | No | The video is longer than the account’s maximum allowed duration. |
+| [`tiktok_media_processing`](/errors/tiktok_media_processing) | — | No | The TikTok post is still processing. |
+| [`tiktok_not_authorized`](/errors/tiktok_not_authorized) | — | Yes | The TikTok authorization is invalid or lacks permission to publish. |
+| [`tiktok_rate_limited`](/errors/tiktok_rate_limited) | — | Yes | TikTok throttled the request. |
+| [`tiktok_spam_risk`](/errors/tiktok_spam_risk) | — | No | TikTok flagged the account for a posting limit (too many posts, a spam check, or a posting restriction). |
+| [`tiktok_file_format_invalid`](/errors/tiktok_file_format_invalid) | — | No | TikTok rejected the media’s format. |
+| [`tiktok_duration_invalid`](/errors/tiktok_duration_invalid) | — | No | TikTok rejected the video’s length. |
+| [`tiktok_frame_rate_invalid`](/errors/tiktok_frame_rate_invalid) | — | No | TikTok rejected the video’s frame rate. |
+| [`tiktok_resolution_invalid`](/errors/tiktok_resolution_invalid) | — | No | TikTok rejected the media’s resolution. |
+| [`tiktok_media_pull_failed`](/errors/tiktok_media_pull_failed) | — | Yes | TikTok could not fetch the media. |
+| [`tiktok_server_error`](/errors/tiktok_server_error) | — | Yes | TikTok reported a temporary error while processing the post. |
+| [`tiktok_publish_failed`](/errors/tiktok_publish_failed) | — | No | TikTok publish failed for an unclassified reason. |
+| [`youtube_long_upload_not_allowed`](/errors/youtube_long_upload_not_allowed) | — | Yes | The YouTube channel can’t upload videos longer than 15 minutes. |
+| [`youtube_not_authorized`](/errors/youtube_not_authorized) | — | Yes | The YouTube authorization is invalid or lacks the required access. |
+| [`youtube_daily_limit_reached`](/errors/youtube_daily_limit_reached) | — | Yes | A daily YouTube upload limit has been reached. |
+| [`youtube_upload_failed`](/errors/youtube_upload_failed) | — | Yes | The upload ended before YouTube created a video. |
+| [`youtube_invalid_metadata`](/errors/youtube_invalid_metadata) | — | No | YouTube refused one of the video’s details. |
+| [`youtube_upload_unconfirmed`](/errors/youtube_upload_unconfirmed) | — | No | The whole video was sent, but YouTube never confirmed the upload. |
+| [`youtube_video_rejected`](/errors/youtube_video_rejected) | — | No | YouTube rejected the uploaded video. |
+| [`youtube_processing_failed`](/errors/youtube_processing_failed) | — | No | YouTube could not process the uploaded video file. |
+| [`youtube_thumbnail_failed`](/errors/youtube_thumbnail_failed) | — | No | The video published but its custom thumbnail did not. |
+| [`post_publish_failed`](/errors/post_publish_failed) | — | No | Every target of this publish failed. |
+| [`post_partially_published`](/errors/post_partially_published) | — | No | Some targets published and some failed. |
 | [`connection_platform_mismatch`](/errors/connection_platform_mismatch) | — | No | The variant’s connection is on a different platform. |
+| [`connection_required`](/errors/connection_required) | — | No | The variant has no connected account. |
+| [`connection_pending`](/errors/connection_pending) | — | Yes | The connection was created, but its account was never selected. |
+| [`plan_limit_reached`](/errors/plan_limit_reached) | — | Yes | The account has no publishes left and the automatic charge hasn’t gone through. |
+| [`billing_required`](/errors/billing_required) | — | Yes | The account has no billing plan yet. |
+| [`x_link_requires_paid_plan`](/errors/x_link_requires_paid_plan) | — | Yes | X posts containing a link aren’t available on the free plan. |
+| [`publish_interrupted`](/errors/publish_interrupted) | — | Yes | The publish was interrupted before this post was sent. |
+| [`publish_outcome_unknown`](/errors/publish_outcome_unknown) | — | No | The publish stopped after the post was sent, so whether it went live is unknown. |
+| [`analytics_not_supported`](/errors/analytics_not_supported) | — | No | Postrun does not provide analytics for this network yet. |
+| [`analytics_no_data`](/errors/analytics_no_data) | — | Yes | There are no metrics for this post. |

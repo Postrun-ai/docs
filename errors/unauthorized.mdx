@@ -7,7 +7,7 @@ The request carried no valid Postrun credential.
 
 ## When it happens
 
-The `Authorization` header is missing, malformed, or carries an API key / frontend token that does not resolve (revoked, expired, or never valid). Enforced globally on every endpoint by the auth middleware in `base.ts`.
+The `Authorization` header is missing, malformed, or carries an API key or frontend token that is revoked, expired, or was never valid. Every endpoint requires it.
 
 ## How to resolve
 
@@ -19,4 +19,4 @@ Send `Authorization: Bearer pr_…` with a live secret key, or a non-expired fro
 | --- | --- |
 | Code | `unauthorized` |
 | Channel | Transport — HTTP 401 problem response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

@@ -1,0 +1,22 @@
+---
+title: "unknown_field"
+description: "The request contains a field the endpoint doesn’t accept."
+---
+
+The request contains a field the endpoint doesn’t accept.
+
+## When it happens
+
+An object in the request carries a key its schema doesn’t define — a typo (`privacy` for `privacy_status`) or a field that belongs to another platform’s settings. Objects are strict, so an unknown key is rejected rather than silently dropped. Returned as an item of a `validation_failed` problem’s `errors[]`: `field` is the object’s path and `detail` names the unknown key(s).
+
+## How to resolve
+
+Remove or rename the key `detail` names (check the field names in the API reference), then resend.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `unknown_field` |
+| Channel | Transport — HTTP 422 problem response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

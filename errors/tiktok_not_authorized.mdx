@@ -1,0 +1,22 @@
+---
+title: "tiktok_not_authorized"
+description: "The TikTok authorization is invalid or lacks permission to publish."
+---
+
+The TikTok authorization is invalid or lacks permission to publish.
+
+## When it happens
+
+TikTok refused the request because the authorization is missing, expired or invalid, or doesn’t include permission to publish. Returned as the variant’s `error`.
+
+## How to resolve
+
+Reconnect the TikTok account, granting every requested permission, then republish. Show your user: "Please reconnect your TikTok account."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `tiktok_not_authorized` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

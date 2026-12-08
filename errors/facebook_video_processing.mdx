@@ -1,0 +1,22 @@
+---
+title: "facebook_video_processing"
+description: "The Facebook video is still processing."
+---
+
+The Facebook video is still processing.
+
+## When it happens
+
+The Facebook video (a reel or an ordinary Page video) was still processing when Postrun stopped waiting for it. Facebook may still publish it, so it is never re-sent automatically. Returned as the variant’s `error`.
+
+## How to resolve
+
+Do not re-send it automatically — the video may already be live. Check the Page and republish only if it never appeared. Show your user: "Facebook is still processing this video. Check your Page before posting it again."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `facebook_video_processing` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

@@ -1,0 +1,22 @@
+---
+title: "linkedin_rate_limited"
+description: "LinkedIn throttled the request (rate or daily quota)."
+---
+
+LinkedIn throttled the request (rate or daily quota).
+
+## When it happens
+
+LinkedIn throttled the request: a daily member or app quota was reached, or LinkedIn is briefly limiting traffic. One code covers both; the forwarded message names which. This is LinkedIn’s limit, separate from Postrun’s own `rate_limited`. Returned as the variant’s `error`.
+
+## How to resolve
+
+Back off and republish later. Read the forwarded message: a daily quota clears when it resets, and a brief traffic limit lifts on its own. Both succeed on a later retry. Show your user: "LinkedIn is busy right now — we’ll try again shortly."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `linkedin_rate_limited` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

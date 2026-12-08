@@ -1,0 +1,22 @@
+---
+title: "facebook_analytics_unavailable"
+description: "We could not load analytics from Facebook."
+---
+
+We could not load analytics from Facebook.
+
+## When it happens
+
+A `GET /v1/posts/{id}/analytics` or `GET /v1/connections/{id}/analytics` request asked Meta for a Facebook Page post’s or Page’s metrics, and Meta failed for a reason other than authorization: a rate limit, a temporary error, or an unexpected error.
+
+## How to resolve
+
+Retry after a short delay; rate limits and temporary errors usually clear. Meta updates Page insights about once a day, so polling more than about once an hour gains nothing. If it keeps failing, reconnect the Facebook Page. Show your user: "We couldn’t load Facebook analytics — please try again."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `facebook_analytics_unavailable` |
+| Channel | Transport — HTTP 502 problem response |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

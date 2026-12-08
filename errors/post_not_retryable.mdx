@@ -1,0 +1,22 @@
+---
+title: "post_not_retryable"
+description: "The post has no failed variant that is safe to publish again."
+---
+
+The post has no failed variant that is safe to publish again.
+
+## When it happens
+
+`POST /v1/posts/{id}/retry` found no variant it can re-send: none failed, every failed variant has no connection (`connection_id: null`), or every failure has `error.retryable: false` — the post must change first (e.g. `youtube_invalid_metadata`), or a re-send could post it twice or harm the account (`x_publish_failed`, `tiktok_spam_risk`, …).
+
+## How to resolve
+
+Read each failed variant’s `error.code` — its `error.retryable` says in advance whether `/retry` re-sends it. If the post must change, fix it and send `PATCH /v1/posts/{id}` with the corrected `variants` and `publish: "now"`, or create a new post. A failure that may already be live is never re-sent: check the platform, and create a new post if it isn’t there. A variant without a connection needs one first: set its `connection_id` in the `variants` of that `PATCH`.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `post_not_retryable` |
+| Channel | Transport — HTTP 409 problem response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

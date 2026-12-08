@@ -1,17 +1,17 @@
 ---
 title: "linkedin_media_processing"
-description: "LinkedIn media was still processing after the retry budget."
+description: "LinkedIn was still processing this media."
 ---
 
-LinkedIn media was still processing after the retry budget.
+LinkedIn was still processing this media.
 
 ## When it happens
 
-A referenced LinkedIn media asset (`MEDIA_ASSET_*` / a processing/waiting state) had not finished processing after the adapter’s retries were exhausted. Returned as the LinkedIn variant’s `outcome.error`. Transient.
+A media file was still processing on LinkedIn and wasn’t ready in time. Distinct from `linkedin_media_failed`, where processing failed for good. Returned as the variant’s `error`. Temporary.
 
 ## How to resolve
 
-Republish after a short wait — LinkedIn media processing usually completes shortly. Retryable.
+Republish after a short wait — LinkedIn media processing usually completes shortly. Show your user: "Your media is still processing on LinkedIn — please try posting again in a moment."
 
 ## Reference
 
@@ -19,4 +19,4 @@ Republish after a short wait — LinkedIn media processing usually completes sho
 | --- | --- |
 | Code | `linkedin_media_processing` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | Yes — the same request may succeed if retried. |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

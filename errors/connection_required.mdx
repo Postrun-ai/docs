@@ -1,0 +1,22 @@
+---
+title: "connection_required"
+description: "The variant has no connected account."
+---
+
+The variant has no connected account.
+
+## When it happens
+
+The variant’s `connection_id` is null: it was never attached (a draft saved before the account was connected), or the account was disconnected after the post was saved. Reported by the publish checks (`POST /v1/posts/validate`, a `now`/`schedule` write or its dry run, or any edit to a scheduled post) as a `not_publishable` field error at `connection_id`, beside the variant’s other issues, and at publish time as the variant’s `error` (a `failed` variant; sibling variants that have an account still publish, so the post ends up `partially_published`). A draft is saved as-is.
+
+## How to resolve
+
+Set the variant’s `connection_id` to a connection on the variant’s platform (`PATCH /v1/posts/{id}` with `variants`; list them via `GET /v1/profiles/{id}/connections`), then schedule or publish. Show your user: "Choose an account for this post."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `connection_required` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

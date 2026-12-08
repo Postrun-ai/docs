@@ -11,7 +11,7 @@ A publish variant’s `media[]` count is wrong for its `post_type` on that platf
 
 ## How to resolve
 
-Attach exactly the media count the post type requires (`allowed`/`got` state the bound) or change `post_type` to match. This is a request-shape error; it will not pass until the variant changes.
+Attach the media count the platform’s shape allows (`allowed`/`got` state the bound) — the post shape is derived from the media. This is a request-shape error; it will not pass until the media count changes.
 
 ## Reference
 
@@ -19,4 +19,4 @@ Attach exactly the media count the post type requires (`allowed`/`got` state the
 | --- | --- |
 | Code | `media_count_invalid` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

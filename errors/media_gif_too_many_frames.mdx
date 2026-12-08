@@ -1,0 +1,22 @@
+---
+title: "media_gif_too_many_frames"
+description: "The GIF has more frames than the platform allows."
+---
+
+The GIF has more frames than the platform allows.
+
+## When it happens
+
+On `POST /media`, a GIF’s frame count exceeds the target platform’s cap (LinkedIn: 250 frames). GIFs are published as-is, never trimmed, so this fails the entry; with `raw: true` it is a non-blocking warning. Returned per-platform.
+
+## How to resolve
+
+Shorten the animation or drop frames to fit the `allowed` count and re-upload, or upload it as an MP4 video. Show your user: "This GIF is too long for &lt;platform>."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `media_gif_too_many_frames` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

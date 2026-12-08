@@ -1,0 +1,22 @@
+---
+title: "media_fetch_failed"
+description: "We could not fetch the media from the supplied `source_url`."
+---
+
+We could not fetch the media from the supplied `source_url`.
+
+## When it happens
+
+On `POST /media` with a `source_url`, usable bytes could not be downloaded from the URL: it isn’t `https`, it points to a private or reserved network address, it returned an error status, it redirected too many times, or its response couldn’t be read. Returned as the asset’s `error` with `status: failed`. (A file that is too large returns `media_too_large` instead.)
+
+## How to resolve
+
+Host the file at a public `https` URL that returns 200 with the bytes, then create the asset again — or omit `source_url` and PUT the bytes to a signed upload target instead. Show your user: "We couldn’t download that file — check the link and try again." Retrying the same unreachable URL will fail identically.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `media_fetch_failed` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

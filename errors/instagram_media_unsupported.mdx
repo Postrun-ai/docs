@@ -1,0 +1,22 @@
+---
+title: "instagram_media_unsupported"
+description: "The media file isn’t supported by Instagram."
+---
+
+The media file isn’t supported by Instagram.
+
+## When it happens
+
+Instagram refused the file: the image is too large, or the image or video format isn’t supported. Returned as the variant’s `error`. When Meta explains the rejection in end-user terms, `display_error` carries Meta’s own explanation instead of the default line, and `source` carries Meta’s code and request id.
+
+## How to resolve
+
+Re-encode or replace the file to meet Instagram’s media requirements (JPEG images under 8 MiB; MOV or MP4 video), then republish. The forwarded message names the specific limit. Show your user: "Instagram couldn’t accept this file — please use a supported format and size."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `instagram_media_unsupported` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

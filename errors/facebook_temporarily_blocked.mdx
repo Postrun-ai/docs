@@ -1,0 +1,22 @@
+---
+title: "facebook_temporarily_blocked"
+description: "Facebook temporarily blocked the action for a policy reason."
+---
+
+Facebook temporarily blocked the action for a policy reason.
+
+## When it happens
+
+Facebook temporarily blocked the action for a policy reason, for example posting too fast or content Facebook flagged. Distinct from a rate limit. Returned as the variant’s `error`.
+
+## How to resolve
+
+Don’t re-send this post: Facebook blocks the same content again, so `POST /v1/posts/{id}/retry` refuses it. Wait, review the content and posting cadence, then publish revised content (`PATCH /v1/posts/{id}` with corrected `variants` and `publish: "now"`, or a new post). Show your user: "Facebook has temporarily limited this account — please wait a while before posting again."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `facebook_temporarily_blocked` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

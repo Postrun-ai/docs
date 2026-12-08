@@ -7,11 +7,11 @@ X rejected the request as unauthorized.
 
 ## When it happens
 
-X returned a not-authorized-for-resource / unsupported-authentication problem (bad or insufficient auth, or no access to the targeted resource). Returned as the X variant’s `outcome.error`.
+X refused the request because the account’s authorization is invalid or insufficient, or it has no access to the targeted resource. Returned as the variant’s `error`.
 
 ## How to resolve
 
-Reconnect the X account to refresh the grant and ensure the required scopes are present, then republish. Show your user: "Please reconnect your X account."
+Reconnect the X account, granting every requested permission, then republish. Show your user: "Please reconnect your X account."
 
 ## Reference
 
@@ -19,4 +19,4 @@ Reconnect the X account to refresh the grant and ensure the required scopes are 
 | --- | --- |
 | Code | `x_not_authorized` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

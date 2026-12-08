@@ -11,7 +11,7 @@ A publish variant references an asset whose kind (image/video/gif/document) is w
 
 ## How to resolve
 
-Reference an asset of the kind the placement needs (`allowed`/`got` state which), or change `post_type` to match the media. This will not pass until they align.
+Reference an asset of the kind the placement needs (`allowed`/`got` state which) — e.g. an article thumbnail must be an image. This will not pass until they align.
 
 ## Reference
 
@@ -19,4 +19,4 @@ Reference an asset of the kind the placement needs (`allowed`/`got` state which)
 | --- | --- |
 | Code | `media_kind_mismatch` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

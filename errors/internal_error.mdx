@@ -7,7 +7,7 @@ An unexpected server-side failure.
 
 ## When it happens
 
-An unmapped or unanticipated error occurred. The transport fallback for any `ORPCError` that has no specific code mapping; also the isolation code a publish variant gets if its adapter throws (a bug) instead of returning a typed outcome.
+Something unexpected went wrong on our side. A post variant can also carry this code as its `error` when publishing it failed unexpectedly, or stopped before anything reached the platform (a Facebook video that could not be finished in time, say). Nothing was posted, so it is safe to send again.
 
 ## How to resolve
 
@@ -19,4 +19,4 @@ Retry after a short delay — the failure may be transient. If it persists, capt
 | --- | --- |
 | Code | `internal_error` |
 | Channel | Transport — HTTP 500 problem response |
-| Retryable | Yes — the same request may succeed if retried. |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

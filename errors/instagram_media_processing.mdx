@@ -1,17 +1,17 @@
 ---
 title: "instagram_media_processing"
-description: "The Instagram media container is still processing."
+description: "The Instagram media is still processing."
 ---
 
-The Instagram media container is still processing.
+The Instagram media is still processing.
 
 ## When it happens
 
-The Instagram media container was still `IN_PROGRESS` when the adapter’s poll budget ran out. Returned as the Instagram variant’s `outcome.error`. Transient.
+Instagram was still processing the media when Postrun stopped waiting for it. Returned as the variant’s `error`. Temporary.
 
 ## How to resolve
 
-Republish after a short wait — container processing usually finishes shortly. Retryable.
+Republish after a short wait; processing usually finishes shortly. Show your user: "Instagram is still processing this media — try again in a moment."
 
 ## Reference
 
@@ -19,4 +19,4 @@ Republish after a short wait — container processing usually finishes shortly. 
 | --- | --- |
 | Code | `instagram_media_processing` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | Yes — the same request may succeed if retried. |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

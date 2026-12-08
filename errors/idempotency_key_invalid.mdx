@@ -7,7 +7,7 @@ The Idempotency-Key header is malformed.
 
 ## When it happens
 
-An `Idempotency-Key` header was present but empty or longer than 255 characters. Raised by the idempotency middleware before the handler runs.
+An `Idempotency-Key` header was sent but is empty or longer than 255 characters. The request was not processed.
 
 ## How to resolve
 
@@ -19,4 +19,4 @@ Send a non-empty key of at most 255 characters — a UUID or other unique, opaqu
 | --- | --- |
 | Code | `idempotency_key_invalid` |
 | Channel | Transport — HTTP 400 problem response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

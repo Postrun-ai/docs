@@ -1,17 +1,17 @@
 ---
 title: "media_resolution_downscaled"
-description: "The platform may downscale beyond its max width (non-blocking advisory)."
+description: "The image is larger than the platform allows."
 ---
 
-The platform may downscale beyond its max width (non-blocking advisory).
+The image is larger than the platform allows.
 
 ## When it happens
 
-A non-blocking finding surfaced in a per-platform entry’s `warnings` — the original is wider than the platform’s max width, so it (or our normal-mode delivery) may downscale it. On the `raw` path we publish the original as-is and surface this so you know the platform may shrink it.
+A non-blocking finding surfaced in a per-platform entry’s `warnings` — the original is over the platform’s max width, size box or pixel count; `allowed` names the limit that applies (e.g. `max 36,152,320 pixels` for LinkedIn). Normal mode delivers a resized rendition (aspect kept). A `raw: true` asset is published as-is, unresized, so the platform resizes or rejects it; its `display_error` says so. A raw image over LinkedIn’s pixel cap gets `media_resolution_too_high` instead.
 
 ## How to resolve
 
-No action required — informational. Upload at or below the platform’s max width to avoid any downscale.
+No action required in normal mode — this is informational. Upload within the platform’s limit (`allowed` names it) to avoid any resize, or for a `raw` asset, to avoid a rejection.
 
 ## Reference
 
@@ -19,4 +19,4 @@ No action required — informational. Upload at or below the platform’s max wi
 | --- | --- |
 | Code | `media_resolution_downscaled` |
 | Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — the request must change before it can succeed. |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

@@ -1,0 +1,22 @@
+---
+title: "billing_required"
+description: "The account has no billing plan yet."
+---
+
+The account has no billing plan yet.
+
+## When it happens
+
+When the post was due to publish, the account had no active plan because a card was never added on the dashboard billing page. The variant is marked `failed` and nothing is sent.
+
+## How to resolve
+
+Add a card on the dashboard billing page — the account starts with 50 free publishes — then republish. Show your user: "Publishing isn’t set up yet — please finish setting up your account."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `billing_required` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |
