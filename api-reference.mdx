@@ -1,0 +1,71 @@
+---
+title: "API reference"
+description: "The Postrun REST API: base URL, authentication, requests, responses and errors."
+---
+
+The Postrun API is a REST API. It accepts JSON request bodies, returns JSON responses, and uses standard HTTP methods and status codes. Every endpoint in this tab can be tried live against `api.postrun.ai`.
+
+## Base URL
+
+```text
+https://api.postrun.ai/v1
+```
+
+The full OpenAPI description is at [`https://api.postrun.ai/v1/openapi.json`](https://api.postrun.ai/v1/openapi.json). Every endpoint also has a typed function in the [`@postrun/js`](/react/get-started) SDK.
+
+## Authentication
+
+Send a credential on every request:
+
+```bash
+curl https://api.postrun.ai/v1/profiles \
+  -H "Authorization: Bearer $POSTRUN_SECRET_KEY"
+```
+
+Use your secret `pr_` key from your backend, or a scoped frontend token from the browser. Each endpoint lists the credentials it accepts under **Authorizations**. See [Authentication](/authentication).
+
+## Requests
+
+- Send bodies as JSON with `Content-Type: application/json`.
+- IDs are prefixed strings, such as `post_…`, `prof_…` and `conn_…`.
+- Times are ISO 8601 strings.
+- Writes that support it take an [`Idempotency-Key`](/idempotency) header, so you can retry them safely.
+- Writes that support it take `dry_run: true`, which returns the result without changing anything.
+
+## Responses
+
+A successful request returns the resource itself, with no wrapper. List endpoints return a page:
+
+```json
+{
+  "object": "list",
+  "data": [],
+  "total": 0,
+  "limit": 20,
+  "offset": 0,
+  "has_more": false
+}
+```
+
+Page through with `limit` (1 to 100, default 20) and `offset`.
+
+## Errors
+
+A failed request returns a non-2xx status and an [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem body:
+
+```json
+{
+  "type": "https://docs.postrun.ai/errors/not_found",
+  "title": "The requested resource was not found.",
+  "status": 404,
+  "code": "not_found",
+  "display_error": "We couldn’t find what you’re looking for.",
+  "request_id": "req_8x2k4m9q1z"
+}
+```
+
+Branch on `code`. Show `display_error` to your user as is, or render your own copy from `code`. Every code has a page in [Errors](/errors/overview).
+
+## Rate limits
+
+Limits are per account: 1,000 reads and 100 writes per minute. See [Rate limits](/rate-limits).

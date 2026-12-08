@@ -31,7 +31,7 @@ use both below — see [Authentication](/authentication) for the full model.
       secretKey: process.env.POSTRUN_SECRET_KEY!,
     });
 
-    const { data } = await profilesList({ client: postrun });
+    const { data } = await profilesList({ client: postrun.client });
     ```
 
     ```bash cURL

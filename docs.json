@@ -79,7 +79,16 @@
             "group": "Posts",
             "icon": "paper-plane",
             "pages": [
-              "validating-posts"
+              "validating-posts",
+              "approving-posts",
+              "retrying-posts"
+            ]
+          },
+          {
+            "group": "Analytics",
+            "icon": "chart-line",
+            "pages": [
+              "analytics"
             ]
           },
           {
@@ -115,6 +124,13 @@
         "openapi": "https://api.postrun.ai/v1/openapi.json",
         "groups": [
           {
+            "group": "Overview",
+            "icon": "book",
+            "pages": [
+              "api-reference"
+            ]
+          },
+          {
             "group": "Tokens",
             "icon": "key",
             "pages": [
@@ -129,7 +145,8 @@
               "POST /profiles",
               "GET /profiles/{id}",
               "PATCH /profiles/{id}",
-              "DELETE /profiles/{id}"
+              "DELETE /profiles/{id}",
+              "PUT /profiles/{id}/requires-approval"
             ]
           },
           {
@@ -153,6 +170,9 @@
               "GET /posts/{id}",
               "PATCH /posts/{id}",
               "DELETE /posts/{id}",
+              "POST /posts/{id}/approve",
+              "POST /posts/{id}/reject",
+              "POST /posts/{id}/retry",
               "POST /posts/validate"
             ]
           },
@@ -169,6 +189,14 @@
               "POST /media/{id}/multipart/complete",
               "GET /media/{id}/multipart/parts",
               "POST /media/{id}/multipart/sign"
+            ]
+          },
+          {
+            "group": "Analytics",
+            "icon": "chart-line",
+            "pages": [
+              "GET /connections/{id}/analytics",
+              "GET /posts/{id}/analytics"
             ]
           },
           {

@@ -1,0 +1,347 @@
+---
+title: "Analytics"
+description: "Read the metrics of a published post and of a connected account."
+---
+
+Postrun has two analytics endpoints:
+
+- **Post analytics** (`GET /v1/posts/{id}/analytics`) returns lifetime metrics for each variant of a post.
+- **Account analytics** (`GET /v1/connections/{id}/analytics`) returns a connected account's totals and its day-by-day activity.
+
+Analytics are available for TikTok, Instagram and Facebook Pages:
+
+| Platform | Post analytics | Account analytics |
+| --- | --- | --- |
+| TikTok | Every post | Totals, plus the last 60 days |
+| Instagram | Single image, carousel and Reel posts | Totals, the last 30 days, plus daily reach |
+| Facebook Page | Text, photo and album posts, and Reels | Followers, plus the last 90 days |
+| X, LinkedIn | Not supported yet | Not supported yet |
+
+Both endpoints accept a [frontend token](/authentication), so you can call them from the browser. Post analytics need `posts:read`, and account analytics need `connections:read`, scoped to the profile that owns the post or connection.
+
+## Read a post's analytics
+
+<CodeGroup>
+```ts @postrun/js
+import { postsGetAnalytics } from "@postrun/js";
+
+const { data } = await postsGetAnalytics({
+  client: postrun,
+  path: { id: "post_01kv3tda7ke48bang86hxw5tsz" },
+});
+
+for (const variant of data.variants) {
+  if (variant.error) {
+    console.log(variant.platform, variant.error.display_error);
+  } else if (variant.metrics?.platform === "tiktok") {
+    console.log("TikTok views", variant.metrics.video_views);
+  }
+}
+```
+
+```tsx @postrun/react
+import { usePostrunQuery, postsGetAnalyticsOptions } from "@postrun/react";
+
+function PostAnalytics({ postId }) {
+  const { data } = usePostrunQuery((client) =>
+    postsGetAnalyticsOptions({ client, path: { id: postId } }),
+  );
+  // …render data.variants
+}
+```
+
+```bash cURL
+curl https://api.postrun.ai/v1/posts/post_01kv3tda7ke48bang86hxw5tsz/analytics \
+  -H "Authorization: Bearer $POSTRUN_TOKEN"
+```
+</CodeGroup>
+
+The response has one entry per variant, in the post's variant order:
+
+```json
+{
+  "object": "post_analytics",
+  "post_id": "post_01kv3tda7ke48bang86hxw5tsz",
+  "fetched_at": "2026-10-15T12:00:00.000Z",
+  "variants": [
+    {
+      "variant_id": "pv_01kv3tda7me48banhv08s91scj",
+      "connection_id": "conn_01kv3tda7ke48bang86hxw5tsz",
+      "platform": "tiktok",
+      "metrics": {
+        "platform": "tiktok",
+        "video_views": 1231,
+        "reach": 154,
+        "likes": 10,
+        "comments": 2,
+        "shares": 0,
+        "favorites": 3,
+        "average_time_watched": 4.118,
+        "total_time_watched": 695.942,
+        "full_video_watched_rate": 0.0237,
+        "new_followers": 1,
+        "profile_views": 12
+      },
+      "error": null
+    },
+    {
+      "variant_id": "pv_01kv3tda7me48banhv08s91sck",
+      "connection_id": "conn_01kv3tg12kfvgv0kgnmjbbabbq",
+      "platform": "x",
+      "metrics": null,
+      "error": {
+        "code": "analytics_not_supported",
+        "message": "Analytics are not yet available for x variants.",
+        "display_error": "Analytics aren’t available for this network yet."
+      }
+    }
+  ]
+}
+```
+
+Each variant has exactly one of `metrics` and `error`. Branch on `metrics.platform`: each platform returns its own metrics, under the names the platform itself uses. See [Metric reference](#metric-reference) for what each field means.
+
+## Read an account's analytics
+
+<CodeGroup>
+```ts @postrun/js
+import { connectionsGetAnalytics } from "@postrun/js";
+
+const { data } = await connectionsGetAnalytics({
+  client: postrun,
+  path: { id: "conn_01kv3tda7ke48bang86hxw5tsz" },
+});
+
+console.log(data.metrics.followers_count);
+```
+
+```tsx @postrun/react
+import { usePostrunQuery, connectionsGetAnalyticsOptions } from "@postrun/react";
+
+function AccountAnalytics({ connectionId }) {
+  const { data } = usePostrunQuery((client) =>
+    connectionsGetAnalyticsOptions({ client, path: { id: connectionId } }),
+  );
+  // …render data.metrics
+}
+```
+
+```bash cURL
+curl https://api.postrun.ai/v1/connections/conn_01kv3tda7ke48bang86hxw5tsz/analytics \
+  -H "Authorization: Bearer $POSTRUN_TOKEN"
+```
+</CodeGroup>
+
+```json
+{
+  "object": "connection_analytics",
+  "connection_id": "conn_01kv3tda7ke48bang86hxw5tsz",
+  "fetched_at": "2026-10-15T12:00:00.000Z",
+  "metrics": {
+    "platform": "tiktok",
+    "followers_count": 1200,
+    "following_count": 30,
+    "total_likes": 9800,
+    "videos_count": 42,
+    "daily": [
+      {
+        "date": "2026-10-14",
+        "followers_count": 1200,
+        "daily_new_followers": 14,
+        "daily_lost_followers": 2,
+        "video_views": 5400,
+        "profile_views": 88,
+        "likes": 310,
+        "comments": 21,
+        "shares": 9
+      }
+    ]
+  }
+}
+```
+
+`daily` is ordered oldest first, with at most one row per day. A day the platform has no data for has no row, and an account younger than the window has fewer rows.
+
+An X or LinkedIn connection returns `501` [`not_implemented`](/errors/not_implemented).
+
+## When there are no metrics
+
+A missing number can mean three different things. Tell them apart before you show anything to your user.
+
+| What you see | What it means | What to do |
+| --- | --- | --- |
+| A metric is `null` | The platform didn't report that metric for this post or account. Most often the metric doesn't apply: Reel-only fields are `null` on a photo post, for example. Some metrics are reported only for certain account types, such as TikTok's `profile_views`. | Show it as "not reported", never as `0`. |
+| `error.code` is `analytics_no_data` | There's nothing to read for this variant right now. It isn't published yet, its connection was removed, the post was deleted or made private on the platform, or the platform hasn't reported it yet. A TikTok post also has no data while the account hasn't turned on analytics in the TikTok app. | Show `error.display_error`. Check again later if the post is new. |
+| `error.code` is `analytics_not_supported` | Postrun doesn't return analytics for this kind of variant: X and LinkedIn variants, and ordinary (non-Reel) Facebook Page videos. | Hide analytics for this variant. Asking again won't change the answer. |
+
+`analytics_no_data` and `analytics_not_supported` are part of a successful `200` response. They describe one variant; the other variants still return their metrics.
+
+<Tip>
+  With the SDK, `hasPostAnalytics(variant)` tells you up front whether a post variant can have metrics (it's published, on a supported platform), so you can skip the request for drafts and X or LinkedIn posts.
+</Tip>
+
+## How current the numbers are
+
+Each response is as current as the platform's own reporting. `fetched_at` is the time the numbers are current as of. Platforms report with a delay you should plan for:
+
+- **TikTok** updates post metrics 24 to 48 hours after the activity, and stops updating a post 365 days after it was published. It finalizes each day 24 to 48 hours after the day ends, so the newest `daily` rows can still change.
+- **Instagram and Facebook** can take up to 48 hours to report a new post. Facebook updates Page insights about once a day.
+- **Day boundaries.** TikTok days are UTC. Instagram and Facebook days are Pacific time.
+
+Post metrics are lifetime totals, not deltas: read them again to see the latest totals.
+
+Read analytics when your user opens a view that shows them, not on a short timer. Platforms limit how often one account's analytics can be read, and a throttled read returns `502` (see [Errors](#errors)).
+
+## Errors
+
+If metrics can't be retrieved for any variant, the whole request fails, so you only ever retry one request.
+
+| Status | Code | When | What to do |
+| --- | --- | --- | --- |
+| `403` | [`forbidden`](/errors/forbidden) | The token lacks the scope, or the post or connection belongs to a profile outside the token's profiles. | Mint a token with `posts:read` or `connections:read` for that profile. |
+| `404` | [`not_found`](/errors/not_found) | No post or connection with this ID exists in your account. | Check the ID. |
+| `409` | [`connection_reauth_required`](/errors/connection_reauth_required) | The account's authorization expired or was revoked, or it was connected without the permission analytics need. | Have your user [reconnect the account](/connections/managing#re-auth), then retry. |
+| `501` | [`not_implemented`](/errors/not_implemented) | Account analytics for an X or LinkedIn connection. | Hide account analytics for that connection. |
+| `502` | `tiktok_analytics_unavailable`, `instagram_analytics_unavailable`, `facebook_analytics_unavailable` | The platform failed or throttled the request. | Retry after a short wait. If it keeps failing, reconnect the account. |
+| `429` | [`rate_limited`](/errors/rate_limited) | You exceeded your account's read limit. | Wait for `Retry-After`. See [Rate limits](/rate-limits). |
+
+Every error carries a `display_error` you can show your user as is.
+
+## Metric reference
+
+Metric names are each platform's own, so they match the platform's documentation and its native analytics screens. Counts are whole numbers. Watch out for units: TikTok reports watch time in **seconds**, Meta in **milliseconds**, and the two rates use different scales (noted below).
+
+<Tip>
+  `postMetricRows`, `accountMetricRows` and `formatMetric` in `@postrun/js` pick the metrics that apply to a post's type, give each a label, and format its unit, so you don't have to keep these tables in your code.
+</Tip>
+
+### TikTok post
+
+| Field | Meaning |
+| --- | --- |
+| `video_views` | Times the post was viewed, organic and paid. |
+| `reach` | Unique accounts that viewed the post. |
+| `likes` | Likes. |
+| `comments` | Comments. |
+| `shares` | Shares, including in-app sends to friends. |
+| `favorites` | Times the post was saved to favorites. |
+| `average_time_watched` | Average watch time per view, in seconds. |
+| `total_time_watched` | Total watch time across all views, in seconds. |
+| `full_video_watched_rate` | Share of views that watched the whole video, from `0` to `1`. |
+| `new_followers` | Followers gained from this post. |
+| `profile_views` | Profile views from this post. Business accounts only. |
+
+### Instagram post
+
+Single image and carousel posts report different metrics from Reels. A field that doesn't apply to the post's type is `null`.
+
+| Field | Meaning | Reported for |
+| --- | --- | --- |
+| `views` | Times the post was played or displayed, including repeats. | All posts |
+| `reach` | Unique accounts that saw the post (estimated by Meta). | All posts |
+| `likes` | Likes. | All posts |
+| `comments` | Comments. | All posts |
+| `shares` | Shares. | All posts |
+| `saved` | Times the post was saved. | All posts |
+| `reposts` | Times the post was reposted. | All posts |
+| `total_interactions` | Likes, saves, comments and shares, minus unlikes, unsaves and deleted comments. | All posts |
+| `follows` | Accounts that followed after seeing the post. | Image, carousel |
+| `profile_visits` | Profile visits from the post. | Image, carousel |
+| `profile_activity` | Actions on the profile (such as tapping email, call or directions) after engaging with the post. | Image, carousel |
+| `ig_reels_avg_watch_time` | Average watch time per play, in milliseconds. | Reels |
+| `ig_reels_video_view_total_time` | Total watch time across all plays, including replays, in milliseconds. | Reels |
+| `reels_skip_rate` | Percentage of plays skipped within the first 3 seconds, from `0` to `100` (estimated by Meta). | Reels |
+
+### Facebook Page post
+
+Text, photo and album posts report different metrics from Reels. A field that doesn't apply to the post's type is `null`. Meta reports no reach for Reels.
+
+| Field | Meaning | Reported for |
+| --- | --- | --- |
+| `post_media_view` | Times the post was played or displayed, including repeats. | Text, photo, album |
+| `post_total_media_view_unique` | Unique accounts the post was played or displayed to. | Text, photo, album |
+| `post_reactions_by_type_total` | Reactions by type, keyed by Meta's reaction type (for example `like`, `love`). `like` includes care reactions. | Text, photo, album |
+| `post_clicks` | Clicks anywhere on the post. | Text, photo, album |
+| `post_clicks_by_type` | Clicks by type, keyed by Meta's click type (for example `link clicks`, `photo view`). | Text, photo, album |
+| `comments` | Comments, including replies. | Text, photo, album |
+| `shares` | Shares. | Text, photo, album |
+| `blue_reels_play_count` | Plays that lasted at least 1 ms, not counting replays. | Reels |
+| `fb_reels_total_plays` | Plays, including replays. | Reels |
+| `fb_reels_replay_count` | Replays. | Reels |
+| `post_video_avg_time_watched` | Average watch time per play, in milliseconds. | Reels |
+| `post_video_view_time` | Total watch time across all plays, including replays, in milliseconds. | Reels |
+| `post_video_followers` | Followers gained from the Reel. | Reels |
+| `post_video_likes_by_reaction_type` | Reactions by type, keyed by Meta's reaction type. | Reels |
+
+### TikTok account
+
+| Field | Meaning |
+| --- | --- |
+| `followers_count` | Current followers. |
+| `following_count` | Accounts this account follows. |
+| `total_likes` | Lifetime likes across all of the account's posts. |
+| `videos_count` | Public videos posted by the account. |
+| `daily[]` | One row per UTC day for the 60 days ending yesterday. |
+
+Each `daily` row has `date` (`YYYY-MM-DD`) and:
+
+| Field | Meaning |
+| --- | --- |
+| `followers_count` | Followers on this day. |
+| `daily_new_followers` | Followers gained on this day. Verified Business accounts only; `null` otherwise. |
+| `daily_lost_followers` | Followers lost on this day. Verified Business accounts only; `null` otherwise. |
+| `video_views` | Views across the account's posts on this day. |
+| `profile_views` | Profile views on this day. |
+| `likes` | Likes across the account's posts on this day. Later unlikes aren't subtracted. |
+| `comments` | Comments across the account's posts on this day. |
+| `shares` | Shares across the account's posts on this day. |
+
+### Instagram account
+
+| Field | Meaning |
+| --- | --- |
+| `followers_count` | Current followers. |
+| `follows_count` | Accounts this account follows. |
+| `media_count` | Posts published by the account. |
+| `last_30_days` | Totals for the last 30 days (below). |
+| `daily[]` | One row per day for the last 30 days, with `date` and `reach`. Reach is the only account metric Meta reports per day. |
+
+`last_30_days` fields:
+
+| Field | Meaning |
+| --- | --- |
+| `views` | Times the account's content was played or displayed, including repeats. |
+| `reach` | Unique accounts that saw the account's content (estimated by Meta). |
+| `accounts_engaged` | Accounts that interacted with the account's content (estimated by Meta). |
+| `total_interactions` | Likes, saves, comments, shares, reposts and replies on the account's content. |
+| `likes` | Likes on the account's content. |
+| `comments` | Comments on the account's content. |
+| `shares` | Shares of the account's content. |
+| `saves` | Saves of the account's content. |
+| `reposts` | Reposts of the account's content. |
+| `replies` | Replies to the account's stories. |
+| `profile_links_taps` | Taps on the profile's contact buttons (address, call, email, text). |
+| `follows_and_unfollows` | Follows and unfollows, keyed by Meta's follow type. Accounts with 100 or more followers only. |
+
+### Facebook Page
+
+Meta reports Page insights only for Pages with 100 or more likes, and they don't include Reels interactions.
+
+| Field | Meaning |
+| --- | --- |
+| `followers_count` | Current followers. |
+| `daily[]` | One row per day for the last 90 days (below). |
+
+Each `daily` row has `date` (`YYYY-MM-DD`) and:
+
+| Field | Meaning |
+| --- | --- |
+| `page_media_view` | Times the Page's content was played or displayed, including repeats. |
+| `page_total_media_view_unique` | Unique accounts the Page's content was played or displayed to. |
+| `page_follows` | Followers at the end of the day. |
+| `page_daily_follows_unique` | Accounts that followed the Page. |
+| `page_daily_unfollows_unique` | Accounts that unfollowed the Page. |
+| `page_post_engagements` | Reactions, comments, shares and clicks on the Page's posts. |
+| `page_views_total` | Views of the Page's profile. |
+| `page_video_views` | Times the Page's videos played for at least 3 seconds. |
+| `page_total_actions` | Clicks on the Page's contact info and call-to-action button. |

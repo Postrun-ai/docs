@@ -152,6 +152,8 @@ Coarse: one read, one write, and one delete per resource. `:write` grants the ma
 | Posts | `posts:read` | `posts:write` | `posts:delete` |
 | Media | `media:read` | `media:write` | `media:delete` |
 
+Posts have one more action, `posts:approve`, for [approving and rejecting posts](/approving-posts). Like `:delete`, it's independent: `posts:write` doesn't include it, so the token that writes a post can't approve it. It grants `posts:read`.
+
 Mint the narrowest set a session needs. Common sets:
 
 | Session | Scopes |

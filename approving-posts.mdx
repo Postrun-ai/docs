@@ -1,0 +1,180 @@
+---
+title: "Approving posts"
+description: "Hold a profile's posts until someone approves them."
+---
+
+Turn on approval for a profile and its posts publish only once they're approved. Postrun records each post's approval status and never publishes a post that isn't approved. You decide who approves and in what order: an editor, then the client, or any workflow you build on approve and reject.
+
+## Turn on approval
+
+Set `requires_approval` on the profile. This call needs your secret key, so the people and agents who write posts can't turn approval off.
+
+<CodeGroup>
+```ts @postrun/js
+import { createPostrunServer } from "@postrun/js/server";
+import { profilesSetRequiresApproval } from "@postrun/js";
+
+const postrun = createPostrunServer({
+  secretKey: process.env.POSTRUN_SECRET_KEY!,
+});
+
+await profilesSetRequiresApproval({
+  client: postrun.client,
+  path: { id: "prof_3b9d6bcd" },
+  body: { requires_approval: true },
+});
+```
+
+```bash cURL
+curl -X PUT https://api.postrun.ai/v1/profiles/prof_3b9d6bcd/requires-approval \
+  -H "Authorization: Bearer $POSTRUN_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "requires_approval": true }'
+```
+</CodeGroup>
+
+It returns the profile, with `requires_approval` set.
+
+The setting applies to posts created or edited after you change it:
+
+- **Turning it on** doesn't hold posts that are already scheduled. They publish as planned.
+- **Turning it off** doesn't release posts that are already `pending`. Approve them, or they won't publish.
+
+## Approval status
+
+Every post has an `approval_status`:
+
+| Value | Meaning |
+| --- | --- |
+| `null` | The profile didn't require approval when the post was created or its content was last edited. The post publishes normally. |
+| `pending` | Waiting for a decision. The post doesn't publish. |
+| `approved` | The post publishes on its schedule. |
+| `rejected` | The post doesn't publish. |
+
+`approval_decided_at` is when the post was approved or rejected. It's `null` while the post is pending, and on posts without approval.
+
+### How the status changes
+
+| From | Action | To |
+| --- | --- | --- |
+| (new post) | Create the post in a profile that requires approval | `pending` |
+| `pending` | Approve | `approved` |
+| `pending` | Reject | `rejected` |
+| `rejected` | Approve | `approved` |
+| `approved` | Reject | `rejected` |
+| Any | Edit the content (`PATCH` with `variants`) | `pending` |
+
+- Changing a post's schedule, `tags`, `notes`, `metadata` or `external_id` keeps its status. Only a content edit sends it back for approval.
+- Deciding the status a post already has changes nothing and sends no webhook.
+- Once any variant is publishing or published, the status can't change. Approve and reject return `409` [`conflict`](/errors/conflict).
+
+## Who can approve
+
+Approving and rejecting need the `posts:approve` scope. `posts:write` doesn't grant it, so a token that drafts posts, like an agent's, can't approve them. `posts:approve` also grants `posts:read`, so an approver can see what they're approving. Your secret key can always approve.
+
+Mint an approver a token for just the profiles they review:
+
+```ts
+const { token } = await postrun.tokens.mint({
+  profile_scope: { type: "external_id", values: ["client_acme"] },
+  scopes: ["posts:approve"],
+});
+```
+
+See [Authentication](/authentication) for minting and scopes.
+
+## Approve or reject a post
+
+<CodeGroup>
+```ts @postrun/js
+import { postsApprove, postsReject } from "@postrun/js";
+
+const { data: post } = await postsApprove({
+  client: postrun,
+  path: { id: "post_01kv3tda7ke48bang86hxw5tsz" },
+});
+
+// or
+await postsReject({
+  client: postrun,
+  path: { id: "post_01kv3tda7ke48bang86hxw5tsz" },
+});
+```
+
+```tsx @postrun/react
+import {
+  usePostrunMutation,
+  postsApproveMutation,
+  postsRejectMutation,
+} from "@postrun/react";
+
+function ReviewButtons({ postId }) {
+  const approve = usePostrunMutation((client) => postsApproveMutation({ client }));
+  const reject = usePostrunMutation((client) => postsRejectMutation({ client }));
+
+  return (
+    <>
+      <button onClick={() => approve.mutate({ path: { id: postId } })}>Approve</button>
+      <button onClick={() => reject.mutate({ path: { id: postId } })}>Reject</button>
+    </>
+  );
+}
+```
+
+```bash cURL
+curl -X POST https://api.postrun.ai/v1/posts/post_01kv3tda7ke48bang86hxw5tsz/approve \
+  -H "Authorization: Bearer $POSTRUN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+</CodeGroup>
+
+Both return the post with its new `approval_status`. Both accept an [`Idempotency-Key`](/idempotency) and an optional body:
+
+| Parameter | Description |
+| --- | --- |
+| `dry_run` | `true` returns the post as it would read after the decision, without recording it or publishing anything. Defaults to `false`. |
+
+A rejected post stays unpublished until you approve it or edit its content, which sends it back to `pending`. A rejection stops the post only if it arrives before the post starts sending. Once a variant is sending, reject returns `409` `conflict`.
+
+## When an approved post publishes
+
+| The post | After approval |
+| --- | --- |
+| Is scheduled, and is approved before `schedule_at` | Publishes at `schedule_at`. |
+| Was published with `publish: "now"` and waited for approval | Publishes right away. |
+| Is a draft | Doesn't publish. It publishes when you schedule or publish it, with no second approval as long as the content doesn't change. |
+| Is approved after its `schedule_at` has passed | Doesn't publish. See [Late approvals](#late-approvals). |
+
+Right after approval, the response can still show the post as `scheduled` while it starts publishing. Follow the `post.*` webhooks, or read the post with `GET /v1/posts/{id}`, to see it publish.
+
+If approve returns a `5xx` error, call approve again. Approving an approved post is safe, and it makes sure the post is on its way.
+
+### Late approvals
+
+A post can't publish while it's pending. When its `schedule_at` arrives and it's still pending, nothing publishes and `post.approval_overdue` fires.
+
+If it's then approved, it still doesn't publish: content approved after its slot may be out of date. The post stays `scheduled` and `approved`, and `post.approved_late` fires. Give it a new slot with `PATCH /v1/posts/{id}`, either `publish: "schedule"` with a new `schedule_at` or `publish: "now"`. It publishes without another approval.
+
+## Webhooks
+
+Every change of `approval_status` sends one webhook, so you can notify the next approver or update your UI:
+
+| Event | When |
+| --- | --- |
+| `post.approval_requested` | A post becomes `pending`: it's created in a profile that requires approval, or its content is edited. |
+| `post.approved` | A post is approved. |
+| `post.rejected` | A post is rejected. |
+| `post.approved_late` | A post is approved after its `schedule_at`, so it's held for a new slot. |
+| `post.approval_overdue` | A post's `schedule_at` arrives while it's still pending. |
+
+Subscribe to them with `POST /v1/webhooks/endpoints`.
+
+## Errors
+
+| Status | Code | When | What to do |
+| --- | --- | --- | --- |
+| `403` | [`forbidden`](/errors/forbidden) | The token lacks `posts:approve`, or the post belongs to a profile outside the token's profiles. Setting `requires_approval` with a token also returns `403`. | Approve with a `posts:approve` token. Set `requires_approval` with your secret key. |
+| `404` | [`not_found`](/errors/not_found) | No post or profile with this ID exists in your account. | Check the ID. |
+| `409` | `approval_not_required` | The post's `approval_status` is `null`: its profile didn't require approval when it was created or last edited. | Nothing to decide. The post publishes normally. |
+| `409` | [`conflict`](/errors/conflict) | The post is publishing or published, so its approval can't change. | Read the post to see its current state. |

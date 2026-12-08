@@ -1,0 +1,81 @@
+---
+title: "Retrying failed posts"
+description: "Re-send a post's failed variants, and only the ones that are safe to send again."
+---
+
+When a variant fails to publish, its `status` is `failed` and its `error` says why. `error.retryable` tells you what to do next:
+
+| `error.retryable` | Meaning | What to do |
+| --- | --- | --- |
+| `true` | The post itself is fine. Sending it again unchanged can succeed once the platform recovers (an outage, rate limit or timeout) or once something outside the post is fixed, such as reconnecting the account. | Fix the outside cause if there is one, then retry. |
+| `false` | The post has to change first, because the platform refused its content, media or settings. Or sending it again could post it twice, because it may already be live. | Edit the post with `PATCH /v1/posts/{id}`, or leave it. |
+
+Postrun retries short-lived failures, such as a platform rate limit, automatically before it marks a variant `failed`, so a failure you see has already outlasted them. Failed attempts are never billed.
+
+## Retry a post
+
+`POST /v1/posts/{id}/retry` re-sends the post's failed variants right away. It needs `posts:write`, so you can call it from the browser with a [frontend token](/authentication).
+
+<CodeGroup>
+```ts @postrun/js
+import { postsRetry } from "@postrun/js";
+
+const { data: post } = await postsRetry({
+  client: postrun,
+  path: { id: "post_01kv3tda7ke48bang86hxw5tsz" },
+});
+```
+
+```tsx @postrun/react
+import { usePostrunMutation, postsRetryMutation } from "@postrun/react";
+
+function RetryButton({ postId }) {
+  const retry = usePostrunMutation((client) => postsRetryMutation({ client }));
+
+  return <button onClick={() => retry.mutate({ path: { id: postId } })}>Retry</button>;
+}
+```
+
+```bash cURL
+curl -X POST https://api.postrun.ai/v1/posts/post_01kv3tda7ke48bang86hxw5tsz/retry \
+  -H "Authorization: Bearer $POSTRUN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+</CodeGroup>
+
+A retry re-sends a failed variant only when its `error.retryable` is `true` and its connection still exists. It never re-sends a published variant, or a failure that may already be live on the platform, so a retry can't post twice. Other variants keep their status.
+
+It returns the post with each variant's new status. Watch the `post.published` and `post.failed` webhooks, or read the post with `GET /v1/posts/{id}`, to follow the outcome.
+
+The endpoint accepts an [`Idempotency-Key`](/idempotency), so a repeated request returns the first result instead of sending again. It also takes an optional body:
+
+| Parameter | Description |
+| --- | --- |
+| `dry_run` | `true` returns the post as it would read after the retry, without changing or publishing anything. Use it to preview which variants would be re-sent. Defaults to `false`. |
+
+<Tip>
+  Show a **Retry** button only when at least one failed variant has `error.retryable: true`. For the rest, show `error.display_error` and let your user edit the post.
+</Tip>
+
+## Fix a post that can't be retried
+
+When no failed variant can be re-sent unchanged, the retry returns `409` `post_not_retryable`. Change the post instead:
+
+1. Read each failed variant's `error.code` and `error.display_error` to see what the platform refused.
+2. Send corrected `variants` with `PATCH /v1/posts/{id}` and `publish: "now"` (or `publish: "schedule"` with a new `schedule_at`). `variants` replaces the post's whole set of variants.
+
+You can edit a post only while none of its variants is publishing or published. If some variants already published, create a new post for the ones that failed.
+
+A `PATCH` with `publish: "now"` and no new `variants` behaves like a retry: it re-sends only the failed variants whose `error.retryable` is `true`.
+
+If the post's profile [requires approval](/approving-posts), editing its content sends it back for approval before it publishes.
+
+## Errors
+
+| Status | Code | When | What to do |
+| --- | --- | --- | --- |
+| `403` | [`forbidden`](/errors/forbidden) | The token lacks `posts:write`, or the post belongs to a profile outside the token's profiles. | Mint a token with `posts:write` for that profile. |
+| `404` | [`not_found`](/errors/not_found) | No post with this ID exists in your account. | Check the ID. |
+| `409` | `post_not_retryable` | No failed variant can be re-sent unchanged. | [Fix the post](#fix-a-post-that-cant-be-retried) and publish it again. |
+| `409` | [`conflict`](/errors/conflict) | The post is publishing right now. | Retry once it has settled. |

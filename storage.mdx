@@ -91,10 +91,9 @@ any limit returns `422` [`validation_failed`](/errors/validation_failed):
 
 ## Filter by your context
 
-List endpoints accept a `metadata` filter — a URL-encoded JSON object. The
-underlying query is a Postgres `jsonb @>` containment check backed by a GIN
-index, which means **exact-match only**: no operators, no ranges, no LIKE. Multiple
-keys are ANDed.
+List endpoints accept a `metadata` filter — a URL-encoded JSON object. Matching is
+**exact-match only**: no operators, no ranges, no partial matches. With several keys,
+a resource must match all of them.
 
 <CodeGroup>
 ```ts @postrun/js

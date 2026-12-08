@@ -36,7 +36,7 @@ profile. The picker that handles this is covered in
 | --- | --- |
 | `platform` | `x`, `linkedin`, `instagram`, `facebook_page`, or `tiktok`. |
 | `external_account_id` / `external_account_name` | The platform account this connection is bound to. Null while `status` is `pending`. |
-| `username` / `avatar_url` / `profile_url` | Cached display fields for the account. |
+| `username` / `avatar_url` / `profile_url` | Display details from the platform account. They can lag behind changes made on the platform. |
 | `reauth_at` | When the grant went stale (set when `status` is `needs_reauth`). |
 | `profile_id` | The profile it belongs to. |
 | `created_at` / `updated_at` | Timestamps. |

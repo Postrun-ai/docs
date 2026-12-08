@@ -22,9 +22,10 @@ const TAGS = {
   Connections: { label: 'Connections', icon: 'plug', order: 2 },
   Posts: { label: 'Posts', icon: 'paper-plane', order: 3 },
   Media: { label: 'Media', icon: 'image', order: 4 },
-  TikTok: { label: 'TikTok', icon: '/logos/tiktok.svg', order: 5 },
-  Webhooks: { label: 'Webhooks', icon: 'bell', order: 6 },
-  Logs: { label: 'Logs', icon: 'list-check', order: 7 },
+  Analytics: { label: 'Analytics', icon: 'chart-line', order: 5 },
+  TikTok: { label: 'TikTok', icon: '/logos/tiktok.svg', order: 6 },
+  Webhooks: { label: 'Webhooks', icon: 'bell', order: 7 },
+  Logs: { label: 'Logs', icon: 'list-check', order: 8 },
 };
 
 const METHOD_ORDER = { get: 0, post: 1, put: 2, patch: 3, delete: 4 };
@@ -70,7 +71,7 @@ function build(spec) {
   const unmapped = [...byTag.keys()].filter((t) => !TAGS[t]);
   if (unmapped.length) console.error('UNMAPPED TAGS (add to TAGS):', unmapped);
 
-  const groups = Object.entries(TAGS)
+  const endpointGroups = Object.entries(TAGS)
     .sort((a, b) => a[1].order - b[1].order)
     .filter(([tag]) => byTag.get(tag)?.length)
     .map(([tag, cfg]) => ({
@@ -78,6 +79,12 @@ function build(spec) {
       icon: cfg.icon,
       pages: sortOps(byTag.get(tag)).map(ref),
     }));
+
+  // The hand-written intro (`api-reference.mdx`) leads the tab, Stripe-style.
+  const groups = [
+    { group: 'Overview', icon: 'book', pages: ['api-reference'] },
+    ...endpointGroups,
+  ];
 
   return { tab: 'Social API', icon: 'share-nodes', openapi: SPEC_URL, groups };
 }
