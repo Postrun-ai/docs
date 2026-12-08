@@ -60,7 +60,7 @@ The endpoint accepts an [`Idempotency-Key`](/idempotency), so a repeated request
 
 ## Fix a post that can't be retried
 
-When no failed variant can be re-sent unchanged, the retry returns `409` `post_not_retryable`. Change the post instead:
+When no failed variant can be re-sent unchanged, the retry returns `409` [`post_not_retryable`](/errors/post_not_retryable). Change the post instead:
 
 1. Read each failed variant's `error.code` and `error.display_error` to see what the platform refused.
 2. Send corrected `variants` with `PATCH /v1/posts/{id}` and `publish: "now"` (or `publish: "schedule"` with a new `schedule_at`). `variants` replaces the post's whole set of variants.
@@ -77,5 +77,5 @@ If the post's profile [requires approval](/approving-posts), editing its content
 | --- | --- | --- | --- |
 | `403` | [`forbidden`](/errors/forbidden) | The token lacks `posts:write`, or the post belongs to a profile outside the token's profiles. | Mint a token with `posts:write` for that profile. |
 | `404` | [`not_found`](/errors/not_found) | No post with this ID exists in your account. | Check the ID. |
-| `409` | `post_not_retryable` | No failed variant can be re-sent unchanged. | [Fix the post](#fix-a-post-that-cant-be-retried) and publish it again. |
+| `409` | [`post_not_retryable`](/errors/post_not_retryable) | No failed variant can be re-sent unchanged. | [Fix the post](#fix-a-post-that-cant-be-retried) and publish it again. |
 | `409` | [`conflict`](/errors/conflict) | The post is publishing right now. | Retry once it has settled. |

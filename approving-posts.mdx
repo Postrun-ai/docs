@@ -176,5 +176,5 @@ Subscribe to them with `POST /v1/webhooks/endpoints`.
 | --- | --- | --- | --- |
 | `403` | [`forbidden`](/errors/forbidden) | The token lacks `posts:approve`, or the post belongs to a profile outside the token's profiles. Setting `requires_approval` with a token also returns `403`. | Approve with a `posts:approve` token. Set `requires_approval` with your secret key. |
 | `404` | [`not_found`](/errors/not_found) | No post or profile with this ID exists in your account. | Check the ID. |
-| `409` | `approval_not_required` | The post's `approval_status` is `null`: its profile didn't require approval when it was created or last edited. | Nothing to decide. The post publishes normally. |
+| `409` | [`approval_not_required`](/errors/approval_not_required) | The post's `approval_status` is `null`: its profile didn't require approval when it was created or last edited. | Nothing to decide. The post publishes normally. |
 | `409` | [`conflict`](/errors/conflict) | The post is publishing or published, so its approval can't change. | Read the post to see its current state. |

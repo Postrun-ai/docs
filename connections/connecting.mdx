@@ -162,7 +162,8 @@ Pass these instead of polling `state` if you'd rather react to events:
 ## Without the React SDK
 
 `POST /v1/profiles/{id}/connect` returns a `hosted_connect_url` — a Postrun-hosted
-page that runs the grant-and-pick flow, then returns the user to your app.
+page that runs the grant-and-pick flow, then returns the user to the `return_url`
+you send.
 
 ```ts
 const res = await fetch(`https://api.postrun.ai/v1/profiles/${profileId}/connect`, {
@@ -171,8 +172,37 @@ const res = await fetch(`https://api.postrun.ai/v1/profiles/${profileId}/connect
     Authorization: `Bearer ${apiKey}`,
     "Content-Type": "application/json",
   },
-  body: JSON.stringify({ platform: "facebook_page" }),
+  body: JSON.stringify({
+    platform: "facebook_page",
+    return_url: "https://app.example.com/settings/accounts",
+  }),
 });
 const { hosted_connect_url } = await res.json();
 window.location.href = hosted_connect_url; // or window.open(hosted_connect_url)
 ```
+
+`return_url` must be an https URL, or `http://localhost` while you test locally.
+When the flow ends, the user lands back on it with the outcome in the query string:
+
+| Param | When | Value |
+| --- | --- | --- |
+| `status` | always | `connected_active`, `connected_pending`, `cancelled` or `error` |
+| `connection_id` | the connection is known | the new connection's id |
+| `reason` | `status` is `error` | `auth_failed`, `popup_blocked`, `session_invalid`, `reauth_required`, `select_failed` or `connection_not_found` |
+
+Your other query parameters and the fragment are kept.
+
+If you open the page with `window.open` instead, it doesn't navigate. It posts the
+same fields, plus `source: "postrun:connect"`, to your `return_url`'s origin, then
+closes:
+
+```ts
+window.addEventListener("message", (event) => {
+  if (event.origin !== "https://postrun.ai") return;
+  if (event.data?.source !== "postrun:connect") return;
+  // event.data.status, event.data.connection_id, event.data.reason
+});
+```
+
+Treat `connection_id` as a hint: anyone can put one in a URL. Confirm it with
+`GET /v1/connections/{id}` before you rely on it.

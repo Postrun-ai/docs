@@ -171,10 +171,10 @@ A missing number can mean three different things. Tell them apart before you sho
 | What you see | What it means | What to do |
 | --- | --- | --- |
 | A metric is `null` | The platform didn't report that metric for this post or account. Most often the metric doesn't apply: Reel-only fields are `null` on a photo post, for example. Some metrics are reported only for certain account types, such as TikTok's `profile_views`. | Show it as "not reported", never as `0`. |
-| `error.code` is `analytics_no_data` | There's nothing to read for this variant right now. It isn't published yet, its connection was removed, the post was deleted or made private on the platform, or the platform hasn't reported it yet. A TikTok post also has no data while the account hasn't turned on analytics in the TikTok app. | Show `error.display_error`. Check again later if the post is new. |
-| `error.code` is `analytics_not_supported` | Postrun doesn't return analytics for this kind of variant: X and LinkedIn variants, and ordinary (non-Reel) Facebook Page videos. | Hide analytics for this variant. Asking again won't change the answer. |
+| `error.code` is [`analytics_no_data`](/errors/analytics_no_data) | There's nothing to read for this variant right now. It isn't published yet, its connection was removed, the post was deleted or made private on the platform, or the platform hasn't reported it yet. A TikTok post also has no data while the account hasn't turned on analytics in the TikTok app. | Show `error.display_error`. Check again later if the post is new. |
+| `error.code` is [`analytics_not_supported`](/errors/analytics_not_supported) | Postrun doesn't return analytics for this kind of variant: X and LinkedIn variants, and ordinary (non-Reel) Facebook Page videos. | Hide analytics for this variant. Asking again won't change the answer. |
 
-`analytics_no_data` and `analytics_not_supported` are part of a successful `200` response. They describe one variant; the other variants still return their metrics.
+[`analytics_no_data`](/errors/analytics_no_data) and [`analytics_not_supported`](/errors/analytics_not_supported) are part of a successful `200` response. They describe one variant; the other variants still return their metrics.
 
 <Tip>
   With the SDK, `hasPostAnalytics(variant)` tells you up front whether a post variant can have metrics (it's published, on a supported platform), so you can skip the request for drafts and X or LinkedIn posts.
@@ -202,7 +202,7 @@ If metrics can't be retrieved for any variant, the whole request fails, so you o
 | `404` | [`not_found`](/errors/not_found) | No post or connection with this ID exists in your account. | Check the ID. |
 | `409` | [`connection_reauth_required`](/errors/connection_reauth_required) | The account's authorization expired or was revoked, or it was connected without the permission analytics need. | Have your user [reconnect the account](/connections/managing#re-auth), then retry. |
 | `501` | [`not_implemented`](/errors/not_implemented) | Account analytics for an X or LinkedIn connection. | Hide account analytics for that connection. |
-| `502` | `tiktok_analytics_unavailable`, `instagram_analytics_unavailable`, `facebook_analytics_unavailable` | The platform failed or throttled the request. | Retry after a short wait. If it keeps failing, reconnect the account. |
+| `502` | [`tiktok_analytics_unavailable`](/errors/tiktok_analytics_unavailable), [`instagram_analytics_unavailable`](/errors/instagram_analytics_unavailable), [`facebook_analytics_unavailable`](/errors/facebook_analytics_unavailable) | The platform failed or throttled the request. | Retry after a short wait. If it keeps failing, reconnect the account. |
 | `429` | [`rate_limited`](/errors/rate_limited) | You exceeded your account's read limit. | Wait for `Retry-After`. See [Rate limits](/rate-limits). |
 
 Every error carries a `display_error` you can show your user as is.
