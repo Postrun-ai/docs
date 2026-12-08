@@ -5,14 +5,14 @@ description: "List a profile's connections, handle re-auth when a grant expires,
 
 ## List a profile's connections
 
-`useConnections` returns a profile's connections, newest first. Filter by `kind`
-(`posting` / `ads`) or `status`:
+`useConnections` returns a profile's connections, newest first. Filter by
+`status`:
 
 ```tsx @postrun/react icon="react"
 import { useConnections } from "@postrun/react";
 
 function Connections({ profileId }) {
-  const { data } = useConnections(profileId, { kind: "posting" });
+  const { data } = useConnections(profileId, { status: "active" });
 
   return (
     <ul>

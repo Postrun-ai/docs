@@ -1,11 +1,10 @@
 ---
 title: "Postrun"
-description: "The posting + ads API for apps and AI agents."
+description: "The social posting API for apps and AI agents."
 ---
 
 Postrun is one API to publish to social platforms — X, LinkedIn, Instagram,
-Facebook Pages, and TikTok — and run ads on Meta and Google. Built for apps and
-AI agents.
+Facebook Pages, and TikTok. Built for apps and AI agents.
 
 You send each platform its native payload (no lowest-common-denominator
 normalization), wrapped in one consistent contract: one auth model, typed errors,
@@ -14,7 +13,7 @@ Integrate one platform and the rest work the same way.
 
 It's built to be called **directly from your frontend**. Your backend mints a
 short-lived, scoped token from a secret key; the browser calls Postrun with it.
-No proxy, no database of your own for the social and ads domain — Postrun is your
+No proxy, no database of your own for the social posting domain — Postrun is your
 system of record.
 
 <Columns cols={2}>
@@ -25,7 +24,7 @@ system of record.
     Secret keys for your backend, scoped tokens for the browser.
   </Card>
   <Card title="Storage" href="/storage">
-    Use Postrun as your system of record — store and query the social and ads
+    Use Postrun as your system of record — store and query the social posting
     domain with no database of your own.
   </Card>
   <Card title="API reference" href="/api-reference">
@@ -38,8 +37,6 @@ system of record.
 - **Publish** to X, LinkedIn, Instagram, Facebook Pages, and TikTok from one
   request, with media handled for you (resumable uploads, platform-ready
   renditions).
-- **Run ads** on Meta and Google — read insights and make guarded writes
-  (pause, budget, duplicate) behind idempotency, dry-run, and an audit log.
 - **Store your data** — profiles, connections, drafts, schedules, and media live
   on Postrun, queryable by your own `external_id` and `metadata`.
 

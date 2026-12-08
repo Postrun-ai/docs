@@ -151,14 +151,12 @@ Coarse: one read, one write, and one delete per resource. `:write` grants the ma
 | Connections | `connections:read` | `connections:write` | `connections:delete` |
 | Posts | `posts:read` | `posts:write` | `posts:delete` |
 | Media | `media:read` | `media:write` | `media:delete` |
-| Ads | `ads:read` | `ads:write` | `ads:delete` |
 
 Mint the narrowest set a session needs. Common sets:
 
 | Session | Scopes |
 | --- | --- |
 | Composer (publish a post) | `posts:write`, `media:write`, `connections:read` |
-| Ads dashboard (read-only) | `ads:read` |
 | Account manager (full CRUD, no destroy) | `profiles:read`, `profiles:write`, `connections:read`, `connections:write`, `posts:read`, `posts:write` |
 
 ## Security
@@ -176,10 +174,10 @@ Create a `pr_` key in the [dashboard](https://app.postrun.ai). It has **full acc
 Use the secret key for two things:
 
 1. **Minting scoped tokens** — the flow above.
-2. **Money and structural writes** — operations a browser token can't reach (see below).
+2. **Account-level writes** — operations a browser token can't reach (see below).
 
 ## What only a secret key can do
 
-Some writes are **secret-key only** — they don't accept a scoped token at all, regardless of its scopes. Money and structural writes live here: anything that changes ad budget or spend, for example, can only be called from your backend — like a Stripe publishable key that can tokenize a card but can't issue a refund.
+Some writes are **secret-key only** — they don't accept a scoped token at all, regardless of its scopes. Account-level writes live here: minting tokens, managing webhook endpoints, and turning approval on or off for a profile (`PUT /v1/profiles/{id}/requires-approval`) can only be called from your backend — like a Stripe publishable key that can tokenize a card but can't issue a refund.
 
 Whether an endpoint accepts a token is stated in its [API reference](/api-reference) under _Authorizations_. If it lists only the secret key, a browser token can't call it.

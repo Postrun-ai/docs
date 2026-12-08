@@ -93,18 +93,17 @@ if (state.phase === "error" || state.phase === "cancelled") {
 ## The account selector
 
 **One OAuth grant can reach more than one account** — a Facebook login manages every
-Page you admin, a Google login has every ad account you can access. After the grant
-Postrun hands you the list and waits.
+Page you admin. After the grant Postrun hands you the list and waits.
 
 - When `state.phase === 'picking'`, `state.accounts` holds the reachable accounts as
   `DiscoverableAccount[]`, each with `external_account_id`, `name`, `username`,
-  `avatar_url`, and (for ad accounts) `currency`.
+  and `avatar_url`.
 - Call **`select(account.external_account_id)`** to bind the connection to that account
   and move it to `active`.
 - If the grant reaches **exactly one** account there's no `picking` phase — Postrun
   binds it automatically.
 
-Personal X or LinkedIn connects usually skip the picker; Facebook Pages and ad accounts
+Personal X or LinkedIn connects usually skip the picker; Facebook Pages
 almost always show it.
 
 ## One rule: start in the click handler

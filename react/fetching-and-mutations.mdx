@@ -112,18 +112,18 @@ lists refetch themselves.
 
 ## Full coverage: the query layer
 
-The hooks cover the core domain. For any other operation — Google Ads, say — the
+The hooks cover the core domain. For any other operation — a post's analytics, say — the
 generated TanStack `*Options` and `*Mutation` ship for every endpoint, and
 `usePostrunQuery` / `usePostrunMutation` inject the provider's client and cache:
 
 ```tsx
-import { usePostrunQuery, googleListCampaignsOptions } from "@postrun/react";
+import { usePostrunQuery, postsGetAnalyticsOptions } from "@postrun/react";
 
-function Campaigns({ connectionId }) {
+function PostAnalytics({ postId }) {
   const { data } = usePostrunQuery((client) =>
-    googleListCampaignsOptions({ client, path: { connection_id: connectionId } }),
+    postsGetAnalyticsOptions({ client, path: { id: postId } }),
   );
-  // …render campaigns
+  // …render metrics
 }
 ```
 

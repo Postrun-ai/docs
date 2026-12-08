@@ -1,6 +1,6 @@
 ---
 title: "Connections"
-description: "A connection links a profile to a platform account — an X handle, a Facebook Page, a Google Ads account — that it can post or advertise through."
+description: "A connection links a profile to a platform account — an X handle, a Facebook Page, a TikTok account — that it can post through."
 ---
 
 A profile can have several connections — including more than one on the same network.
@@ -12,9 +12,8 @@ These examples assume the React SDK is set up — see [Getting started with Reac
 ## One account per connection
 
 Each connection is bound to **exactly one** account. But on some networks, a single
-login reaches **several** accounts — a Facebook login manages every Page you admin, a
-Google login reaches every ad account you can access. When you connect, you pick which
-one this connection is for — one at a time.
+login reaches **several** accounts — a Facebook login manages every Page you admin.
+When you connect, you pick which one this connection is for — one at a time.
 
 To connect a second account on the same network — another Facebook Page, say — run the
 connect flow again and pick the other one. That's a separate connection on the same
@@ -27,19 +26,17 @@ profile. The picker that handles this is covered in
 
 | Status | Meaning |
 | --- | --- |
-| `pending` | Access was granted, but no account is bound yet. The user still needs to [pick which account](/connections/connecting#the-account-selector) — one login can reach several Pages or ad accounts. |
-| `active` | Bound to an account and ready to post or run ads. |
+| `pending` | Access was granted, but no account is bound yet. The user still needs to [pick which account](/connections/connecting#the-account-selector) — one login can reach several Pages. |
+| `active` | Bound to an account and ready to post. |
 | `needs_reauth` | The platform's grant expired or was revoked. Reconnect the account to fix it. |
 
 ## Fields
 
 | Field | Meaning |
 | --- | --- |
-| `platform` | `x`, `linkedin`, `instagram`, `facebook_page`, `tiktok` (social) or `google_ads`, `meta_ads` (ads). |
-| `kind` | `posting` or `ads` — derived from the platform, never set directly. |
+| `platform` | `x`, `linkedin`, `instagram`, `facebook_page`, or `tiktok`. |
 | `external_account_id` / `external_account_name` | The platform account this connection is bound to. Null while `status` is `pending`. |
-| `username` / `avatar_url` / `profile_url` | Cached display fields for social accounts. Null for ad accounts — use `external_account_name` instead. |
-| `currency` | The account's currency (ad accounts only; null for social). |
+| `username` / `avatar_url` / `profile_url` | Cached display fields for the account. |
 | `reauth_at` | When the grant went stale (set when `status` is `needs_reauth`). |
 | `profile_id` | The profile it belongs to. |
 | `created_at` / `updated_at` | Timestamps. |

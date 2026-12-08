@@ -1,9 +1,9 @@
 ---
 title: "Storage"
-description: "Store your social and ads data on Postrun and query it back — no database of your own."
+description: "Store your social posting data on Postrun and query it back — no database of your own."
 ---
 
-Postrun is the **system of record** for your social and ads domain. Your
+Postrun is the **system of record** for your social posting domain. Your
 profiles, posts, schedules, and media live with us, and you read them back
 through one API — so you don't run a parallel database, write sync jobs, or stand
 up backend routes that exist only to wrap ours.
@@ -15,7 +15,7 @@ back and filter on. Both work on **profiles, posts, and media**.
 **Concretely:** say you're building a tool for 200 agencies. Key each agency to a
 profile with its own `external_id`, then mint each browser session a
 [token](/authentication) scoped to just that profile. Their dashboard now lists
-posts, uploads media, and reads ad results straight from Postrun — seeing only
+posts and uploads media straight from Postrun — seeing only
 their own data, with no database, no sync, and no backend of yours in between.
 
 ## Map with your own IDs
