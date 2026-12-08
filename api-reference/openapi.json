@@ -2,7 +2,7 @@
   "info": {
     "title": "Postrun API",
     "version": "1.0.0",
-    "description": "The social posting API for apps and AI agents.\n\n## Authentication\n\nEvery request carries `Authorization: Bearer <credential>`. There are two kinds:\n\n- **Secret API key** (`pr_…`) — full account access. Use it only from your\n  **backend**; never expose it to a browser.\n- **Frontend token** — a short-lived, profile-scoped JWT your backend mints with\n  `POST /v1/tokens` (from a secret key) and hands to the browser. The browser then\n  calls this API **directly**, with no proxy backend of your own. A token grants\n  only the `scopes` and profiles you mint into it.\n\nEndpoints that accept a frontend token list **both** credentials under\n*Authorizations* and say so in their description; the rest are secret-key only.\nAccount-structural writes are intentionally secret-key only — they can never be\nreached with a browser token.\n\n## Rate limits\n\nLimits are **per account** (shared across all API keys and frontend tokens),\non a sliding 1-minute window, split by method:\n\n- **Reads** (GET): 1000 per minute\n- **Writes** (mutating POST/PUT/PATCH/DELETE): 100 per minute\n- **Post validation** (`POST /posts/validate`, a side-effect-free preflight): 5000 per minute, on its own bucket (does not draw down the read limit)\n\nEvery response carries `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and\n`X-RateLimit-Reset` (unix seconds). Exceeding a bucket returns\n`429 TOO_MANY_REQUESTS` with a `Retry-After` header (seconds)."
+    "description": "The social posting API for apps and AI agents.\n\n## Authentication\n\nEvery request carries `Authorization: Bearer <credential>`. There are two kinds:\n\n- **Secret API key** (`pr_…`) — full account access. Use it only from your\n  **backend**; never expose it to a browser.\n- **Frontend token** — a short-lived, profile-scoped JWT your backend mints with\n  `POST /v1/tokens` (from a secret key) and hands to the browser. The browser then\n  calls this API **directly**, with no proxy backend of your own. A token grants\n  only the `scopes` and profiles you mint into it.\n\nEndpoints that accept a frontend token list **both** credentials under\n*Authorizations* and say so in their description; the rest are secret-key only.\nAccount-structural writes are intentionally secret-key only — they can never be\nreached with a browser token.\n\n## Rate limits\n\nLimits are **per account** (shared across all API keys and frontend tokens),\nper rolling minute, split by method:\n\n- **Reads** (GET): 1000 per minute\n- **Writes** (mutating POST/PUT/PATCH/DELETE): 100 per minute\n- **Post validation** (`POST /posts/validate`, a side-effect-free preflight): 5000 per minute, with its own limit (does not count toward the read limit)\n\nEvery response carries `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and\n`X-RateLimit-Reset` (unix seconds). Exceeding a limit returns\n`429 TOO_MANY_REQUESTS` with a `Retry-After` header (seconds)."
   },
   "servers": [
     {
@@ -225,7 +225,7 @@
                 "type": "null"
               }
             ],
-            "description": "The detected asset family (image/video/gif/document). We sniff it from the uploaded bytes. null only in the brief pre-detection window while status is `uploading`; non-null once probed."
+            "description": "The asset family (image/video/gif/document), detected from the file’s contents. null while `status` is `uploading`, and on a failed asset whose format isn’t supported or couldn’t be recognized."
           },
           "content_type": {
             "anyOf": [
@@ -236,7 +236,7 @@
                 "type": "null"
               }
             ],
-            "description": "The detected MIME of the uploaded original (e.g. video/mp4), sniffed from the bytes. null only in the brief pre-detection window while status is `uploading`."
+            "description": "The MIME type of the uploaded original (e.g. video/mp4), detected from the file’s contents. null while `status` is `uploading`, and on a failed asset whose format isn’t supported or couldn’t be recognized."
           },
           "status": {
             "$ref": "#/components/schemas/MediaStatus"
@@ -395,7 +395,7 @@
                   "height",
                   "duration_ms"
                 ],
-                "description": "Probe of the uploaded original."
+                "description": "Details detected from the uploaded original."
               },
               {
                 "type": "null"
@@ -3180,7 +3180,7 @@
             "items": {
               "$ref": "#/components/schemas/TikTokAccountDay"
             },
-            "description": "Up to one row per UTC day for the 60 days ending yesterday, oldest first; accounts younger than 60 days have fewer. TikTok finalizes a day 24–48 hours after it ends, so the newest rows can still change."
+            "description": "Up to one entry per UTC day for the 60 days ending yesterday, oldest first; accounts younger than 60 days have fewer. TikTok finalizes a day 24–48 hours after it ends, so the newest entries can still change."
           }
         },
         "required": [
@@ -3688,7 +3688,7 @@
             "items": {
               "$ref": "#/components/schemas/InstagramAccountDay"
             },
-            "description": "Up to one row per day for the last 30 days, oldest first. Reach is the only account metric Meta reports per day."
+            "description": "Up to one entry per day for the last 30 days, oldest first. Reach is the only account metric Meta reports per day."
           }
         },
         "required": [
@@ -3707,7 +3707,7 @@
         "properties": {
           "date": {
             "type": "string",
-            "description": "The day the row covers, YYYY-MM-DD. Meta reports days on Pacific time."
+            "description": "The day this entry covers, YYYY-MM-DD. Meta reports days on Pacific time."
           },
           "reach": {
             "anyOf": [
@@ -3949,7 +3949,7 @@
             "items": {
               "$ref": "#/components/schemas/FacebookPageDay"
             },
-            "description": "Up to one row per day for the last 90 days, oldest first. Meta updates Page insights about once a day."
+            "description": "Up to one entry per day for the last 90 days, oldest first. Meta updates Page insights about once a day."
           }
         },
         "required": [
@@ -3965,7 +3965,7 @@
         "properties": {
           "date": {
             "type": "string",
-            "description": "The day the row covers, YYYY-MM-DD. Meta reports days on Pacific time."
+            "description": "The day this entry covers, YYYY-MM-DD. Meta reports days on Pacific time."
           },
           "page_media_view": {
             "anyOf": [
@@ -4252,7 +4252,7 @@
             "type": "string",
             "description": "Identifies the platform for the embedded connect flow (e.g. `twitter-v2` for X)."
           },
-          "nango_host": {
+          "connect_host": {
             "type": "string",
             "description": "Host that serves the embedded connect flow."
           },
@@ -4266,7 +4266,7 @@
           "connect_token",
           "connect_session_token",
           "provider_config_key",
-          "nango_host",
+          "connect_host",
           "expires_at"
         ]
       },
@@ -9892,7 +9892,7 @@
             "allowReserved": true
           },
           {
-            "name": "nango_connection_id",
+            "name": "grant_id",
             "in": "query",
             "schema": {
               "type": "string",
@@ -14598,7 +14598,7 @@
                       "connect_token": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJwcm9mXzEyMyJ9.sig",
                       "connect_session_token": "Example connect session token",
                       "provider_config_key": "Example provider config key",
-                      "nango_host": "https://auth.postrun.ai",
+                      "connect_host": "https://auth.postrun.ai",
                       "expires_at": "2026-06-16T14:32:08Z"
                     }
                   }
@@ -16450,7 +16450,7 @@
       "post": {
         "operationId": "media.create",
         "summary": "Upload media",
-        "description": "**Authentication.** Secret `pr_` API key, or a browser-safe frontend token granting `media:write` scoped to the target profile.\n\nCreates a media asset. Two ways to supply the bytes: (1) omit `source_url` and upload the bytes with the returned multipart `upload` session — chunk the file at `part_size`, sign each part via `POST /media/{id}/multipart/sign`, PUT the bytes, then `POST /media/{id}/multipart/complete` (the direct-upload path; `upload` is non-null and resumable), or (2) supply a public `https` `source_url` and we fetch the bytes server-side, validate, transform, and store them (the import path; `upload` is null). Either way the asset settles through the same probe/transform flow.",
+        "description": "**Authentication.** Secret `pr_` API key, or a browser-safe frontend token granting `media:write` scoped to the target profile.\n\nCreates a media asset. Two ways to supply the bytes: (1) omit `source_url` and upload the bytes with the returned multipart `upload` session — chunk the file at `part_size`, sign each part via `POST /media/{id}/multipart/sign`, PUT the bytes, then `POST /media/{id}/multipart/complete` (the direct-upload path; `upload` is non-null and resumable), or (2) supply a public `https` `source_url` and Postrun fetches, validates and processes the file for you (the import path; `upload` is null). Either way, poll `GET /v1/media/{id}` until `status` is `ready` or `failed`.",
         "tags": [
           "Media"
         ],
@@ -16468,7 +16468,7 @@
                   "source_url": {
                     "type": "string",
                     "format": "uri",
-                    "description": "A public https URL to import the bytes from. When supplied, we fetch (SSRF-guarded), validate, transform, and store the media server-side — no signed upload target is returned (`upload` is null). Omit it to PUT the bytes to the signed upload target instead. Size limits match a direct upload: a video may be up to 4 GB, every other kind up to 1 GB (a larger source is rejected with `media_too_large`)."
+                    "description": "A public https URL to import the bytes from. When supplied, Postrun fetches, validates and processes the file for you — no upload session is returned (`upload` is null). Omit it to upload the bytes in parts with the returned `upload` session instead. Size limits match a direct upload: a video may be up to 4 GB, every other kind up to 1 GB (a larger source is rejected with `media_too_large`)."
                   },
                   "targets": {
                     "type": "array",
@@ -16549,7 +16549,7 @@
                           "type": "null"
                         }
                       ],
-                      "description": "The detected asset family (image/video/gif/document). We sniff it from the uploaded bytes. null only in the brief pre-detection window while status is `uploading`; non-null once probed."
+                      "description": "The asset family (image/video/gif/document), detected from the file’s contents. null while `status` is `uploading`, and on a failed asset whose format isn’t supported or couldn’t be recognized."
                     },
                     "content_type": {
                       "anyOf": [
@@ -16560,7 +16560,7 @@
                           "type": "null"
                         }
                       ],
-                      "description": "The detected MIME of the uploaded original (e.g. video/mp4), sniffed from the bytes. null only in the brief pre-detection window while status is `uploading`."
+                      "description": "The MIME type of the uploaded original (e.g. video/mp4), detected from the file’s contents. null while `status` is `uploading`, and on a failed asset whose format isn’t supported or couldn’t be recognized."
                     },
                     "status": {
                       "$ref": "#/components/schemas/MediaStatus"
@@ -16719,7 +16719,7 @@
                             "height",
                             "duration_ms"
                           ],
-                          "description": "Probe of the uploaded original."
+                          "description": "Details detected from the uploaded original."
                         },
                         {
                           "type": "null"
@@ -17001,18 +17001,18 @@
                           "properties": {
                             "upload_id": {
                               "type": "string",
-                              "description": "The R2 multipart upload id. Echoed for your reference; the sub-endpoints read it from the asset, so you never pass it back."
+                              "description": "The multipart upload id. Echoed for your reference; the other upload endpoints read it from the asset, so you never pass it back."
                             },
                             "key": {
                               "type": "string",
-                              "description": "The R2 object key the parts assemble into (for your logs)."
+                              "description": "An identifier for the assembled file, for your logs."
                             },
                             "part_size": {
                               "type": "integer",
                               "minimum": -9007199254740991,
                               "maximum": 9007199254740991,
                               "exclusiveMinimum": 0,
-                              "description": "Chunk the file at exactly this many bytes. Every part except the last MUST be this size (an R2 requirement); the last part is whatever remains."
+                              "description": "Chunk the file at exactly this many bytes. Every part except the last must be this size; the last part is whatever remains."
                             },
                             "expires_at": {
                               "type": "string",
@@ -19944,7 +19944,7 @@
                     "items": {
                       "$ref": "#/components/schemas/PostPlatform"
                     },
-                    "description": "Extend the targeted set with these post platforms. A ready asset resolves them immediately from its stored source; an un-probed one resolves them on the next read. Already-targeted targets are unaffected."
+                    "description": "Extend the targeted set with these post platforms. A ready image or GIF gains them right away. A ready video or document returns to `uploading`, and an `uploading` asset renders the new targets as you poll `GET /v1/media/{id}`. An asset still `processing` returns 409 `media_processing`; retry once it is `ready`. A `failed` asset keeps its targets unchanged. Already-targeted targets are unaffected."
                   }
                 }
               }
@@ -22520,7 +22520,7 @@
                   "required": [
                     "parts"
                   ],
-                  "description": "The parts R2 already holds for this upload (ascending). Skip re-uploading these to resume after a dropped connection."
+                  "description": "The parts already received for this upload (ascending). Skip re-uploading these to resume after a dropped connection."
                 },
                 "examples": {
                   "example": {
@@ -23351,7 +23351,7 @@
                         "etag"
                       ]
                     },
-                    "description": "Every part you uploaded, as `{ part_number, etag }`. The ETag is what R2 returned on each part PUT."
+                    "description": "Every part you uploaded, as `{ part_number, etag }`. The ETag is the `ETag` header each part upload returned."
                   }
                 },
                 "required": [
@@ -28184,7 +28184,7 @@
       "patch": {
         "operationId": "posts.update",
         "summary": "Update a post",
-        "description": "**Authentication.** Secret `pr_` API key, or a browser-safe frontend token granting `posts:write` scoped to the profile that owns the post.\n\nEdits a post and/or transitions its publish state (`draft` / `schedule` / `now`). Allowed while every variant is `draft`, `scheduled` or `failed`; a post with any `publishing` or `published` variant (including a partial publish) is locked and returns 409, as does an edit that another write to the post (another edit, an approval decision, its publish run) overtook after it read the post, or whose account or media was removed meanwhile: nothing is saved (fetch the post and send your change again). Send only the fields to change; providing `variants` replaces the whole set, so a `failed` post is fixed by sending corrected `variants`. `publish: \"now\"` without new `variants` re-sends only failed variants whose `error.retryable` is `true`. A post with a YouTube variant returns while that variant is still `publishing`: follow the `post.*` webhooks or `GET /v1/posts/{id}`. A YouTube variant turns `published` once YouTube accepts the upload; its `platform_status` then follows YouTube’s processing (`post.platform_status_changed`), and a video YouTube rejects later turns the variant `failed`.",
+        "description": "**Authentication.** Secret `pr_` API key, or a browser-safe frontend token granting `posts:write` scoped to the profile that owns the post.\n\nEdits a post and/or transitions its publish state (`draft` / `schedule` / `now`). Allowed while every variant is `draft`, `scheduled` or `failed`; a post with any `publishing` or `published` variant (including a partial publish) is locked and returns 409, as does an edit that another change to the post (another edit, an approval decision, or publishing starting) overtook while your request was being applied, or whose account or media was removed meanwhile: nothing is saved (fetch the post and send your change again). Send only the fields to change; providing `variants` replaces the whole set, so a `failed` post is fixed by sending corrected `variants`. `publish: \"now\"` without new `variants` re-sends only failed variants whose `error.retryable` is `true`. A post with a YouTube variant returns while that variant is still `publishing`: follow the `post.*` webhooks or `GET /v1/posts/{id}`. A YouTube variant turns `published` once YouTube accepts the upload; its `platform_status` then follows YouTube’s processing (`post.platform_status_changed`), and a video YouTube rejects later turns the variant `failed`.",
         "tags": [
           "Posts"
         ],
