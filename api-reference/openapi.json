@@ -58,7 +58,6 @@
           "profile_scope_invalid",
           "media_unprobeable",
           "media_too_large",
-          "media_aspect_ratio_unsupported",
           "media_gif_unsupported",
           "media_gif_too_many_frames",
           "media_animation_unsupported",
@@ -72,6 +71,7 @@
           "video_audio_codec_unsupported",
           "video_too_large",
           "video_too_small",
+          "video_bitrate_too_high",
           "video_dimensions_unsupported",
           "video_dimensions_too_large",
           "video_fps_unsupported",
@@ -280,7 +280,6 @@
                       "media_format_unsupported",
                       "media_empty",
                       "media_too_large",
-                      "media_aspect_ratio_unsupported",
                       "media_gif_unsupported",
                       "media_gif_too_many_frames",
                       "media_animation_unsupported",
@@ -293,6 +292,7 @@
                       "video_audio_codec_unsupported",
                       "video_too_large",
                       "video_too_small",
+                      "video_bitrate_too_high",
                       "video_dimensions_unsupported",
                       "video_dimensions_too_large",
                       "video_fps_unsupported",
@@ -395,6 +395,16 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "animated": {
+                    "type": "boolean",
+                    "description": "Images only: whether the original is animated (an animated WebP or PNG)."
+                  },
+                  "frames": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "GIFs only: how many frames the original has."
                   }
                 },
                 "required": [
@@ -578,7 +588,6 @@
                     "media_format_unsupported",
                     "media_empty",
                     "media_too_large",
-                    "media_aspect_ratio_unsupported",
                     "media_gif_unsupported",
                     "media_gif_too_many_frames",
                     "media_animation_unsupported",
@@ -591,6 +600,7 @@
                     "video_audio_codec_unsupported",
                     "video_too_large",
                     "video_too_small",
+                    "video_bitrate_too_high",
                     "video_dimensions_unsupported",
                     "video_dimensions_too_large",
                     "video_fps_unsupported",
@@ -647,7 +657,6 @@
                     "media_format_unsupported",
                     "media_empty",
                     "media_too_large",
-                    "media_aspect_ratio_unsupported",
                     "media_gif_unsupported",
                     "media_gif_too_many_frames",
                     "media_animation_unsupported",
@@ -660,6 +669,7 @@
                     "video_audio_codec_unsupported",
                     "video_too_large",
                     "video_too_small",
+                    "video_bitrate_too_high",
                     "video_dimensions_unsupported",
                     "video_dimensions_too_large",
                     "video_fps_unsupported",
@@ -787,7 +797,6 @@
                     "media_format_unsupported",
                     "media_empty",
                     "media_too_large",
-                    "media_aspect_ratio_unsupported",
                     "media_gif_unsupported",
                     "media_gif_too_many_frames",
                     "media_animation_unsupported",
@@ -800,6 +809,7 @@
                     "video_audio_codec_unsupported",
                     "video_too_large",
                     "video_too_small",
+                    "video_bitrate_too_high",
                     "video_dimensions_unsupported",
                     "video_dimensions_too_large",
                     "video_fps_unsupported",
@@ -856,7 +866,6 @@
                     "media_format_unsupported",
                     "media_empty",
                     "media_too_large",
-                    "media_aspect_ratio_unsupported",
                     "media_gif_unsupported",
                     "media_gif_too_many_frames",
                     "media_animation_unsupported",
@@ -869,6 +878,7 @@
                     "video_audio_codec_unsupported",
                     "video_too_large",
                     "video_too_small",
+                    "video_bitrate_too_high",
                     "video_dimensions_unsupported",
                     "video_dimensions_too_large",
                     "video_fps_unsupported",
@@ -2297,7 +2307,6 @@
               "profile_scope_invalid",
               "media_unprobeable",
               "media_too_large",
-              "media_aspect_ratio_unsupported",
               "media_gif_unsupported",
               "media_gif_too_many_frames",
               "media_animation_unsupported",
@@ -2311,6 +2320,7 @@
               "video_audio_codec_unsupported",
               "video_too_large",
               "video_too_small",
+              "video_bitrate_too_high",
               "video_dimensions_unsupported",
               "video_dimensions_too_large",
               "video_fps_unsupported",
@@ -17915,7 +17925,6 @@
                                 "media_format_unsupported",
                                 "media_empty",
                                 "media_too_large",
-                                "media_aspect_ratio_unsupported",
                                 "media_gif_unsupported",
                                 "media_gif_too_many_frames",
                                 "media_animation_unsupported",
@@ -17928,6 +17937,7 @@
                                 "video_audio_codec_unsupported",
                                 "video_too_large",
                                 "video_too_small",
+                                "video_bitrate_too_high",
                                 "video_dimensions_unsupported",
                                 "video_dimensions_too_large",
                                 "video_fps_unsupported",
@@ -18030,6 +18040,16 @@
                                   "type": "null"
                                 }
                               ]
+                            },
+                            "animated": {
+                              "type": "boolean",
+                              "description": "Images only: whether the original is animated (an animated WebP or PNG)."
+                            },
+                            "frames": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991,
+                              "description": "GIFs only: how many frames the original has."
                             }
                           },
                           "required": [
@@ -18200,7 +18220,9 @@
                         "bytes": 248173,
                         "width": 42,
                         "height": 42,
-                        "duration_ms": 42
+                        "duration_ms": 42,
+                        "animated": false,
+                        "frames": 42
                       },
                       "alt_text": "Product photo on a desk.",
                       "per_platform": {
@@ -19550,7 +19572,9 @@
                             "bytes": 248173,
                             "width": 42,
                             "height": 42,
-                            "duration_ms": 42
+                            "duration_ms": 42,
+                            "animated": false,
+                            "frames": 42
                           },
                           "alt_text": "Product photo on a desk.",
                           "per_platform": {
@@ -20655,7 +20679,9 @@
                         "bytes": 248173,
                         "width": 42,
                         "height": 42,
-                        "duration_ms": 42
+                        "duration_ms": 42,
+                        "animated": false,
+                        "frames": 42
                       },
                       "alt_text": "Product photo on a desk.",
                       "per_platform": {
@@ -21820,7 +21846,9 @@
                         "bytes": 248173,
                         "width": 42,
                         "height": 42,
-                        "duration_ms": 42
+                        "duration_ms": 42,
+                        "animated": false,
+                        "frames": 42
                       },
                       "alt_text": "Product photo on a desk.",
                       "per_platform": {
@@ -25683,7 +25711,9 @@
                         "bytes": 248173,
                         "width": 42,
                         "height": 42,
-                        "duration_ms": 42
+                        "duration_ms": 42,
+                        "animated": false,
+                        "frames": 42
                       },
                       "alt_text": "Product photo on a desk.",
                       "per_platform": {
@@ -26808,7 +26838,9 @@
                         "bytes": 248173,
                         "width": 42,
                         "height": 42,
-                        "duration_ms": 42
+                        "duration_ms": 42,
+                        "animated": false,
+                        "frames": 42
                       },
                       "alt_text": "Product photo on a desk.",
                       "per_platform": {
@@ -27982,7 +28014,9 @@
                                   "bytes": 248173,
                                   "width": 42,
                                   "height": 42,
-                                  "duration_ms": 42
+                                  "duration_ms": 42,
+                                  "animated": false,
+                                  "frames": 42
                                 },
                                 "alt_text": "Product photo on a desk.",
                                 "per_platform": {
@@ -29419,7 +29453,9 @@
                                       "bytes": 248173,
                                       "width": 42,
                                       "height": 42,
-                                      "duration_ms": 42
+                                      "duration_ms": 42,
+                                      "animated": false,
+                                      "frames": 42
                                     },
                                     "alt_text": "Product photo on a desk.",
                                     "per_platform": {
@@ -30607,7 +30643,9 @@
                                   "bytes": 248173,
                                   "width": 42,
                                   "height": 42,
-                                  "duration_ms": 42
+                                  "duration_ms": 42,
+                                  "animated": false,
+                                  "frames": 42
                                 },
                                 "alt_text": "Product photo on a desk.",
                                 "per_platform": {
@@ -31877,7 +31915,9 @@
                                   "bytes": 248173,
                                   "width": 42,
                                   "height": 42,
-                                  "duration_ms": 42
+                                  "duration_ms": 42,
+                                  "animated": false,
+                                  "frames": 42
                                 },
                                 "alt_text": "Product photo on a desk.",
                                 "per_platform": {
@@ -34042,7 +34082,9 @@
                                   "bytes": 248173,
                                   "width": 42,
                                   "height": 42,
-                                  "duration_ms": 42
+                                  "duration_ms": 42,
+                                  "animated": false,
+                                  "frames": 42
                                 },
                                 "alt_text": "Product photo on a desk.",
                                 "per_platform": {
@@ -35259,7 +35301,9 @@
                                   "bytes": 248173,
                                   "width": 42,
                                   "height": 42,
-                                  "duration_ms": 42
+                                  "duration_ms": 42,
+                                  "animated": false,
+                                  "frames": 42
                                 },
                                 "alt_text": "Product photo on a desk.",
                                 "per_platform": {
@@ -36476,7 +36520,9 @@
                                   "bytes": 248173,
                                   "width": 42,
                                   "height": 42,
-                                  "duration_ms": 42
+                                  "duration_ms": 42,
+                                  "animated": false,
+                                  "frames": 42
                                 },
                                 "alt_text": "Product photo on a desk.",
                                 "per_platform": {
@@ -37655,7 +37701,6 @@
                               "profile_scope_invalid",
                               "media_unprobeable",
                               "media_too_large",
-                              "media_aspect_ratio_unsupported",
                               "media_gif_unsupported",
                               "media_gif_too_many_frames",
                               "media_animation_unsupported",
@@ -37669,6 +37714,7 @@
                               "video_audio_codec_unsupported",
                               "video_too_large",
                               "video_too_small",
+                              "video_bitrate_too_high",
                               "video_dimensions_unsupported",
                               "video_dimensions_too_large",
                               "video_fps_unsupported",
@@ -41106,7 +41152,6 @@
                                       "profile_scope_invalid",
                                       "media_unprobeable",
                                       "media_too_large",
-                                      "media_aspect_ratio_unsupported",
                                       "media_gif_unsupported",
                                       "media_gif_too_many_frames",
                                       "media_animation_unsupported",
@@ -41120,6 +41165,7 @@
                                       "video_audio_codec_unsupported",
                                       "video_too_large",
                                       "video_too_small",
+                                      "video_bitrate_too_high",
                                       "video_dimensions_unsupported",
                                       "video_dimensions_too_large",
                                       "video_fps_unsupported",
@@ -42591,7 +42637,6 @@
                                 "profile_scope_invalid",
                                 "media_unprobeable",
                                 "media_too_large",
-                                "media_aspect_ratio_unsupported",
                                 "media_gif_unsupported",
                                 "media_gif_too_many_frames",
                                 "media_animation_unsupported",
@@ -42605,6 +42650,7 @@
                                 "video_audio_codec_unsupported",
                                 "video_too_large",
                                 "video_too_small",
+                                "video_bitrate_too_high",
                                 "video_dimensions_unsupported",
                                 "video_dimensions_too_large",
                                 "video_fps_unsupported",

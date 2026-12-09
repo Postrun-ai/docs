@@ -1,0 +1,22 @@
+---
+title: "video_bitrate_too_high"
+description: "The video’s bitrate exceeds the platform’s maximum."
+---
+
+The video’s bitrate exceeds the platform’s maximum.
+
+## When it happens
+
+On `POST /media`, the video’s bitrate is above the target platform’s documented maximum (Instagram: 25 Mbps). Postrun re-encodes the video under the cap for that platform, so this is returned only with `raw: true` (as a warning) or if that re-encode fails. Returned per-platform with `allowed`/`got`.
+
+## How to resolve
+
+Re-export the video at a lower bitrate (`allowed` states the cap) and re-upload, or upload without `raw: true` so Postrun re-encodes it. Show your user: "This video’s bitrate is too high for &lt;platform>."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `video_bitrate_too_high` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

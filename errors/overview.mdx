@@ -61,7 +61,6 @@ There are two channels, same vocabulary:
 | --- | --- | --- | --- |
 | [`media_unprobeable`](/errors/media_unprobeable) | — | No | The uploaded original could not be decoded. |
 | [`media_too_large`](/errors/media_too_large) | — | No | The media exceeds the target platform’s byte limit. |
-| [`media_aspect_ratio_unsupported`](/errors/media_aspect_ratio_unsupported) | — | No | The image aspect ratio is outside the platform’s accepted band. |
 | [`media_gif_unsupported`](/errors/media_gif_unsupported) | — | No | The target platform does not accept GIF uploads. |
 | [`media_gif_too_many_frames`](/errors/media_gif_too_many_frames) | — | No | The GIF has more frames than the platform allows. |
 | [`media_animation_unsupported`](/errors/media_animation_unsupported) | — | No | The image is animated, and only a GIF or a video keeps its animation. |
@@ -73,6 +72,7 @@ There are two channels, same vocabulary:
 | [`video_audio_codec_unsupported`](/errors/video_audio_codec_unsupported) | — | No | The video’s audio codec is not accepted by the platform. |
 | [`video_too_large`](/errors/video_too_large) | — | No | The video file exceeds the platform’s maximum size. |
 | [`video_too_small`](/errors/video_too_small) | — | No | The video file is below the platform’s minimum size. |
+| [`video_bitrate_too_high`](/errors/video_bitrate_too_high) | — | No | The video’s bitrate exceeds the platform’s maximum. |
 | [`video_dimensions_unsupported`](/errors/video_dimensions_unsupported) | — | No | A video side is below the platform’s minimum pixel dimension. |
 | [`video_dimensions_too_large`](/errors/video_dimensions_too_large) | — | No | A video side exceeds the platform’s maximum pixel dimension. |
 | [`video_fps_unsupported`](/errors/video_fps_unsupported) | — | No | The video frame rate exceeds the platform’s maximum. |

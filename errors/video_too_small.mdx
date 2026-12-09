@@ -7,11 +7,11 @@ The video file is below the platform’s minimum size.
 
 ## When it happens
 
-On `POST /media`, the video’s byte size is below a target platform’s documented minimum. Returned per-platform with `allowed`/`got`.
+On `POST /media`, the video’s byte size is below a target platform’s documented minimum (LinkedIn: 75 KB). Postrun re-encodes the video at a higher bitrate for that platform until it reaches the minimum, so this is returned only with `raw: true` (as a warning) or if that re-encode fails. Returned per-platform with `allowed`/`got`.
 
 ## How to resolve
 
-Supply a higher-bitrate / longer source that meets the minimum, or drop the platform. Show your user: "This video is too small for &lt;platform>."
+Upload without `raw: true` so Postrun re-encodes it, supply a longer or higher-bitrate source, or drop the platform. Show your user: "This video is too small for &lt;platform>."
 
 ## Reference
 
