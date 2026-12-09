@@ -2680,7 +2680,8 @@
               "type": "object",
               "properties": {
                 "body": {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 100000
                 },
                 "media": {
                   "type": "array",
@@ -2995,6 +2996,7 @@
         "properties": {
           "title": {
             "type": "string",
+            "maxLength": 1000,
             "description": "The video title, ≤100 characters, without < or >. Required to publish."
           },
           "privacy_status": {
@@ -3016,8 +3018,10 @@
           },
           "tags": {
             "type": "array",
+            "maxItems": 500,
             "items": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 500
             },
             "description": "Keyword tags, ≤500 characters in total. YouTube counts the commas between tags, and the quotes around a tag that contains a space."
           },
@@ -5018,7 +5022,8 @@
               },
               "body": {
                 "type": "string",
-                "description": "Caption / commentary / message for the post."
+                "maxLength": 100000,
+                "description": "Caption / commentary / message for the post, up to 100,000 characters."
               },
               "media": {
                 "type": "array",
@@ -5058,7 +5063,8 @@
               },
               "body": {
                 "type": "string",
-                "description": "Caption / commentary / message for the post."
+                "maxLength": 100000,
+                "description": "Caption / commentary / message for the post, up to 100,000 characters."
               },
               "media": {
                 "type": "array",
@@ -5098,7 +5104,8 @@
               },
               "body": {
                 "type": "string",
-                "description": "Caption / commentary / message for the post."
+                "maxLength": 100000,
+                "description": "Caption / commentary / message for the post, up to 100,000 characters."
               },
               "media": {
                 "type": "array",
@@ -5138,7 +5145,8 @@
               },
               "body": {
                 "type": "string",
-                "description": "Caption / commentary / message for the post."
+                "maxLength": 100000,
+                "description": "Caption / commentary / message for the post, up to 100,000 characters."
               },
               "media": {
                 "type": "array",
@@ -5178,7 +5186,8 @@
               },
               "body": {
                 "type": "string",
-                "description": "Caption / commentary / message for the post."
+                "maxLength": 100000,
+                "description": "Caption / commentary / message for the post, up to 100,000 characters."
               },
               "media": {
                 "type": "array",
@@ -5218,7 +5227,8 @@
               },
               "body": {
                 "type": "string",
-                "description": "Caption / commentary / message for the post."
+                "maxLength": 100000,
+                "description": "Caption / commentary / message for the post, up to 100,000 characters."
               },
               "media": {
                 "type": "array",
@@ -14657,7 +14667,7 @@
       "get": {
         "operationId": "connections.listAccounts",
         "summary": "List a connection’s discoverable accounts",
-        "description": "**Authentication.** Secret `pr_` API key, or a browser-safe frontend token granting `connections:read` scoped to the profile that owns the connection.\n\nLists the external accounts reachable through this connection’s OAuth grant — the picker shown after OAuth, while the connection is still pending account selection. Accounts already connected to this profile are omitted. Returns 404 if the connection does not exist in your account, and 501 if account discovery is not yet supported for the connection’s platform.",
+        "description": "**Authentication.** Secret `pr_` API key, or a browser-safe frontend token granting `connections:read` scoped to the profile that owns the connection.\n\nLists the external accounts reachable through this connection’s OAuth grant — the picker shown after OAuth, while the connection is still pending account selection. Accounts already connected to this profile are omitted. Returns 404 if the connection does not exist in your account, 409 if the connection must be reconnected, and 501 if account discovery is not yet supported for the connection’s platform.",
         "tags": [
           "Connections"
         ],
@@ -15191,7 +15201,8 @@
                       "type": "string",
                       "enum": [
                         "conflict",
-                        "idempotency_request_in_progress"
+                        "idempotency_request_in_progress",
+                        "connection_reauth_required"
                       ],
                       "description": "The machine-readable error code — branch on this. Narrowed to the codes this endpoint can return at this status.",
                       "examples": [
@@ -15280,6 +15291,18 @@
                       "code": "idempotency_request_in_progress",
                       "display_error": "We’re still working on this — please wait a moment.",
                       "detail": "A request with this Idempotency-Key is still running.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "connection_reauth_required": {
+                    "summary": "The connection must be reconnected.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/connection_reauth_required",
+                      "title": "The connection must be reconnected.",
+                      "status": 409,
+                      "code": "connection_reauth_required",
+                      "display_error": "Please reconnect your account to continue.",
+                      "detail": "The connection must be reconnected.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   }
