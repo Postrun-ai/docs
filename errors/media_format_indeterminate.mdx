@@ -7,7 +7,7 @@ We could not identify this file from its contents.
 
 ## When it happens
 
-After the file arrived (direct upload or `source_url` import), its type could not be identified: its contents match no known format, it is empty, or it is a generic archive with no recognizable document inside. The type comes from the file’s contents, not its name or a declared content type. Returned as the asset’s `error` with `status: failed`. Distinct from `media_unprobeable` (a known type, but the file is corrupt) and `media_format_unsupported` (a recognized format Postrun doesn’t accept).
+After the file arrived (direct upload or `source_url` import), its type could not be identified: its contents match no known format, or it is a generic archive with no recognizable document inside. The type comes from the file’s contents, not its name or a declared content type. Returned as the asset’s `error` with `status: failed`. Distinct from `media_empty` (a file with no content), `media_unprobeable` (a known type, but the file is corrupt) and `media_format_unsupported` (a recognized format Postrun doesn’t accept).
 
 ## How to resolve
 

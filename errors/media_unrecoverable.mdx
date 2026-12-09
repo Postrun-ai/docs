@@ -1,0 +1,22 @@
+---
+title: "media_unrecoverable"
+description: "The media asset failed to process, so it can’t be changed into a usable one."
+---
+
+The media asset failed to process, so it can’t be changed into a usable one.
+
+## When it happens
+
+A `PATCH /media/{id}` added `targets` to an asset whose `status` is `failed`. The original file itself is unusable, so no platform can be prepared from it. Nothing in that request was saved, including other fields sent with it.
+
+## How to resolve
+
+Create a new media asset (`POST /media`) and upload the file again, then use the new id. Retrying this update will never succeed. Show your user: "This file couldn’t be processed — please upload it again."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `media_unrecoverable` |
+| Channel | Transport — HTTP 409 problem response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

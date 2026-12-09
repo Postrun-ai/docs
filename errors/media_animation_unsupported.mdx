@@ -1,0 +1,22 @@
+---
+title: "media_animation_unsupported"
+description: "The image is animated, and only a GIF or a video keeps its animation."
+---
+
+The image is animated, and only a GIF or a video keeps its animation.
+
+## When it happens
+
+On `POST /media`, the uploaded image is an animated WebP or an animated PNG (APNG). Postrun never flattens an animation to its first frame, so the asset fails. Returned as the asset-wide error with `status: failed`. With `raw: true` the image is published as-is and this is a non-blocking warning on each per-platform entry instead.
+
+## How to resolve
+
+Upload the animation as a GIF or a video, or export one frame as a still image. Show your user: "Animated images must be a GIF or a video."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `media_animation_unsupported` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

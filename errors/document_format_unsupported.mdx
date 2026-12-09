@@ -1,17 +1,17 @@
 ---
 title: "document_format_unsupported"
-description: "The document format is not accepted by the platform."
+description: "The target platform does not accept documents."
 ---
 
-The document format is not accepted by the platform.
+The target platform does not accept documents.
 
 ## When it happens
 
-On `POST /media`, a document’s format is not in the target platform’s accepted set (PDF/DOC/DOCX/PPT/PPTX), or the platform accepts no documents at all. Today document posts are a LinkedIn capability. Returned per-platform.
+On `POST /media`, a document (PDF, Word or PowerPoint) was targeted at a platform that takes no documents. Only LinkedIn accepts documents today. Returned per-platform.
 
 ## How to resolve
 
-Convert the document to an accepted format (typically PDF) and re-upload, or drop a platform that takes no documents. Show your user: "This document format isn’t supported."
+Drop that platform from the asset’s targets, or post an image or a video there instead. Show your user: "&lt;platform> doesn’t accept documents."
 
 ## Reference
 

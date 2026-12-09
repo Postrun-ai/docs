@@ -39,6 +39,8 @@ There are two channels, same vocabulary:
 | [`instagram_analytics_unavailable`](/errors/instagram_analytics_unavailable) | 502 | Yes | We could not load analytics from Instagram. |
 | [`facebook_analytics_unavailable`](/errors/facebook_analytics_unavailable) | 502 | Yes | We could not load analytics from Facebook. |
 | [`media_processing`](/errors/media_processing) | 409 | Yes | The media asset is still being processed. |
+| [`media_in_use`](/errors/media_in_use) | 409 | Yes | The media asset is still used by one or more posts. |
+| [`media_unrecoverable`](/errors/media_unrecoverable) | 409 | No | The media asset failed to process, so it can’t be changed into a usable one. |
 | [`media_upload_init_failed`](/errors/media_upload_init_failed) | 503 | Yes | We could not start the upload session for this asset. |
 | [`media_upload_incomplete`](/errors/media_upload_incomplete) | 409 | Yes | The multipart upload could not be completed. |
 | [`media_upload_invalid_parts`](/errors/media_upload_invalid_parts) | 422 | No | The parts sent do not form a valid multipart upload. |
@@ -51,6 +53,7 @@ There are two channels, same vocabulary:
 | [`invalid_media`](/errors/invalid_media) | 422 | No | A variant references a media asset that does not belong to the post’s profile. |
 | [`schedule_in_past`](/errors/schedule_in_past) | 422 | No | The post’s scheduled time is less than a minute away. |
 | [`profile_scope_invalid`](/errors/profile_scope_invalid) | 422 | No | The token mint request’s `profile_ids` profile scope names a profile that is not in your account. |
+| [`media_upload_abandoned`](/errors/media_upload_abandoned) | 409 | No | The upload was aborted or never finished. |
 
 ## Domain verdicts (in-response validation)
 
@@ -61,6 +64,7 @@ There are two channels, same vocabulary:
 | [`media_aspect_ratio_unsupported`](/errors/media_aspect_ratio_unsupported) | — | No | The image aspect ratio is outside the platform’s accepted band. |
 | [`media_gif_unsupported`](/errors/media_gif_unsupported) | — | No | The target platform does not accept GIF uploads. |
 | [`media_gif_too_many_frames`](/errors/media_gif_too_many_frames) | — | No | The GIF has more frames than the platform allows. |
+| [`media_animation_unsupported`](/errors/media_animation_unsupported) | — | No | The image is animated, and only a GIF or a video keeps its animation. |
 | [`media_resolution_too_high`](/errors/media_resolution_too_high) | — | No | The image has more pixels than the platform allows. |
 | [`media_format_recompressed`](/errors/media_format_recompressed) | — | No | The image is not a JPEG, the format we deliver to the platform. |
 | [`media_resolution_downscaled`](/errors/media_resolution_downscaled) | — | No | The image is larger than the platform allows. |
@@ -78,10 +82,11 @@ There are two channels, same vocabulary:
 | [`video_duration_exceeds_max`](/errors/video_duration_exceeds_max) | — | No | The video is longer than the platform’s maximum duration. |
 | [`video_transform_failed`](/errors/video_transform_failed) | — | No | The video could not be converted into a format the platform accepts. |
 | [`media_format_indeterminate`](/errors/media_format_indeterminate) | — | No | We could not identify this file from its contents. |
+| [`media_empty`](/errors/media_empty) | — | No | The uploaded file is empty. |
 | [`media_format_unsupported`](/errors/media_format_unsupported) | — | No | This file format is not supported. |
 | [`media_fetch_failed`](/errors/media_fetch_failed) | — | No | We could not fetch the media from the supplied `source_url`. |
-| [`media_upload_abandoned`](/errors/media_upload_abandoned) | — | No | The upload was started but never finished. |
-| [`document_format_unsupported`](/errors/document_format_unsupported) | — | No | The document format is not accepted by the platform. |
+| [`media_processing_failed`](/errors/media_processing_failed) | — | Yes | Processing the file failed on our side. |
+| [`document_format_unsupported`](/errors/document_format_unsupported) | — | No | The target platform does not accept documents. |
 | [`document_too_large`](/errors/document_too_large) | — | No | The document exceeds the platform’s byte limit. |
 | [`document_too_many_pages`](/errors/document_too_many_pages) | — | No | The document has more pages than the platform allows. |
 | [`media_count_invalid`](/errors/media_count_invalid) | — | No | The number of media items does not match the post type. |
@@ -163,6 +168,7 @@ There are two channels, same vocabulary:
 | [`connection_platform_mismatch`](/errors/connection_platform_mismatch) | — | No | The variant’s connection is on a different platform. |
 | [`connection_required`](/errors/connection_required) | — | No | The variant has no connected account. |
 | [`connection_pending`](/errors/connection_pending) | — | Yes | The connection was created, but its account was never selected. |
+| [`connection_needs_reauth`](/errors/connection_needs_reauth) | — | Yes | The variant’s account needs to be reconnected before it can publish. |
 | [`plan_limit_reached`](/errors/plan_limit_reached) | — | Yes | The account has no publishes left and the automatic charge hasn’t gone through. |
 | [`billing_required`](/errors/billing_required) | — | Yes | The account has no billing plan yet. |
 | [`x_link_requires_paid_plan`](/errors/x_link_requires_paid_plan) | — | Yes | X posts containing a link aren’t available on the free plan. |

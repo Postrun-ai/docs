@@ -1,0 +1,22 @@
+---
+title: "media_in_use"
+description: "The media asset is still used by one or more posts."
+---
+
+The media asset is still used by one or more posts.
+
+## When it happens
+
+A `DELETE /media/{id}` targeted an asset that a post still uses: in a variant’s `media[]`, or inside its settings (an X `thread_items[].media[]`, a LinkedIn article or YouTube `thumbnail_media_id`). Drafts, scheduled and published posts all count. Nothing is deleted. The problem body’s `post_ids` lists the posts.
+
+## How to resolve
+
+Edit each post in `post_ids` to drop the file, or delete the post, then retry the delete. Show your user: "This file is used in one or more posts. Remove it from those posts first."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `media_in_use` |
+| Channel | Transport — HTTP 409 problem response |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

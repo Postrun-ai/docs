@@ -7,7 +7,7 @@ The video frame rate is below the platform’s minimum.
 
 ## When it happens
 
-On `POST /media`, the video’s frame rate is below the target platform’s documented minimum FPS (e.g. TikTok’s 23 / Facebook reels’ 24). A distinct code from the too-high cap so you can branch on it. Returned per-platform with `allowed`/`got`.
+On `POST /media`, the video’s frame rate is below the target platform’s documented minimum FPS (e.g. TikTok’s 23 / Facebook reels’ 24) and we could not convert it (or `raw` is set). For a variable frame rate, its slowest stretch counts. A distinct code from the too-high cap so you can branch on it. Returned per-platform with `allowed`/`got`; a Facebook Reel’s own copy reports it under `per_platform.facebook_page.reel`.
 
 ## How to resolve
 

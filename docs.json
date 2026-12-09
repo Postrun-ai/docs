@@ -267,6 +267,8 @@
               "errors/instagram_analytics_unavailable",
               "errors/facebook_analytics_unavailable",
               "errors/media_processing",
+              "errors/media_in_use",
+              "errors/media_unrecoverable",
               "errors/media_upload_init_failed",
               "errors/media_upload_incomplete",
               "errors/media_upload_invalid_parts",
@@ -278,7 +280,8 @@
               "errors/duplicate_connection",
               "errors/invalid_media",
               "errors/schedule_in_past",
-              "errors/profile_scope_invalid"
+              "errors/profile_scope_invalid",
+              "errors/media_upload_abandoned"
             ]
           },
           {
@@ -290,6 +293,7 @@
               "errors/media_aspect_ratio_unsupported",
               "errors/media_gif_unsupported",
               "errors/media_gif_too_many_frames",
+              "errors/media_animation_unsupported",
               "errors/media_resolution_too_high",
               "errors/media_format_recompressed",
               "errors/media_resolution_downscaled",
@@ -307,9 +311,10 @@
               "errors/video_duration_exceeds_max",
               "errors/video_transform_failed",
               "errors/media_format_indeterminate",
+              "errors/media_empty",
               "errors/media_format_unsupported",
               "errors/media_fetch_failed",
-              "errors/media_upload_abandoned",
+              "errors/media_processing_failed",
               "errors/document_format_unsupported",
               "errors/document_too_large",
               "errors/document_too_many_pages",
@@ -392,6 +397,7 @@
               "errors/connection_platform_mismatch",
               "errors/connection_required",
               "errors/connection_pending",
+              "errors/connection_needs_reauth",
               "errors/plan_limit_reached",
               "errors/billing_required",
               "errors/x_link_requires_paid_plan",

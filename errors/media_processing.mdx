@@ -7,11 +7,11 @@ The media asset is still being processed.
 
 ## When it happens
 
-A `PATCH /media/{id}` tried to change the target extension while the asset is still processing.
+A `PATCH /media/{id}` added `targets` while the asset is still processing, or before the new targets could be prepared. Nothing in that request was saved.
 
 ## How to resolve
 
-Poll the asset (`GET /media/{id}`) until `status` is `ready`, then retry the update. Retryable once processing finishes.
+Retry the same update in a moment. If the asset’s `status` is `processing`, poll it (`GET /media/{id}`) until it is `ready` first.
 
 ## Reference
 

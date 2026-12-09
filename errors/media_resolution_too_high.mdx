@@ -7,7 +7,7 @@ The image has more pixels than the platform allows.
 
 ## When it happens
 
-On `POST /media`, a GIF’s width × height reaches the target platform’s pixel cap (LinkedIn: under 36,152,320 pixels). GIFs are published as-is, never resized, so this fails the entry; with `raw: true` it is a non-blocking warning. A still image over the cap is resized to fit instead (`media_resolution_downscaled`), unless the asset is `raw: true`: then it is published as-is and this is a non-blocking warning, because the platform will refuse it. Returned per-platform.
+On `POST /media`, a GIF’s width × height reaches the target platform’s pixel cap (LinkedIn: under 36,152,320 pixels). GIFs are published as-is, never resized, so this fails the entry; with `raw: true` it is a non-blocking warning. A still image over the cap is resized to fit instead (`media_resolution_downscaled`), unless the asset is `raw: true`: then it is published as-is and this is a non-blocking warning, because the platform will refuse it. Returned per-platform. Also the asset-wide error when an image is over 268,402,689 pixels, the most Postrun can decode to resize it.
 
 ## How to resolve
 

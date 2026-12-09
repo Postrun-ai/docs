@@ -1,0 +1,22 @@
+---
+title: "media_processing_failed"
+description: "Processing the file failed on our side."
+---
+
+Processing the file failed on our side.
+
+## When it happens
+
+After the file arrived, Postrun could not finish preparing it (importing a `source_url`, reading a video or document, or converting an image), even after retrying. This is a fault on our side, not a problem found in the file. Returned as the asset’s `error` with `status: failed`.
+
+## How to resolve
+
+Create a new media asset with the same file (or `source_url`) and try again; the same file can succeed. Show your user: "We couldn’t finish processing this file — please try uploading it again."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `media_processing_failed` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

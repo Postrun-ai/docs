@@ -1,0 +1,22 @@
+---
+title: "media_empty"
+description: "The uploaded file is empty."
+---
+
+The uploaded file is empty.
+
+## When it happens
+
+After the file arrived (direct upload or `source_url` import), it holds 0 bytes. Returned as the asset’s `error` with `status: failed`.
+
+## How to resolve
+
+Check the file has content, then create a new media asset and upload it again. Show your user: "This file is empty — please choose a different file."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `media_empty` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

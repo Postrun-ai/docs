@@ -1,13 +1,13 @@
 ---
 title: "media_upload_abandoned"
-description: "The upload was started but never finished."
+description: "The upload was aborted or never finished."
 ---
 
-The upload was started but never finished.
+The upload was aborted or never finished.
 
 ## When it happens
 
-A direct upload (`POST /media` without `source_url`) was started but its multipart upload was not completed within 24 hours. The next time you read the asset, it shows `status: failed` with this `error`, and its upload session is closed. Distinct from `media_upload_incomplete`, the 409 that `POST /media/{id}/multipart/complete` returns when there is nothing left to complete.
+A direct upload (`POST /media` without `source_url`) was aborted with `POST /media/{id}/multipart/abort`, or its multipart upload was not completed within 24 hours. From then on the asset shows `status: failed` with this `error` on every read, in list filters, and from `POST /media/{id}/multipart/complete`, and `POST /media/{id}/multipart/sign` and `GET /media/{id}/multipart/parts` refuse with this code as a 409. Distinct from `media_upload_incomplete`, the 409 that `POST /media/{id}/multipart/complete` returns when there is nothing left to complete.
 
 ## How to resolve
 
@@ -18,5 +18,5 @@ Create a new media asset and upload the file again — this asset will never rec
 | Field | Value |
 | --- | --- |
 | Code | `media_upload_abandoned` |
-| Channel | Domain verdict — returned inside a 200 response |
+| Channel | Transport — HTTP 409 problem response |
 | Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

@@ -1,0 +1,22 @@
+---
+title: "connection_needs_reauth"
+description: "The variant’s account needs to be reconnected before it can publish."
+---
+
+The variant’s account needs to be reconnected before it can publish.
+
+## When it happens
+
+The platform stopped accepting the account’s sign-in, so the connection’s status is `needs_reauth` and nothing can be published through it until the account is reconnected. Refused when the post would publish now: by `POST /v1/posts/validate` (with `publish` omitted or `now`) and a `now` write or its dry run, as a `not_publishable` field error at `connection_id`, and at publish time (a scheduled post coming due, or a retry) as the variant’s `error`, before anything is sent to the platform. Scheduling the post and saving a draft are not refused, since the account can be reconnected before the post is due.
+
+## How to resolve
+
+Have your user reconnect the account through the connect flow, then publish again: resubmit the write, or retry the failed variant with `POST /v1/posts/{id}/retry`. Show your user: "Please reconnect this account to publish."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `connection_needs_reauth` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |
