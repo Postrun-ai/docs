@@ -1,0 +1,22 @@
+---
+title: "media_gif_not_alone"
+description: "A GIF was combined with other media."
+---
+
+A GIF was combined with other media.
+
+## When it happens
+
+An X post or thread tweet attaches a GIF together with other media: images, a video, or a second GIF. X posts one GIF on its own. Surfaced in the `not_publishable` `errors[]`.
+
+## How to resolve
+
+Keep only the GIF, or remove it to post the other media, then resubmit. Show your user: "A GIF is posted on its own on X."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `media_gif_not_alone` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

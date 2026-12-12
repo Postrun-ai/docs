@@ -1,0 +1,22 @@
+---
+title: "media_document_not_alone"
+description: "A document was combined with other media."
+---
+
+A document was combined with other media.
+
+## When it happens
+
+A LinkedIn variant attaches a document together with other media: images, a video, or a second document. A LinkedIn document post carries one document and nothing else. Surfaced in the `not_publishable` `errors[]`.
+
+## How to resolve
+
+Keep only the document, or remove it to post the other media, then resubmit. Show your user: "A document is posted on its own."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `media_document_not_alone` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

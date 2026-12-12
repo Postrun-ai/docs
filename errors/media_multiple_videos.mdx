@@ -1,0 +1,22 @@
+---
+title: "media_multiple_videos"
+description: "The post has more than one video."
+---
+
+The post has more than one video.
+
+## When it happens
+
+A publish variant attaches two or more videos on X (a post or a thread tweet), Facebook, LinkedIn, TikTok or YouTube, which each take one video per post. An Instagram carousel is the exception. Surfaced in the `not_publishable` `errors[]`.
+
+## How to resolve
+
+Keep one video and post the others separately, then resubmit. Show your user: "&lt;platform> posts one video at a time."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `media_multiple_videos` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

@@ -1,0 +1,22 @@
+---
+title: "media_photos_and_video"
+description: "The post combines photos and a video."
+---
+
+The post combines photos and a video.
+
+## When it happens
+
+A publish variant attaches a video together with images or GIFs on X (a post or a thread tweet), Facebook, LinkedIn, TikTok or YouTube, none of which mix them in one post. An Instagram carousel is the exception. Surfaced in the `not_publishable` `errors[]`.
+
+## How to resolve
+
+Remove the photos to post the video, or remove the video to post the photos, then resubmit. On YouTube, keep the video: a YouTube post is always one video. Show your user: "&lt;platform> posts photos or a video, not both."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `media_photos_and_video` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |

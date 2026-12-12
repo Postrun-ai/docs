@@ -94,7 +94,11 @@ There are two channels, same vocabulary:
 | [`content_missing`](/errors/content_missing) | — | No | The variant has no publishable content. |
 | [`content_conflict`](/errors/content_conflict) | — | No | The variant declares mutually-exclusive content shapes. |
 | [`content_incomplete`](/errors/content_incomplete) | — | No | A declared content shape is missing a required part. |
-| [`media_type_mismatch`](/errors/media_type_mismatch) | — | No | The attached media has no valid post shape for this platform. |
+| [`media_document_unsupported`](/errors/media_document_unsupported) | — | No | The platform does not post documents. |
+| [`media_document_not_alone`](/errors/media_document_not_alone) | — | No | A document was combined with other media. |
+| [`media_gif_not_alone`](/errors/media_gif_not_alone) | — | No | A GIF was combined with other media. |
+| [`media_multiple_videos`](/errors/media_multiple_videos) | — | No | The post has more than one video. |
+| [`media_photos_and_video`](/errors/media_photos_and_video) | — | No | The post combines photos and a video. |
 | [`tag_limit_exceeded`](/errors/tag_limit_exceeded) | — | No | The post has too many hashtags, mentions or tags. |
 | [`reel_field_on_non_reel`](/errors/reel_field_on_non_reel) | — | No | A reel-only field was set on a non-reel post. |
 | [`field_placement_invalid`](/errors/field_placement_invalid) | — | No | A setting was used on the wrong post surface. |
