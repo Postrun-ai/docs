@@ -7,7 +7,7 @@ Facebook publish failed for an unclassified reason.
 
 ## When it happens
 
-Facebook returned an error that doesn’t match a more specific code, or the request failed without an answer from Facebook (for example a network failure), so the outcome is unknown. `message` carries the real reason. The post may already be live, so it is never re-sent automatically. Returned as the variant’s `error`. When Meta explains the rejection in end-user terms, `display_error` carries Meta’s own explanation instead of the default line, and `source` carries Meta’s code and request id.
+The outcome is unknown: the request failed without a clear answer from Facebook (for example a network failure or a Facebook outage), or Facebook returned an unclassified error while making the post live. `message` carries the real reason. The post may already be live, so it is never re-sent automatically. Returned as the variant’s `error`. When Meta explains the rejection in end-user terms, `display_error` carries Meta’s own explanation instead of the default line, and `source` carries Meta’s code and request id.
 
 ## How to resolve
 

@@ -1,0 +1,22 @@
+---
+title: "facebook_media_fetch_failed"
+description: "Facebook couldn’t download the post’s media; nothing was published."
+---
+
+Facebook couldn’t download the post’s media; nothing was published.
+
+## When it happens
+
+Facebook tried to download the media file for the post and couldn’t, so nothing went live. The post itself is fine. `message` carries Facebook’s own reason and `source.platform_code` its error type. Returned as the variant’s `error`.
+
+## How to resolve
+
+Republish the post unchanged later, or retry it. If it keeps failing, capture the message and contact support. Show your user: "Facebook couldn’t download this post’s media. Please try again later."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `facebook_media_fetch_failed` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |
