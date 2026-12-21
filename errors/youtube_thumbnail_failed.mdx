@@ -7,7 +7,7 @@ The video published, but its custom thumbnail did not.
 
 ## When it happens
 
-The YouTube video published, and its custom thumbnail could not be set. The channel may not be verified for custom thumbnails, may have set too many thumbnails recently, or YouTube refused the image. YouTube sets a Short's thumbnail only after it finishes processing the Short. A Short still processing at publish gets this code, and Postrun sets the thumbnail when YouTube reports the Short `ready`. Postrun then removes the entry, or replaces it with one that gives the real failure. The variant stays `published`, and this code is one of its `warnings`, with YouTube's reason in `message`. If Postrun failed unexpectedly after the video published, `message` is generic.
+The YouTube video published, and its custom thumbnail could not be set. The channel may not be verified for custom thumbnails, may have set too many thumbnails recently, or YouTube refused the image. YouTube sets a Short's thumbnail only after it finishes processing the Short. A Short still processing at publish gets this code, and Postrun sets the thumbnail when YouTube reports the Short `ready`. Postrun then removes the entry, or replaces it with one that gives the real failure. An edit that sends `settings.thumbnail_media_id` also replaces the entry: it removes it when YouTube sets the new thumbnail, and gives the new failure when YouTube does not. The variant stays `published`, and this code is one of its `warnings`, with YouTube's reason in `message`. If Postrun failed unexpectedly after the video published, `message` is generic.
 
 ## How to resolve
 

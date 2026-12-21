@@ -7,7 +7,7 @@ The file is larger than a size limit.
 
 ## When it happens
 
-The file is larger than a platform's limit, or larger than Postrun accepts. A GIF, or an image that is still too large after Postrun reduces it, gets this code in that platform's `errors`, with the limit in `allowed` and the size in `got`. A file over 1 GiB, or a video over 4 GB, fails the whole media asset: its `status` becomes `failed`, with this code in `error`.
+The file is larger than a platform's limit, or larger than Postrun accepts. A GIF, or an image that is still too large after Postrun reduces it, gets this code in that platform's `errors`, with the limit in `allowed` and the size in `got`. A file over 1 GiB, a video over 4 GB, or a caption file over 5 MB fails the whole media asset: its `status` becomes `failed`, with this code in `error`.
 
 ## How to resolve
 

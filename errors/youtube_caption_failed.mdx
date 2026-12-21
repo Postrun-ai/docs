@@ -1,0 +1,28 @@
+---
+title: "youtube_caption_failed"
+description: "The video published, but YouTube did not add one of its caption tracks."
+---
+
+The video published, but YouTube did not add one of its caption tracks.
+
+## When it happens
+
+The YouTube video published, and one of the tracks in `settings.captions` is not on it. YouTube refused the track, or YouTube could not process the caption file. When YouTube could not process the file, Postrun removes the track from the video, and `message` says whether the broken track is still on the video. Each track that fails adds its own entry. The variant stays `published`, and this code is one of its `warnings`. `source.field` is `settings.captions`, and `source.value` is the `media_id` of the track. `source.platform_code` is YouTube's reason, when YouTube gives one. `message` names the track's `language` and `name`, and gives YouTube's reason. If Postrun failed unexpectedly after the video published, `message` is generic.
+
+## How to resolve
+
+Read `message`. If YouTube could not process the caption file, fix the file. If `message` says the broken track is still on the video, delete that track in YouTube Studio. Then upload the fixed file for the track that `source.value` names in YouTube Studio. Postrun does not send a `published` variant again.
+
+## What your user sees
+
+`display_error` is:
+
+> Your video is live, but one of its caption tracks wasn't added.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `youtube_caption_failed` |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

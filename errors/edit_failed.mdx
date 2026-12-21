@@ -1,0 +1,28 @@
+---
+title: "edit_failed"
+description: "The platform did not apply the edit to the published post."
+---
+
+The platform did not apply the edit to the published post.
+
+## When it happens
+
+`PATCH /v1/posts/{id}/variants/{variant_id}` sent the edit to the platform, and the platform returned an error that is not about authorization or about the values sent. Or the platform did not answer, so the edit may or may not have applied. `detail` has the platform's message, and `source` has the platform and its own error code. The variant's `body` and `settings` are unchanged.
+
+## How to resolve
+
+Send the request again after a short wait. If `detail` says the platform did not answer, wait 5 minutes first, because the variant cannot be edited until then.
+
+## What your user sees
+
+`display_error` is:
+
+> We couldn't update this post right now. Please try again.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `edit_failed` |
+| Channel | Problem response, HTTP 502 |
+| Retryable | Yes. The same request can succeed later without changes. |

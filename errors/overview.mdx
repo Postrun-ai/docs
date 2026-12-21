@@ -49,8 +49,9 @@ An error arrives in one of two ways. Both use the same codes.
 | [`media_upload_invalid_parts`](/errors/media_upload_invalid_parts) | 422 | No | The uploaded parts do not form a complete file. |
 | [`not_publishable`](/errors/not_publishable) | 422 | No | One or more variants are not ready to publish. |
 | [`post_not_retryable`](/errors/post_not_retryable) | 409 | No | The post has no failed variant that can be sent again unchanged. |
-| [`variant_not_published`](/errors/variant_not_published) | 409 | No | The variant has no published post to delete. |
+| [`variant_not_published`](/errors/variant_not_published) | 409 | No | The variant has no published post to delete or edit. |
 | [`unpublish_failed`](/errors/unpublish_failed) | 502 | Yes | The platform did not delete the published post. |
+| [`edit_failed`](/errors/edit_failed) | 502 | Yes | The platform did not apply the edit to the published post. |
 | [`approval_not_required`](/errors/approval_not_required) | 409 | No | The post does not require approval. |
 | [`invalid_connection`](/errors/invalid_connection) | 422 | No | A variant uses a connection that is not in the post's profile. |
 | [`invalid_connection_platform`](/errors/invalid_connection_platform) | 422 | No | A variant's connection is on a different platform than the variant. |
@@ -94,6 +95,7 @@ An error arrives in one of two ways. Both use the same codes.
 | [`document_format_unsupported`](/errors/document_format_unsupported) | 200 | No | The platform does not accept documents. |
 | [`document_too_large`](/errors/document_too_large) | 200 | No | The document is larger than the platform allows. |
 | [`document_too_many_pages`](/errors/document_too_many_pages) | 200 | No | The document has more pages than the platform allows. |
+| [`media_caption_invalid`](/errors/media_caption_invalid) | 200 | No | The caption file is not a valid SRT or WebVTT file. |
 | [`media_count_invalid`](/errors/media_count_invalid) | 200 | No | The variant has more media than its post type allows. |
 | [`body_too_long`](/errors/body_too_long) | 200 | No | The variant's `body` is longer than its platform allows. |
 | [`content_missing`](/errors/content_missing) | 200 | No | The variant has nothing to publish. |
@@ -183,6 +185,7 @@ An error arrives in one of two ways. Both use the same codes.
 | [`youtube_thumbnail_failed`](/errors/youtube_thumbnail_failed) | 200 | No | The video published, but its custom thumbnail did not. |
 | [`youtube_comment_failed`](/errors/youtube_comment_failed) | 200 | No | The video published, but its first comment did not. |
 | [`youtube_playlist_failed`](/errors/youtube_playlist_failed) | 200 | No | The video published, but YouTube did not add it to a playlist. |
+| [`youtube_caption_failed`](/errors/youtube_caption_failed) | 200 | No | The video published, but YouTube did not add one of its caption tracks. |
 | [`post_publish_failed`](/errors/post_publish_failed) | 200 | No | Every variant of the post failed to publish. |
 | [`post_partially_published`](/errors/post_partially_published) | 200 | No | Some variants of the post published and others failed. |
 | [`connection_platform_mismatch`](/errors/connection_platform_mismatch) | 200 | No | The variant's connection is on a different platform than the variant. |
