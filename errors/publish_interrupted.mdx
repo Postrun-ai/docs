@@ -7,7 +7,7 @@ The publish stopped before the variant was sent.
 
 ## When it happens
 
-The publish stopped unexpectedly before it sent the variant, so nothing reached the platform. About 20 minutes later, the variant becomes `failed` with this code and the post can be edited again. Postrun sends no event for that change, so retrieve the post to find it. When a `publish: "now"` request cannot start publishing, its response has this code on the variants at once, and Postrun sends `post.failed`.
+The publish stopped unexpectedly before it sent the variant, so nothing reached the platform. About 20 minutes later, the variant becomes `failed` with this code and the post can be edited again. Postrun sends no event for that change, so retrieve the post to find it. When a `publish: "now"` request cannot start publishing, its response has this code on the variants at once, and Postrun sends `post.failed`. A variant also gets this code at once when the publish has no time left to wait for the platform to process its media. Postrun does not send that variant, and sends `post.failed`.
 
 ## How to resolve
 
