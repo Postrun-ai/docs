@@ -1,22 +1,28 @@
 ---
 title: "x_publish_failed"
-description: "X publish failed for an unclassified reason."
+description: "The publish to X failed, and the post may be live."
 ---
 
-X publish failed for an unclassified reason.
+The publish to X failed, and the post may be live.
 
 ## When it happens
 
-X returned an error that doesn’t match a more specific code, or the request failed without an answer from X (for example a network failure), so the outcome is unknown. `message` carries X’s own message. The post may already be live, so it is never re-sent automatically. Returned as the variant’s `error`.
+X returned an error that matches no more specific code, or the request to X ended without an answer. The post may be live on X, so Postrun never sends it again. `message` describes the failure. Returned as the variant's `error`.
 
 ## How to resolve
 
-Read the forwarded message for the specific cause; some causes require changing the post. The post may already be live, so check the X account before republishing. If it persists, capture the message and contact support. Show your user: "We couldn’t confirm this posted to X. Check your X account before posting again."
+Check the X account for the post. If it is not there, read `message`, fix the cause if it is in the post, and create a new post. If the failure repeats, contact support with `message`.
+
+## What your user sees
+
+`display_error` is:
+
+> We couldn't confirm this posted to X. Check your X account before posting again.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `x_publish_failed` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

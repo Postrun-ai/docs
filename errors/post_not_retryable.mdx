@@ -1,22 +1,28 @@
 ---
 title: "post_not_retryable"
-description: "The post has no failed variant that is safe to publish again."
+description: "The post has no failed variant that can be sent again unchanged."
 ---
 
-The post has no failed variant that is safe to publish again.
+The post has no failed variant that can be sent again unchanged.
 
 ## When it happens
 
-`POST /v1/posts/{id}/retry` found no variant it can re-send: none failed, every failed variant has no connection (`connection_id: null`), or every failure has `error.retryable: false` — the post must change first (e.g. `youtube_invalid_metadata`), or a re-send could post it twice or harm the account (`x_publish_failed`, `tiktok_spam_risk`, …). A `PATCH /v1/posts/{id}` that publishes or schedules the post without new `variants` returns it too when every variant is a failure with `error.retryable: false`.
+`POST /v1/posts/{id}/retry` found no failed variant that has a connection and an `error.retryable` of `true`, or the post's `approval_status` does not allow it to publish. A `PATCH /v1/posts/{id}` that publishes or schedules the post without `variants` also returns it when every variant failed with `error.retryable` set to `false`.
 
 ## How to resolve
 
-Read each failed variant’s `error.code` — its `error.retryable` says in advance whether `/retry` re-sends it. If the post must change, fix it and send `PATCH /v1/posts/{id}` with the corrected `variants` and `publish: "now"`, or create a new post. A failure that may already be live is never re-sent: check the platform, and create a new post if it isn’t there. A variant without a connection needs one first: set its `connection_id` in the `variants` of that `PATCH`.
+Read each failed variant's `error.code`. To publish a variant that must change, send corrected `variants` with `PATCH /v1/posts/{id}`, or create a new post when another variant of the post is published. A variant with no connection needs a `connection_id` in those `variants`. If the error says the post may be live, check the platform first.
+
+## What your user sees
+
+`display_error` is:
+
+> There's nothing to retry on this post.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `post_not_retryable` |
-| Channel | Transport — HTTP 409 problem response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Problem response, HTTP 409 |
+| Retryable | No. Change the request or its content before you send it again. |

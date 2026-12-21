@@ -1,22 +1,28 @@
 ---
 title: "tiktok_resolution_invalid"
-description: "TikTok rejected the media’s resolution."
+description: "TikTok refused the media's resolution."
 ---
 
-TikTok rejected the media’s resolution.
+TikTok refused the media's resolution.
 
 ## When it happens
 
-After accepting the post, TikTok rejected the video or photo resolution. Returned as the variant’s `error`.
+TikTok accepted the post, then refused the resolution of its video or photos. Returned as the variant's `error`.
 
 ## How to resolve
 
-Re-encode the media to a resolution TikTok accepts (videos at least 360 px on each side; photos up to 1080×1920 or 1920×1080) and republish. Show your user: "This media’s resolution isn’t supported by TikTok."
+Export the media at a resolution TikTok accepts: a video at least 360 pixels and at most 4,096 pixels on each side, or a photo at most 1080 by 1920 pixels. Upload it as a new media asset, use the new ID in the variant, and publish the post again with `PATCH /v1/posts/{id}`, or create a new post.
+
+## What your user sees
+
+`display_error` is:
+
+> This media's resolution isn't supported by TikTok.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `tiktok_resolution_invalid` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

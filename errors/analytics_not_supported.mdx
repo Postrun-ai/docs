@@ -1,22 +1,28 @@
 ---
 title: "analytics_not_supported"
-description: "Postrun does not provide analytics for this network yet."
+description: "Postrun does not report metrics for this variant."
 ---
 
-Postrun does not provide analytics for this network yet.
+Postrun does not report metrics for this variant.
 
 ## When it happens
 
-Returned as a variant’s `error` on `GET /v1/posts/{id}/analytics` when there are no metrics to ask for: the variant’s platform has no analytics support yet (TikTok, Instagram and Facebook do), the variant has no post type, or it is an ordinary Facebook Page video (`post_type: "video"`; Facebook Reels and feed posts do report metrics).
+A variant's `error` on `GET /v1/posts/{id}/analytics`: Postrun reports no metrics for it. Postrun reports metrics for TikTok, Instagram and Facebook variants. A Facebook Page video with `post_type: "video"` and a variant with no post type have none. Facebook reels and feed posts do.
 
 ## How to resolve
 
-Do not retry; check the changelog for newly supported networks. Show your user: "Analytics aren’t available for this network yet."
+Do not request metrics for this variant again.
+
+## What your user sees
+
+`display_error` is:
+
+> Analytics aren't available for this platform.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `analytics_not_supported` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

@@ -1,22 +1,30 @@
 ---
 title: "media_multiple_videos"
-description: "The post has more than one video."
+description: "The variant has more than one video."
 ---
 
-The post has more than one video.
+The variant has more than one video.
 
 ## When it happens
 
-A publish variant attaches two or more videos on X (a post or a thread tweet), Facebook, LinkedIn, TikTok or YouTube, which each take one video per post. An Instagram carousel is the exception. Surfaced in the `not_publishable` `errors[]`.
+A variant attaches two or more videos on X, Facebook, LinkedIn, TikTok or YouTube. Each of them publishes one video per post, and an X thread tweet also takes one. An Instagram carousel can hold several videos. Reported in `not_publishable` errors and `POST /v1/posts/validate` issues.
 
 ## How to resolve
 
-Keep one video and post the others separately, then resubmit. Show your user: "&lt;platform> posts one video at a time."
+Keep one video in the variant and publish the others in separate posts. Then send the request again.
+
+## What your user sees
+
+`display_error` is:
+
+> Your &#123;platform} post can have only one video. Please remove the others.
+
+Postrun fills in each value in braces from the error: `allowed`, `got`, or the name of the platform.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `media_multiple_videos` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

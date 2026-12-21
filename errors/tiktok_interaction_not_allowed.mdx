@@ -1,22 +1,28 @@
 ---
 title: "tiktok_interaction_not_allowed"
-description: "An interaction this TikTok account has turned off was enabled on the post."
+description: "The post turns on an interaction that the TikTok account has turned off."
 ---
 
-An interaction this TikTok account has turned off was enabled on the post.
+The post turns on an interaction that the TikTok account has turned off.
 
 ## When it happens
 
-At publish, a post set `disable_comment`, `disable_duet` or `disable_stitch` to `false` while TikTok reports that interaction as unavailable for the account. TikTok only accepts `true` there, so the post is rejected before it is sent rather than silently changed. Returned as the variant’s `error` with `allowed: ["true"]`.
+The post sets `disable_comment`, or on a video `disable_duet` or `disable_stitch`, to `false`, and the TikTok account has turned that interaction off. TikTok accepts only `true` for it, so Postrun refuses the post instead of changing the value. Postrun checks this when you create, update or validate the post, and again at publish, where the code is the variant's `error`.
 
 ## How to resolve
 
-Omit the field (the account’s own setting applies) or set it to `true`. The creator-info read’s `interaction` flags show which interactions the account allows. Show your user: "This TikTok account has turned this off, so it can’t be enabled on this post."
+Leave out the setting so the account's own setting applies, or set it to `true`. The `interaction` values from `GET /v1/connections/{id}/tiktok/creator-info` show which interactions the account allows.
+
+## What your user sees
+
+`display_error` is:
+
+> This TikTok account has turned this off, so it can't be turned on for this post.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `tiktok_interaction_not_allowed` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

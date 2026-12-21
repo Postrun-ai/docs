@@ -1,22 +1,28 @@
 ---
 title: "connection_platform_mismatch"
-description: "The variant’s connection is on a different platform."
+description: "The variant's connection is on a different platform than the variant."
 ---
 
-The variant’s connection is on a different platform.
+The variant's connection is on a different platform than the variant.
 
 ## When it happens
 
-A variant’s `platform` does not match the platform its `connection_id` belongs to (e.g. a `youtube` variant pointed at the profile’s TikTok connection). Writes refuse this up front with the 422 `invalid_connection_platform`, so only a variant saved before that check reaches this verdict: when its saved variants are checked for publishing (a `now`/`schedule` `PATCH /v1/posts/{id}` without new `variants`, or any edit to a scheduled post that keeps its variants) as a `not_publishable` field error at `connection_id`, and at publish time as the variant’s `error`. It is never published.
+A saved variant's `platform` differs from the platform of its connection. A request that sends such a variant gets `invalid_connection_platform`, so only a variant saved earlier can get this code. It is reported in `not_publishable` errors and `POST /v1/posts/validate` issues at `connection_id`, and as the variant's `error` at publish. The variant does not publish.
 
 ## How to resolve
 
-Point the variant at a connection that is on the same platform as `variant.platform`, then republish. It will not pass until the connection and platform agree.
+Set the variant's `connection_id` to a connection on the variant's `platform` with `PATCH /v1/posts/{id}`, then publish again.
+
+## What your user sees
+
+`display_error` is:
+
+> This account doesn't match the post. Please pick the right one.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `connection_platform_mismatch` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

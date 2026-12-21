@@ -1,22 +1,28 @@
 ---
 title: "youtube_long_upload_not_allowed"
-description: "The YouTube channel can’t upload videos longer than 15 minutes."
+description: "The YouTube channel cannot upload videos longer than 15 minutes."
 ---
 
-The YouTube channel can’t upload videos longer than 15 minutes.
+The YouTube channel cannot upload videos longer than 15 minutes.
 
 ## When it happens
 
-The video is longer than 15 minutes and the channel can’t upload long videos yet: its owner hasn’t verified the channel, or YouTube doesn’t allow long uploads on it. Checked only when the video’s duration is known, and skipped if YouTube can’t be reached. Surfaced in the `not_publishable` `errors[]`, with the 15-minute cap in `allowed`, the video’s duration in `got`, and the channel’s status in `message`.
+The video is longer than 15 minutes, and YouTube does not allow long uploads on the channel, because the owner has not verified the channel or YouTube has disabled long uploads for it. Postrun checks this only when it knows the video's duration. When you create, update or validate the post, the issue has 15 minutes in `allowed`, the duration in `got`, and the channel's status in `message`. At publish, the code is the variant's `error`.
 
 ## How to resolve
 
-If the channel isn’t verified, its owner verifies it by phone in YouTube Studio (Settings → Channel → Feature eligibility), then you resubmit; the change can take up to 5 minutes to apply. If YouTube doesn’t allow long uploads on the channel (the same page says why), trim the video to 15 minutes or less. Show your user: "This YouTube channel can’t post videos over 15 minutes yet — check its feature eligibility in YouTube Studio, or use a shorter video."
+If the channel is not verified, ask its owner to verify it in YouTube Studio, under Settings, Channel, Feature eligibility. Postrun sees the change within 5 minutes. Then send the request again, or retry the post with `POST /v1/posts/{id}/retry`. If YouTube has disabled long uploads on the channel, trim the video to 15 minutes or less.
+
+## What your user sees
+
+`display_error` is:
+
+> This YouTube channel can't post videos over 15 minutes yet. Check its feature eligibility in YouTube Studio, or use a shorter video.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `youtube_long_upload_not_allowed` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | Yes. The same request can succeed later without changes. |

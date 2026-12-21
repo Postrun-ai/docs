@@ -1,22 +1,28 @@
 ---
 title: "unauthorized"
-description: "The request carried no valid Postrun credential."
+description: "The request has no valid credential."
 ---
 
-The request carried no valid Postrun credential.
+The request has no valid credential.
 
 ## When it happens
 
-The `Authorization` header is missing, malformed, or carries an API key or frontend token that is revoked, expired, or was never valid. Every endpoint requires it.
+The `Authorization` header is missing or malformed, or the secret key or frontend token in it is not valid.
 
 ## How to resolve
 
-Send `Authorization: Bearer pr_…` with a live secret key, or a non-expired frontend token minted from one. If you mint browser tokens, refresh the token before it expires. Show your user: "Your session has expired — please sign in again."
+Send `Authorization: Bearer` followed by an active secret key or an unexpired frontend token. If you use frontend tokens, create a new one with `POST /v1/tokens` before the current one expires.
+
+## What your user sees
+
+`display_error` is:
+
+> We couldn't confirm your access. Please sign in again.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `unauthorized` |
-| Channel | Transport — HTTP 401 problem response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Problem response, HTTP 401 |
+| Retryable | No. Change the request or its content before you send it again. |

@@ -1,22 +1,28 @@
 ---
 title: "linkedin_media_processing"
-description: "LinkedIn was still processing this media."
+description: "LinkedIn had not finished processing the media."
 ---
 
-LinkedIn was still processing this media.
+LinkedIn had not finished processing the media.
 
 ## When it happens
 
-A media file was still processing on LinkedIn and wasn’t ready in time. Distinct from `linkedin_media_failed`, where processing failed for good. Returned as the variant’s `error`. Temporary.
+LinkedIn had not finished processing a file in time, so the post was not created. Returned as the variant's `error`. A file that LinkedIn cannot process at all returns `linkedin_media_failed`.
 
 ## How to resolve
 
-Republish after a short wait — LinkedIn media processing usually completes shortly. Show your user: "Your media is still processing on LinkedIn — please try posting again in a moment."
+Retry the post later with `POST /v1/posts/{id}/retry`.
+
+## What your user sees
+
+`display_error` is:
+
+> Your media is still processing. Please try again shortly.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `linkedin_media_processing` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | Yes. The same request can succeed later without changes. |

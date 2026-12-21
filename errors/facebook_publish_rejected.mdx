@@ -1,22 +1,28 @@
 ---
 title: "facebook_publish_rejected"
-description: "Facebook refused the post; nothing was published."
+description: "Facebook refused the post, and nothing was published."
 ---
 
-Facebook refused the post; nothing was published.
+Facebook refused the post, and nothing was published.
 
 ## When it happens
 
-Facebook refused the post before anything went live, for a reason that doesn’t match a more specific code (for example an invalid setting or media Facebook won’t take). `message` carries Facebook’s own reason and `source` carries Meta’s code and request id. When Meta explains the rejection in end-user terms, `display_error` carries Meta’s own explanation instead of the default line. Returned as the variant’s `error`.
+Facebook refused the post before anything went live, for a reason that matches no more specific code. `message` is Facebook's reason, and `source` carries Meta's code. `display_error` can carry Facebook's own explanation. Returned as the variant's `error`.
 
 ## How to resolve
 
-Read the forwarded message, change the post, its media or its settings to fix the cause, and republish. Sending it again unchanged fails the same way. Show your user: "Facebook didn’t accept this post. Please edit it and try again."
+Read `message`, and change the post, its media or its settings to fix the cause. Then publish the post again with `PATCH /v1/posts/{id}`, or create a new post. Sent unchanged, it fails the same way.
+
+## What your user sees
+
+`display_error` is:
+
+> Facebook didn't accept this post, so nothing was published. Please edit it and try again.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `facebook_publish_rejected` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

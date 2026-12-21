@@ -1,22 +1,28 @@
 ---
 title: "idempotency_key_invalid"
-description: "The Idempotency-Key header is malformed."
+description: "The `Idempotency-Key` header is empty or too long."
 ---
 
-The Idempotency-Key header is malformed.
+The `Idempotency-Key` header is empty or too long.
 
 ## When it happens
 
-An `Idempotency-Key` header was sent but is empty or longer than 255 characters. The request was not processed.
+The `Idempotency-Key` header is empty, or longer than 255 characters after surrounding spaces are removed. Postrun did not process the request.
 
 ## How to resolve
 
-Send a non-empty key of at most 255 characters — a UUID or other unique, opaque string. This is a client bug; fix the header and resend.
+Send a key of 1 to 255 characters that is unique to the operation, such as a UUID.
+
+## What your user sees
+
+`display_error` is:
+
+> Something went wrong. Please try again.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `idempotency_key_invalid` |
-| Channel | Transport — HTTP 400 problem response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Problem response, HTTP 400 |
+| Retryable | No. Change the request or its content before you send it again. |

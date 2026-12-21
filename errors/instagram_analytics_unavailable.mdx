@@ -1,22 +1,28 @@
 ---
 title: "instagram_analytics_unavailable"
-description: "We could not load analytics from Instagram."
+description: "Instagram did not return the requested analytics."
 ---
 
-We could not load analytics from Instagram.
+Instagram did not return the requested analytics.
 
 ## When it happens
 
-A `GET /v1/posts/{id}/analytics` or `GET /v1/connections/{id}/analytics` request asked Meta for an Instagram post’s or account’s metrics, and Meta failed for a reason other than authorization: a rate limit, a temporary error, or an unexpected error.
+A `GET /v1/posts/{id}/analytics` or `GET /v1/connections/{id}/analytics` asked Instagram for a post's or an account's metrics, and Instagram returned an error that is not about authorization, such as a rate limit.
 
 ## How to resolve
 
-Retry after a short delay; rate limits and temporary errors usually clear. Meta can take up to 48 hours to report a post’s metrics, so polling more than about once an hour gains nothing. If it keeps failing, reconnect the Instagram account. Show your user: "We couldn’t load Instagram analytics — please try again."
+Send the request again after a short wait. Instagram can take up to 48 hours to report a post's metrics, so reading them more than once an hour gains nothing. If it keeps failing, ask your user to reconnect the Instagram account.
+
+## What your user sees
+
+`display_error` is:
+
+> We couldn't load Instagram analytics. Please try again.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `instagram_analytics_unavailable` |
-| Channel | Transport — HTTP 502 problem response |
-| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |
+| Channel | Problem response, HTTP 502 |
+| Retryable | Yes. The same request can succeed later without changes. |

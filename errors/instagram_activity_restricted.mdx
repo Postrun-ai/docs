@@ -1,22 +1,28 @@
 ---
 title: "instagram_activity_restricted"
-description: "Instagram restricted the account’s activity as suspected spam."
+description: "Instagram restricted the account's activity as suspected spam."
 ---
 
-Instagram restricted the account’s activity as suspected spam.
+Instagram restricted the account's activity as suspected spam.
 
 ## When it happens
 
-Instagram refused the post because it suspects the account’s publishing activity is spam. Distinct from a rate limit. Nothing was posted. Returned as the variant’s `error`, with Meta’s code and request id in `source`.
+Instagram refused the post because it restricted the account's activity as suspected spam. Nothing was posted. `source` carries Meta's code. Returned as the variant's `error`.
 
 ## How to resolve
 
-Don’t re-send this post: `POST /v1/posts/{id}/retry` refuses it. Wait, review the account’s posting cadence and content, then publish again. If the restriction is a mistake, the account owner can tell Instagram in the Instagram app. Show your user: "Instagram is restricting this account’s activity — please wait before posting again."
+Wait before you publish to this account again, and post less often. `POST /v1/posts/{id}/retry` does not send this variant again. If your user thinks the restriction is a mistake, they can tell Instagram in the Instagram app.
+
+## What your user sees
+
+`display_error` is:
+
+> Instagram is restricting this account's activity. Please wait before posting again.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `instagram_activity_restricted` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

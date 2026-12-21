@@ -1,22 +1,28 @@
 ---
 title: "linkedin_duplicate_content"
-description: "LinkedIn rejected the post as a duplicate share."
+description: "LinkedIn refused the post as a duplicate."
 ---
 
-LinkedIn rejected the post as a duplicate share.
+LinkedIn refused the post as a duplicate.
 
 ## When it happens
 
-LinkedIn refused the post as a duplicate of an existing one. Returned as the variant’s `error`.
+LinkedIn refused the post as a duplicate of an existing post. Returned as the variant's `error`.
 
 ## How to resolve
 
-Edit the commentary/content so it is not a duplicate and republish. Show your user: "This looks like a duplicate of an existing post." Retrying as-is will fail again.
+Change the text, then publish the post again: send the corrected `variants` with `PATCH /v1/posts/{id}`, or create a new post. LinkedIn refuses the same post again.
+
+## What your user sees
+
+`display_error` is:
+
+> You've already shared this. Please change the text.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `linkedin_duplicate_content` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

@@ -1,22 +1,28 @@
 ---
 title: "instagram_comment_failed"
-description: "The post published but its first comment did not."
+description: "The post published, but its first comment did not."
 ---
 
-The post published but its first comment did not.
+The post published, but its first comment did not.
 
 ## When it happens
 
-The Instagram post published, but posting its `first_comment` failed. The post stays `published`, and this comes back as the variant’s `warning` with the reason. Never returned as an HTTP error.
+The Instagram post published, and its `first_comment` failed to post. The variant stays `published`, and this code is the variant's `warning`. `message` gives the reason.
 
 ## How to resolve
 
-The post is live and is not re-sent (republishing a `published` variant is skipped, so it is never duplicated). Post the comment yourself on the live post. Read the forwarded message for the cause. Show your user: "Your post is live, but its first comment didn’t post — add it manually."
+Post the comment yourself on the live post. Postrun does not send a `published` variant again.
+
+## What your user sees
+
+`display_error` is:
+
+> Your post is live, but its first comment didn't post.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `instagram_comment_failed` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

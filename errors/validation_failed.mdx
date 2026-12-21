@@ -1,22 +1,28 @@
 ---
 title: "validation_failed"
-description: "The request body or parameters failed schema validation."
+description: "The request body or parameters are not valid."
 ---
 
-The request body or parameters failed schema validation.
+The request body or parameters are not valid.
 
 ## When it happens
 
-The input doesn’t match the endpoint’s schema: a wrong type, a missing required field, or an out-of-range value. Returned as a 422 with a per-field `errors[]` array.
+The request does not match the endpoint's schema: a field has the wrong type, a required field is missing, or a value is out of range. `errors` lists each problem, with `field` as its dot path, a `code` of `unknown_field`, `invalid_value` or `invalid_field`, and a `detail`. A body that is not valid JSON gets this code with no `errors`.
 
 ## How to resolve
 
-Read the `errors[]` array — each item names the offending `field` (dot-path), its `code` (`unknown_field`, `invalid_value` or `invalid_field`) and a `detail`. Fix the field(s) and resend. This is a client bug; the same request will keep failing until the input changes.
+Fix each field that `errors` names, then send the request again. The same request fails the same way until the input changes.
+
+## What your user sees
+
+`display_error` is:
+
+> Some details aren't right. Please check them and try again.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `validation_failed` |
-| Channel | Transport — HTTP 422 problem response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Problem response, HTTP 422 |
+| Retryable | No. Change the request or its content before you send it again. |

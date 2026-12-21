@@ -1,22 +1,28 @@
 ---
 title: "not_implemented"
-description: "This capability is not yet available for the platform."
+description: "The endpoint does not support the connection's platform."
 ---
 
-This capability is not yet available for the platform.
+The endpoint does not support the connection's platform.
 
 ## When it happens
 
-The feature isn’t available for this platform yet, for example account discovery, or `GET /v1/connections/{id}/analytics` on a connection whose platform doesn’t support it.
+The endpoint does not support the connection's platform. `GET /v1/connections/{id}/analytics` supports TikTok, Instagram and Facebook connections. `GET /v1/connections/{id}/accounts` and `PATCH /v1/connections/{id}` return it for a platform that has no account list.
 
 ## How to resolve
 
-Do not retry; the capability does not exist yet for this platform. Check the docs/changelog for supported platforms, or contact us about the roadmap. Show your user: "This isn’t available yet."
+Do not send the request again for this connection. Check which platforms the endpoint supports.
+
+## What your user sees
+
+`display_error` is:
+
+> This isn't available for this platform.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `not_implemented` |
-| Channel | Transport — HTTP 501 problem response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Problem response, HTTP 501 |
+| Retryable | No. Change the request or its content before you send it again. |

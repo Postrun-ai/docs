@@ -7,16 +7,28 @@ The GIF has more frames than the platform allows.
 
 ## When it happens
 
-On `POST /media`, a GIF’s frame count exceeds the target platform’s cap (LinkedIn: 250 frames). GIFs are published as-is, never trimmed, so this fails the entry; with `raw: true` it is a non-blocking warning. Returned per-platform.
+The GIF has more frames than a platform in its `targets` allows. LinkedIn allows 250 frames. Postrun does not remove frames from a GIF. The code is in that platform's `errors`, or in its `warnings` with `raw: true`. `allowed` states the limit and `got` the frame count.
 
 ## How to resolve
 
-Shorten the animation or drop frames to fit the `allowed` count and re-upload, or upload it as an MP4 video. Show your user: "This GIF is too long for &lt;platform>."
+Shorten the animation, or remove frames, until it fits `allowed`, and upload it again. Or upload it as an MP4 video.
+
+## What your user sees
+
+`display_error` is:
+
+> This GIF has too many frames. The limit is &#123;allowed}, and yours has &#123;got}.
+
+For a media asset created with `raw: true`, `display_error` is:
+
+> This GIF has &#123;got} frames, over this platform's limit of &#123;allowed}. It will be sent unchanged, so the platform may reject it.
+
+Postrun fills in each value in braces from the error: `allowed`, `got`, or the name of the platform.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `media_gif_too_many_frames` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

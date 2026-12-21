@@ -1,22 +1,28 @@
 ---
 title: "media_unsupported"
-description: "A referenced asset isn’t ready for this platform."
+description: "A media asset in the variant is not prepared for the variant's platform."
 ---
 
-A referenced asset isn’t ready for this platform.
+A media asset in the variant is not prepared for the variant's platform.
 
 ## When it happens
 
-A publish variant references a `ready` asset that isn’t prepared for the target platform (the platform was not targeted on the asset, or the asset has a blocking error for it). The asset’s specific error is passed through when present. Surfaced in the `not_publishable` `errors[]`.
+A variant uses a `ready` media asset that is not prepared for its platform. The asset does not list the platform in its targets, or Postrun could not tell what kind of file it is. When the asset has an error for that platform, the issue carries that error's `code` instead of `media_unsupported`. Reported in `not_publishable` errors and `POST /v1/posts/validate` issues.
 
 ## How to resolve
 
-On the media asset, target the platform you are publishing to and resolve any per-platform errors it reports, then resubmit. If a specific code (e.g. `media_too_large`) is forwarded, fix that.
+Add the platform to the media asset's targets with `PATCH /v1/media/{id}`, or upload the file again. Then send the request again.
+
+## What your user sees
+
+`display_error` is:
+
+> This file can't be used here. Please try a different one.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `media_unsupported` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

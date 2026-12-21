@@ -1,22 +1,28 @@
 ---
 title: "invalid_media"
-description: "A variant references a media asset that does not belong to the post’s profile."
+description: "A variant uses a media asset that is not in the post's profile."
 ---
 
-A variant references a media asset that does not belong to the post’s profile.
+A variant uses a media asset that is not in the post's profile.
 
 ## When it happens
 
-On a post create / update / validate (`POST /v1/posts`, `PATCH /v1/posts/{id}`, `POST /v1/posts/validate`), a variant references a `media_id` (body media or an embedded thumbnail) that is not in the target profile’s media. The body names the offending variant index.
+A `POST /v1/posts`, `POST /v1/posts/validate`, or `PATCH /v1/posts/{id}` with `variants` has a variant that uses a media asset ID that is not in the post's profile. It applies to `media`, X `thread_items` media and thumbnails. `errors` names the field.
 
 ## How to resolve
 
-Reference a media asset that belongs to this profile (upload it under the same profile via `POST /v1/media`), then resubmit. This will not pass until the reference is corrected.
+Upload the file to the post's profile with `POST /v1/media` and use the new ID. Then send the request again.
+
+## What your user sees
+
+`display_error` is:
+
+> That file doesn't belong here. Please choose another.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `invalid_media` |
-| Channel | Transport — HTTP 422 problem response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Problem response, HTTP 422 |
+| Retryable | No. Change the request or its content before you send it again. |

@@ -1,22 +1,28 @@
 ---
 title: "connection_discovery_failed"
-description: "We could not list this connection’s accounts."
+description: "The platform did not return the connection's accounts."
 ---
 
-We could not list this connection’s accounts.
+The platform did not return the connection's accounts.
 
 ## When it happens
 
-Listing the accounts a connection can reach (for example Facebook Pages) failed on the platform’s side: an authorization or permission problem, a rate limit, or a network error.
+The platform returned an error when Postrun asked it for the accounts a connection can reach. It is returned by `GET /v1/connections/{id}/accounts` and by `PATCH /v1/connections/{id}`.
 
 ## How to resolve
 
-Retry after a short delay; rate limits and temporary errors usually clear. If it persists, the authorization may have been revoked or expired: reconnect the account.
+Send the request again after a short wait. If it keeps failing, ask your user to reconnect the platform account.
+
+## What your user sees
+
+`display_error` is:
+
+> We couldn't load your accounts. Please try again shortly.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `connection_discovery_failed` |
-| Channel | Transport — HTTP 502 problem response |
-| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |
+| Channel | Problem response, HTTP 502 |
+| Retryable | Yes. The same request can succeed later without changes. |

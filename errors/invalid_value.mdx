@@ -7,16 +7,24 @@ A field holds a value outside its allowed set.
 
 ## When it happens
 
-A field that takes one of a fixed set of values (an enum, a literal, or a variant’s `platform`) got another value. `allowed` lists the accepted values. Returned as an item of a `validation_failed` problem’s `errors[]`.
+A field that accepts a fixed set of values, such as an enum or a variant's `platform`, received another value. It appears in the `errors` of a `validation_failed` error, and `allowed` lists the accepted values.
 
 ## How to resolve
 
-Send one of the values in `allowed` (they are case-sensitive), then resend.
+Send one of the values in `allowed`, then send the request again. The values are case-sensitive.
+
+## What your user sees
+
+`display_error` is:
+
+> Please choose one of: &#123;allowed}.
+
+Postrun fills in each value in braces from the error: `allowed`, `got`, or the name of the platform.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `invalid_value` |
-| Channel | Transport — HTTP 422 problem response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Problem response, HTTP 422 |
+| Retryable | No. Change the request or its content before you send it again. |

@@ -1,22 +1,28 @@
 ---
 title: "facebook_duplicate_content"
-description: "Facebook rejected the post as duplicate content."
+description: "Facebook refused the post as a duplicate."
 ---
 
-Facebook rejected the post as duplicate content.
+Facebook refused the post as a duplicate.
 
 ## When it happens
 
-Facebook refused the post as a duplicate: the same content can’t be published twice in a row. Returned as the variant’s `error`. `source` carries Meta’s code and request id.
+Facebook refused the post as a duplicate of content the Page already published. `source` carries Meta's code. Returned as the variant's `error`.
 
 ## How to resolve
 
-Change the post’s text or media so it is not a duplicate and republish — retrying the same content will fail again. Show your user: "You’ve already posted this — please edit it before reposting."
+Change the text or the media, then publish the post again: send the corrected `variants` with `PATCH /v1/posts/{id}`, or create a new post.
+
+## What your user sees
+
+`display_error` is:
+
+> You've already posted this. Please change it before posting again.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `facebook_duplicate_content` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

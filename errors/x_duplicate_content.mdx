@@ -1,22 +1,28 @@
 ---
 title: "x_duplicate_content"
-description: "X rejected the post as duplicate content."
+description: "X refused the post as a duplicate."
 ---
 
-X rejected the post as duplicate content.
+X refused the post as a duplicate.
 
 ## When it happens
 
-X refused the post as duplicate content: the same text was posted recently. Returned as the variant’s `error`.
+X refused the post because the account already posted the same text. Returned as the variant's `error`.
 
 ## How to resolve
 
-Change the post text (X forbids posting identical content repeatedly) and republish. Show your user: "You’ve already posted this — please edit the text." Retrying the same text will fail again.
+Change the text, then publish the post again: send the corrected `variants` with `PATCH /v1/posts/{id}`, or create a new post. X refuses the same text again.
+
+## What your user sees
+
+`display_error` is:
+
+> You've already posted this. Please change the text.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `x_duplicate_content` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

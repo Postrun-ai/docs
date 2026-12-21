@@ -1,22 +1,28 @@
 ---
 title: "invalid_connection_platform"
-description: "A variant’s connection is on a different platform than the variant."
+description: "A variant's connection is on a different platform than the variant."
 ---
 
-A variant’s connection is on a different platform than the variant.
+A variant's connection is on a different platform than the variant.
 
 ## When it happens
 
-On a post create / update / validate (`POST /v1/posts`, `PATCH /v1/posts/{id}` with `variants`, `POST /v1/posts/validate`), a variant’s `connection_id` is one of the profile’s connections, but on a different platform than the variant’s `platform` — e.g. an `x` variant pointed at the profile’s LinkedIn connection. A connection’s platform never changes, so the request is refused whatever its `publish` mode, drafts and dry runs included, and nothing is stored. Ownership is checked first: a connection outside the profile is `invalid_connection`. `errors[]` names the variant’s field (`variants.<index>.connection_id`), and `detail` names both platforms. A post saved before this check can still hold such a variant; it fails at publish with `connection_platform_mismatch`.
+A `POST /v1/posts`, `POST /v1/posts/validate`, or `PATCH /v1/posts/{id}` with `variants` has a variant whose `connection_id` belongs to the profile but is on another platform, such as an `x` variant with a LinkedIn connection. Drafts and dry runs are refused too, and nothing is saved. `errors` names the field, such as `variants.1.connection_id`, and `detail` names both platforms.
 
 ## How to resolve
 
-Point the variant at one of the profile’s connections whose `platform` matches the variant’s (list them via `GET /v1/profiles/{id}/connections`), or change the variant’s `platform` to the connection’s, then resend. The request keeps failing until the two agree. Show your user: "That account is on a different network than this post. Please pick another."
+Set the variant's `connection_id` to a connection on the variant's `platform`, or change the `platform` to match the connection. Then send the request again. List the profile's connections with `GET /v1/profiles/{id}/connections`.
+
+## What your user sees
+
+`display_error` is:
+
+> That account is on a different platform than this post. Please pick another.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `invalid_connection_platform` |
-| Channel | Transport — HTTP 422 problem response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Problem response, HTTP 422 |
+| Retryable | No. Change the request or its content before you send it again. |

@@ -1,22 +1,28 @@
 ---
 title: "idempotency_request_in_progress"
-description: "A request with this Idempotency-Key is still running."
+description: "A request with this `Idempotency-Key` has not finished yet."
 ---
 
-A request with this Idempotency-Key is still running.
+A request with this `Idempotency-Key` has not finished yet.
 
 ## When it happens
 
-An earlier request with the same `Idempotency-Key` hasn’t finished yet. The duplicate is held back so the operation runs exactly once.
+An earlier request with the same `Idempotency-Key` has not finished. Postrun runs the request once, so it refused the second one.
 
 ## How to resolve
 
-Wait briefly and retry the same request with the same key — once the in-flight call completes you receive its stored result. Retryable: the same key is correct here.
+Wait a moment, then send the same request with the same key. When the first request has finished, you get its result.
+
+## What your user sees
+
+`display_error` is:
+
+> We're still working on this. Please wait a moment.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `idempotency_request_in_progress` |
-| Channel | Transport — HTTP 409 problem response |
-| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |
+| Channel | Problem response, HTTP 409 |
+| Retryable | Yes. The same request can succeed later without changes. |

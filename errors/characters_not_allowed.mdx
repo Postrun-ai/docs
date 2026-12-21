@@ -1,22 +1,30 @@
 ---
 title: "characters_not_allowed"
-description: "The post text contains a character the platform rejects."
+description: "The variant's text contains a character its platform does not accept."
 ---
 
-The post text contains a character the platform rejects.
+The variant's text contains a character its platform does not accept.
 
 ## When it happens
 
-A YouTube variant’s title (`settings.title`) or description (`body`) contains `<` or `>`, which YouTube does not accept in either. `got` is the first offending character. Surfaced in the `not_publishable` `errors[]`.
+A YouTube variant's `settings.title` or `body` contains `<` or `>`. YouTube accepts neither character in a title or a description. `got` is the first such character. Reported in `not_publishable` errors and `POST /v1/posts/validate` issues.
 
 ## How to resolve
 
-Remove the character from the field the error path names and resubmit.
+Remove the character from the field the issue names, then send the request again.
+
+## What your user sees
+
+`display_error` is:
+
+> Your &#123;platform} post can't contain “&#123;got}”. Please remove it.
+
+Postrun fills in each value in braces from the error: `allowed`, `got`, or the name of the platform.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `characters_not_allowed` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

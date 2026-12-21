@@ -7,16 +7,22 @@ One or more variants are not ready to publish.
 
 ## When it happens
 
-A publish call (`now`, `schedule` or `dry_run`) checked the post and at least one variant isn’t ready. The 422 body’s `errors[]` lists each problem with its `variant_index`, `path` and a specific code (a content, media or placement reason).
+A create or update that publishes or schedules the post, keeps it scheduled, or is a dry run found a variant that is not ready. `errors` lists each problem, with `field` as its path, such as `variants.0.body`, and a specific `code`. `POST /v1/posts/validate` returns the same problems in `issues` instead.
 
 ## How to resolve
 
-Inspect each item in `errors[]`, fix the named variant problems (see the specific codes, such as `content_missing` and `media_not_ready`), and resubmit. Some (e.g. `media_not_ready`) clear on their own once processing completes.
+Fix each problem in `errors` as its `code` describes, then send the request again. A problem such as `media_not_ready` clears when the media asset finishes processing.
+
+## What your user sees
+
+`display_error` is:
+
+> This post isn't ready yet. Please review the highlighted items.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `not_publishable` |
-| Channel | Transport — HTTP 422 problem response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Problem response, HTTP 422 |
+| Retryable | No. Change the request or its content before you send it again. |

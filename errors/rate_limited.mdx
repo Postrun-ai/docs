@@ -1,22 +1,28 @@
 ---
 title: "rate_limited"
-description: "Too many requests for this account in the current window."
+description: "Your account sent more requests than its rate limit allows."
 ---
 
-Too many requests for this account in the current window.
+Your account sent more requests than its rate limit allows.
 
 ## When it happens
 
-Your account sent more requests than its per-minute limit allows. Reads and writes have separate limits, and every endpoint counts toward them. The response carries `X-RateLimit-*` and `Retry-After` headers.
+Your account sent more requests in the last minute than its limit allows. Reads, writes and `POST /v1/posts/validate` each have their own limit, shared by every secret key and frontend token of your account. Every response carries `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`, and this one also carries `Retry-After`.
 
 ## How to resolve
 
-Back off and retry after the `Retry-After` interval. Smooth out bursts and honour the `X-RateLimit-Remaining` header. This is Postrun’s own limit; a platform’s throttle comes back as that platform’s `*_rate_limited` code instead.
+Wait the number of seconds in `Retry-After`, then send the request again. Spread bursts out, and slow down as `X-RateLimit-Remaining` nears 0.
+
+## What your user sees
+
+`display_error` is:
+
+> Too many requests. Please try again shortly.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `rate_limited` |
-| Channel | Transport — HTTP 429 problem response |
-| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |
+| Channel | Problem response, HTTP 429 |
+| Retryable | Yes. The same request can succeed later without changes. |

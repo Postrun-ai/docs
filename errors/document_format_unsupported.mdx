@@ -1,22 +1,32 @@
 ---
 title: "document_format_unsupported"
-description: "The target platform does not accept documents."
+description: "The platform does not accept documents."
 ---
 
-The target platform does not accept documents.
+The platform does not accept documents.
 
 ## When it happens
 
-On `POST /media`, a document (PDF, Word or PowerPoint) was targeted at a platform that takes no documents. Only LinkedIn accepts documents today. Returned per-platform.
+The media asset is a document, a PDF, Word or PowerPoint file, and a platform in its `targets` does not publish documents. Only LinkedIn publishes documents. The code is in that platform's `errors`, or in its `warnings` with `raw: true`.
 
 ## How to resolve
 
-Drop that platform from the asset’s targets, or post an image or a video there instead. Show your user: "&lt;platform> doesn’t accept documents."
+Remove the platform from the media asset's `targets`, or publish an image or a video there instead.
+
+## What your user sees
+
+`display_error` is:
+
+> This platform doesn't accept documents. Please use an image or a video instead.
+
+For a media asset created with `raw: true`, `display_error` is:
+
+> This platform doesn't accept documents. It will be sent unchanged, so the platform may reject it.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `document_format_unsupported` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

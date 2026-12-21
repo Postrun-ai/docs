@@ -1,22 +1,34 @@
 ---
 title: "video_audio_codec_unsupported"
-description: "The video’s audio codec is not accepted by the platform."
+description: "The platform does not accept the video's audio."
 ---
 
-The video’s audio codec is not accepted by the platform.
+The platform does not accept the video's audio.
 
 ## When it happens
 
-On `POST /media`, the video’s audio codec is not in the target platform’s accepted set (e.g. an exotic codec where only AAC is allowed). Returned per-platform with `allowed`/`got`.
+The video's audio codec, or its number of audio channels, is not one a platform in its `targets` accepts. Instagram and X take at most 2 channels. Postrun converts the audio, so the code appears in that platform's `errors` only when the converted video still does not fit. With `raw: true`, it is in that platform's `warnings`. `allowed` lists the accepted values and `got` the video's.
 
 ## How to resolve
 
-Re-encode the audio to an accepted codec (typically AAC) and re-upload. Show your user: "This video’s audio format isn’t supported — please re-export as MP4 (AAC)."
+Export the video with AAC audio in at most 2 channels, and upload it again.
+
+## What your user sees
+
+`display_error` is:
+
+> This video's audio format isn't supported. Please try a different file.
+
+For a media asset created with `raw: true`, `display_error` is:
+
+> This video's audio format, &#123;got}, isn't one this platform usually takes. It will be sent unchanged, so the platform may reject it.
+
+Postrun fills in each value in braces from the error: `allowed`, `got`, or the name of the platform.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `video_audio_codec_unsupported` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

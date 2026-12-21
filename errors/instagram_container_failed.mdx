@@ -7,16 +7,22 @@ Instagram could not process the media.
 
 ## When it happens
 
-Instagram reported that it could not process the media. Returned as the variant’s `error`.
+Instagram reported that it could not process the media for the post. `message` gives Instagram's reason when it sends one. Returned as the variant's `error`.
 
 ## How to resolve
 
-Re-check the media against Instagram’s requirements, re-upload if needed, and republish. The forwarded detail gives the reason where Instagram provides one. Show your user: "Instagram couldn’t process this media."
+Check the media against Instagram's requirements and upload a corrected file as a new media asset. Then publish the post again with `PATCH /v1/posts/{id}`, or create a new post.
+
+## What your user sees
+
+`display_error` is:
+
+> Instagram couldn't process this media. Please upload it again.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `instagram_container_failed` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

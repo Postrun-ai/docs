@@ -1,22 +1,34 @@
 ---
 title: "media_resolution_too_high"
-description: "The image has more pixels than the platform allows."
+description: "The image has more pixels than allowed."
 ---
 
-The image has more pixels than the platform allows.
+The image has more pixels than allowed.
 
 ## When it happens
 
-On `POST /media`, a GIF’s width × height reaches the target platform’s pixel cap (LinkedIn: under 36,152,320 pixels). GIFs are published as-is, never resized, so this fails the entry; with `raw: true` it is a non-blocking warning. A still image over the cap is resized to fit instead (`media_resolution_downscaled`), unless the asset is `raw: true`: then it is published as-is and this is a non-blocking warning, because the platform will refuse it. Returned per-platform. Also the asset-wide error when an image is over the most Postrun can decode to resize it: 500,000,000 pixels for a JPEG, 268,402,689 for any other format.
+A GIF has as many pixels as a platform's limit or more, such as LinkedIn's limit of 36,152,320 pixels, and the code is in that platform's `errors`. Postrun does not resize a GIF. A still image over a platform's limit is resized instead, and gets `media_resolution_downscaled`, except with `raw: true`, where the code is a warning. An image over 500,000,000 pixels for a JPEG, or 268,402,689 for another format, fails the whole media asset. `allowed` states the limit and `got` the size.
 
 ## How to resolve
 
-Resize the image or GIF below the `allowed` pixel count and re-upload (or, for a still image, upload without `raw` so we resize it). Show your user: "This image is too large for &lt;platform> — please use a smaller one."
+Resize the image or GIF below `allowed` and upload it again. For a still image, upload it without `raw: true` and Postrun resizes it.
+
+## What your user sees
+
+`display_error` is:
+
+> This image is too large. The limit is &#123;allowed}, and yours is &#123;got}.
+
+For a media asset created with `raw: true`, `display_error` is:
+
+> This image is &#123;got}, over this platform's limit of &#123;allowed}. It will be sent unchanged, so the platform will likely reject it.
+
+Postrun fills in each value in braces from the error: `allowed`, `got`, or the name of the platform.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `media_resolution_too_high` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

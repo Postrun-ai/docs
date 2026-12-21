@@ -1,22 +1,28 @@
 ---
 title: "video_transform_failed"
-description: "The video could not be converted into a format the platform accepts."
+description: "Postrun could not convert the video into a format the platform accepts."
 ---
 
-The video could not be converted into a format the platform accepts.
+Postrun could not convert the video into a format the platform accepts.
 
 ## When it happens
 
-On `POST /media`, a video that doesn’t meet a platform’s format requirements (container, codec, pixel format, frame rate or audio) is converted before it is checked. This code means the conversion failed, usually because of an unusual codec or a partly corrupt file. Returned as the asset’s `error`.
+Postrun converts a video that does not meet a platform's requirements, and the conversion failed or produced a video that still cannot be used. The media asset's `status` becomes `failed`, with this code in `error`. When you added the platform to `targets` of an asset that was already `ready`, the code is in that platform's `errors` instead.
 
 ## How to resolve
 
-Re-export the original as a standard MP4 (H.264 video / AAC audio) and re-upload. Show your user: "We couldn’t process this video — please re-export it as an MP4."
+Export the original as an MP4 with H.264 video and AAC audio, and upload it as a new media asset.
+
+## What your user sees
+
+`display_error` is:
+
+> We couldn't process this video. Please try a different file.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `video_transform_failed` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

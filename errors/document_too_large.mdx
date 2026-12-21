@@ -1,22 +1,34 @@
 ---
 title: "document_too_large"
-description: "The document exceeds the platform’s byte limit."
+description: "The document is larger than the platform allows."
 ---
 
-The document exceeds the platform’s byte limit.
+The document is larger than the platform allows.
 
 ## When it happens
 
-On `POST /media`, the document is larger than the target platform’s documented cap (e.g. LinkedIn’s 100 MB). Returned per-platform with `allowed`/`got`.
+The document is larger than a platform in its `targets` allows. LinkedIn allows 100 MB. The code is in that platform's `errors`, or in its `warnings` with `raw: true`. `allowed` states the limit and `got` the size.
 
 ## How to resolve
 
-Reduce the file size (compress, split, or remove embedded media) below the cap and re-upload. Show your user: "This document is too large for &lt;platform>."
+Make the file smaller than `allowed`, for example by compressing its images or splitting it, and upload it again.
+
+## What your user sees
+
+`display_error` is:
+
+> This document is too large. The limit is &#123;allowed}, and yours is &#123;got}.
+
+For a media asset created with `raw: true`, `display_error` is:
+
+> This document is &#123;got}, over this platform's size limit of &#123;allowed}. It will be sent unchanged, so the platform may reject it.
+
+Postrun fills in each value in braces from the error: `allowed`, `got`, or the name of the platform.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `document_too_large` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

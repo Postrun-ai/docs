@@ -1,22 +1,28 @@
 ---
 title: "media_processing"
-description: "The media asset is still being processed."
+description: "The media asset is still processing."
 ---
 
-The media asset is still being processed.
+The media asset is still processing.
 
 ## When it happens
 
-A `PATCH /media/{id}` added `targets` while the asset is still processing, or before the new targets could be prepared. Nothing in that request was saved.
+A `PATCH /v1/media/{id}` added a platform to `targets` while the media asset is still processing, or before Postrun could prepare the new platform. Nothing in the request was saved.
 
 ## How to resolve
 
-Retry the same update in a moment. If the asset’s `status` is `processing`, poll it (`GET /media/{id}`) until it is `ready` first.
+Wait until the media asset's `status` is `ready`, then send the same request again. Retrieve the asset with `GET /v1/media/{id}` to check it.
+
+## What your user sees
+
+`display_error` is:
+
+> Your file is still processing. Please try again in a moment.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `media_processing` |
-| Channel | Transport — HTTP 409 problem response |
-| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |
+| Channel | Problem response, HTTP 409 |
+| Retryable | Yes. The same request can succeed later without changes. |

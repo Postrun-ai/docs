@@ -1,22 +1,28 @@
 ---
 title: "tiktok_duration_exceeds_max"
-description: "The video is longer than the account’s maximum allowed duration."
+description: "The video is longer than the TikTok account allows."
 ---
 
-The video is longer than the account’s maximum allowed duration.
+The video is longer than the TikTok account allows.
 
 ## When it happens
 
-At publish, the video’s duration exceeded the `max_video_post_duration_sec` TikTok reports for this account. The limit is per account, not a fixed platform spec. Returned as the variant’s `error` with the cap in `allowed`.
+The video is longer than the maximum duration TikTok allows this account, which can be shorter than TikTok's general limit of 10 minutes. Postrun checks this when you create, update or validate the post, where the issue has the limit in `allowed` and the duration in `got`, and again at publish, where the code is the variant's `error`.
 
 ## How to resolve
 
-Trim the video to within the account’s maximum (`allowed` states it) and republish. Show your user: "This video is too long for your TikTok account."
+Trim the video to the account's limit, shown as `max_video_duration_sec` in `GET /v1/connections/{id}/tiktok/creator-info`, and upload it again. Then use the new media asset in the variant.
+
+## What your user sees
+
+`display_error` is:
+
+> This video is too long for this TikTok account. Please use a shorter video.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `tiktok_duration_exceeds_max` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

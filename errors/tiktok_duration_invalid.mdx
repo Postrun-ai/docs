@@ -1,22 +1,28 @@
 ---
 title: "tiktok_duration_invalid"
-description: "TikTok rejected the video’s length."
+description: "TikTok refused the video's length."
 ---
 
-TikTok rejected the video’s length.
+TikTok refused the video's length.
 
 ## When it happens
 
-After accepting the post, TikTok rejected the video’s length. Distinct from `tiktok_duration_exceeds_max`, which is checked before sending against the account’s `max_video_post_duration_sec`. Returned as the variant’s `error`.
+TikTok accepted the post, then refused the video's length. A video longer than the account allows returns `tiktok_duration_exceeds_max` instead, before anything is sent. Returned as the variant's `error`.
 
 ## How to resolve
 
-Adjust the video to a TikTok-allowed length and republish. Show your user: "This video’s length isn’t allowed on TikTok."
+Change the video to a length TikTok allows, at most the `max_video_duration_sec` from `GET /v1/connections/{id}/tiktok/creator-info`, and upload it as a new media asset. Then publish the post again with `PATCH /v1/posts/{id}`, or create a new post.
+
+## What your user sees
+
+`display_error` is:
+
+> This video's length isn't allowed on TikTok.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `tiktok_duration_invalid` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

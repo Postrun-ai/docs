@@ -1,22 +1,28 @@
 ---
 title: "content_conflict"
-description: "The variant declares mutually-exclusive content shapes."
+description: "The variant combines content that its platform does not allow together."
 ---
 
-The variant declares mutually-exclusive content shapes.
+The variant combines content that its platform does not allow together.
 
 ## When it happens
 
-A publish variant combines shapes that cannot coexist — e.g. an X post with more than one of media/poll/quote/card; a LinkedIn post with both article and poll, or a content sub-object that contradicts its `content_kind`; a Facebook link on a non-text post. Surfaced in the `not_publishable` `errors[]`.
+A variant combines content its platform publishes only on its own. An X post has more than one of media, a poll, a quote and a card, or has both a poll and `thread_items`. A LinkedIn post has both an article and a poll, or has `settings.document` without a document. A Facebook post has a link and media. A TikTok post combines branded content with the `SELF_ONLY` audience, or sets `photo_cover_index` past its last photo. The issue names one of the fields. Reported in `not_publishable` errors and `POST /v1/posts/validate` issues.
 
 ## How to resolve
 
-Keep only one content shape per the platform’s rules and remove the conflicting field(s), then resubmit. The error path points at the offending field.
+Remove one of the conflicting fields, then send the request again.
+
+## What your user sees
+
+`display_error` is:
+
+> These options can't be used together. Please keep just one.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `content_conflict` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

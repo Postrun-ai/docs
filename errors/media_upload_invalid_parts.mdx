@@ -1,22 +1,28 @@
 ---
 title: "media_upload_invalid_parts"
-description: "The parts sent do not form a valid multipart upload."
+description: "The uploaded parts do not form a complete file."
 ---
 
-The parts sent do not form a valid multipart upload.
+The uploaded parts do not form a complete file.
 
 ## When it happens
 
-On `POST /media/{id}/multipart/complete`, the parts could not be put together: a part other than the last is smaller than 5 MiB, an etag is missing or doesn’t match an uploaded part, or part numbers are out of order or repeated. `message` names the problem. Sending the same parts again fails the same way.
+A `POST /v1/media/{id}/multipart/complete` sent parts that cannot be joined. A part other than the last is smaller than 5 MiB, an `etag` is missing or does not match an uploaded part, or the part numbers are out of order or repeated. `detail` names the problem. The same parts fail the same way.
 
 ## How to resolve
 
-Check which parts were received (`GET /media/{id}/multipart/parts`), re-upload any part that is too small or has an outdated etag (every part except the last must be at least 5 MiB), then call `complete` with the parts in ascending order. Show your user: "This upload couldn’t be finished — please try again."
+List the uploaded parts with `GET /v1/media/{id}/multipart/parts`. Upload again each part that is too small or has a stale `etag`, then send `complete` with every part in ascending order.
+
+## What your user sees
+
+`display_error` is:
+
+> This upload couldn't be finished. Please try again.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `media_upload_invalid_parts` |
-| Channel | Transport — HTTP 422 problem response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Problem response, HTTP 422 |
+| Retryable | No. Change the request or its content before you send it again. |

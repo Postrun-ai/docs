@@ -1,22 +1,32 @@
 ---
 title: "media_format_recompressed"
-description: "The image is not a JPEG, the format we deliver to the platform."
+description: "The image is not a JPEG, so Postrun converts it for the platform."
 ---
 
-The image is not a JPEG, the format we deliver to the platform.
+The image is not a JPEG, so Postrun converts it for the platform.
 
 ## When it happens
 
-A non-blocking finding surfaced in a per-platform entry’s `warnings` — the original is not a JPEG. Normal mode delivers a JPEG rendition. A `raw: true` asset is published as-is, unconverted, so the platform converts or rejects it; its `display_error` says so.
+A warning in a platform's `warnings`: the original image is not a JPEG. Postrun publishes a JPEG copy to that platform. With `raw: true`, Postrun publishes the original unchanged, so the platform converts or refuses it.
 
 ## How to resolve
 
-No action required in normal mode — this is informational. For a `raw` asset, upload a JPEG if the platform rejects the original.
+If you uploaded with `raw: true` and the platform refuses the image, upload a JPEG.
+
+## What your user sees
+
+`display_error` is:
+
+> This image is converted to JPEG for this platform.
+
+For a media asset created with `raw: true`, `display_error` is:
+
+> This image isn't in this platform's usual format. It will be sent unchanged, so the platform may convert or reject it.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `media_format_recompressed` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

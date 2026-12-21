@@ -1,22 +1,28 @@
 ---
 title: "linkedin_media_upload_failed"
-description: "Uploading media to LinkedIn failed."
+description: "The media could not be uploaded to LinkedIn."
 ---
 
-Uploading media to LinkedIn failed.
+The media could not be uploaded to LinkedIn.
 
 ## When it happens
 
-Uploading an image or document to LinkedIn failed. Returned as the variant’s `error`.
+An image or document could not be uploaded to LinkedIn or prepared for it, so the post was not created. `message` describes the failure. Returned as the variant's `error`.
 
 ## How to resolve
 
-Retry the publish; if it persists, re-check and re-upload the asset. The forwarded message gives the specific cause. Temporary failures can clear on retry. Show your user: "We couldn’t upload your media to LinkedIn — please try again."
+Retry the post with `POST /v1/posts/{id}/retry`. If it fails again, read `message`, upload the file again as a new media asset, and use the new ID in the variant.
+
+## What your user sees
+
+`display_error` is:
+
+> We couldn't upload your media to LinkedIn. Please try again.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `linkedin_media_upload_failed` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | Yes. The same request can succeed later without changes. |

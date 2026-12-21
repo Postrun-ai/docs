@@ -1,22 +1,30 @@
 ---
 title: "media_kind_mismatch"
-description: "The asset kind does not fit the post type’s placement."
+description: "A media asset is the wrong kind of file for where the variant uses it."
 ---
 
-The asset kind does not fit the post type’s placement.
+A media asset is the wrong kind of file for where the variant uses it.
 
 ## When it happens
 
-A publish variant references an asset whose kind (image/video/gif/document) is wrong for the `post_type`’s slot — e.g. a reel/video post pointed at an image, an image post pointed at a video, or a YouTube post given images instead of a video. Surfaced in the `not_publishable` `errors[]`.
+A variant uses a media asset of the wrong kind. A YouTube variant has an image instead of a video. A TikTok photo post has a GIF. A thumbnail is not an image: a LinkedIn thumbnail can be an image or a GIF, and a YouTube thumbnail must be an image. `allowed` lists the accepted kinds and `got` the asset's kind. Reported in `not_publishable` errors and `POST /v1/posts/validate` issues.
 
 ## How to resolve
 
-Reference an asset of the kind the placement needs (`allowed`/`got` state which) — e.g. an article thumbnail must be an image. This will not pass until they align.
+Use a media asset of a kind in `allowed`, then send the request again.
+
+## What your user sees
+
+`display_error` is:
+
+> Your &#123;platform} post can't use this file. It's a &#123;got}, and this spot takes: &#123;allowed}.
+
+Postrun fills in each value in braces from the error: `allowed`, `got`, or the name of the platform.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `media_kind_mismatch` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

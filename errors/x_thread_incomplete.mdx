@@ -1,22 +1,28 @@
 ---
 title: "x_thread_incomplete"
-description: "The thread was only partially posted to X."
+description: "The first tweet of the thread published, but a later tweet failed."
 ---
 
-The thread was only partially posted to X.
+The first tweet of the thread published, but a later tweet failed.
 
 ## When it happens
 
-The first tweet published, but a later tweet in the thread failed, so the thread stopped. The variant is still `published` (the first tweet is live). This comes back as the variant’s `warning`, in place of any warning the first tweet carried, because a variant holds one warning. Its message lists the live tweet ids and says whether the failed tweet may also have posted. Never returned as an HTTP error.
+The first tweet published, and a later tweet in the thread failed, so the thread stopped there. The variant stays `published`. This code is the variant's `warning`, and it replaces any warning from the first tweet. `message` lists the IDs of the live tweets, and says whether the failed tweet may also have posted.
 
 ## How to resolve
 
-The posted tweets are live and are not re-sent (republishing a `published` variant is skipped, so the first tweet is never duplicated). If the message says the failed tweet may have posted, check the X account for it first. Then post the missing tweets yourself as replies to the last live one. Show your user: "Only part of your thread posted — please add the rest as replies."
+If `message` says the failed tweet may have posted, check the X account for it first. Then post the missing tweets yourself, as replies to the last live tweet. Postrun does not send a `published` variant again.
+
+## What your user sees
+
+`display_error` is:
+
+> Some of your thread didn't post. Please add the rest as replies.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `x_thread_incomplete` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

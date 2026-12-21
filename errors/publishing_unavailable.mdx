@@ -1,22 +1,28 @@
 ---
 title: "publishing_unavailable"
-description: "Publishing to this platform isn’t available yet."
+description: "Postrun cannot publish to the variant's platform."
 ---
 
-Publishing to this platform isn’t available yet.
+Postrun cannot publish to the variant's platform.
 
 ## When it happens
 
-A variant targets a platform Postrun can’t publish to yet. Returned as the variant’s `error`.
+The variant's platform has no publishing support in Postrun. Returned as the variant's `error`. Every platform in the `platform` enum supports publishing, so a variant does not get this code.
 
 ## How to resolve
 
-Do not retry yet — publishing for this platform is not live. Remove the variant or wait for the platform to launch (watch the changelog).
+Remove the variant from the post.
+
+## What your user sees
+
+`display_error` is:
+
+> Posting to this platform isn't available.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `publishing_unavailable` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

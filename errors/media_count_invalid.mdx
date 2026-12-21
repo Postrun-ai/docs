@@ -1,22 +1,30 @@
 ---
 title: "media_count_invalid"
-description: "The number of media items does not match the post type."
+description: "The variant has more media than its post type allows."
 ---
 
-The number of media items does not match the post type.
+The variant has more media than its post type allows.
 
 ## When it happens
 
-A publish variant’s `media[]` count is wrong for its `post_type` on that platform — e.g. a text post with media, a single_image without exactly one image, or a carousel/multi_image outside the platform’s count band. Surfaced in the `not_publishable` `errors[]`.
+A variant's `media` has more items than its platform allows for the post type. X takes at most 20 images or 1 GIF, LinkedIn at most 20 images, Facebook at most 10, Instagram at most 20, and TikTok at most 35 photos. A video post takes exactly 1 video. An X thread tweet takes at most 20 images. `allowed` states the limit and `got` the number attached. Reported in `not_publishable` errors and `POST /v1/posts/validate` issues.
 
 ## How to resolve
 
-Attach the media count the platform’s shape allows (`allowed`/`got` state the bound) — the post shape is derived from the media. This is a request-shape error; it will not pass until the media count changes.
+Remove media from the variant until it fits `allowed`, or split the media across several posts. Then send the request again.
+
+## What your user sees
+
+`display_error` is:
+
+> Your &#123;platform} post needs &#123;allowed}, but you attached &#123;got}.
+
+Postrun fills in each value in braces from the error: `allowed`, `got`, or the name of the platform.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `media_count_invalid` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

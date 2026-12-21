@@ -1,22 +1,28 @@
 ---
 title: "unknown_field"
-description: "The request contains a field the endpoint doesn’t accept."
+description: "The request contains a field the endpoint does not accept."
 ---
 
-The request contains a field the endpoint doesn’t accept.
+The request contains a field the endpoint does not accept.
 
 ## When it happens
 
-An object in the request carries a key its schema doesn’t define — a typo (`privacy` for `privacy_status`) or a field that belongs to another platform’s settings. Objects are strict, so an unknown key is rejected rather than silently dropped. Returned as an item of a `validation_failed` problem’s `errors[]`: `field` is the object’s path and `detail` names the unknown key(s).
+An object in the request has a key its schema does not define, such as a misspelled field or a field from another platform's `settings`. Postrun refuses an unknown key instead of ignoring it. It appears in the `errors` of a `validation_failed` error, with the object's path in `field` and the unknown keys in `detail`.
 
 ## How to resolve
 
-Remove or rename the key `detail` names (check the field names in the API reference), then resend.
+Remove or rename each key that `detail` names, then send the request again.
+
+## What your user sees
+
+`display_error` is:
+
+> This setting isn't recognized. Please remove it and try again.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `unknown_field` |
-| Channel | Transport — HTTP 422 problem response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Problem response, HTTP 422 |
+| Retryable | No. Change the request or its content before you send it again. |

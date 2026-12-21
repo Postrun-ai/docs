@@ -1,22 +1,28 @@
 ---
 title: "tiktok_analytics_unavailable"
-description: "We could not load analytics from TikTok."
+description: "TikTok did not return the requested analytics."
 ---
 
-We could not load analytics from TikTok.
+TikTok did not return the requested analytics.
 
 ## When it happens
 
-A `GET /v1/posts/{id}/analytics` or `GET /v1/connections/{id}/analytics` request asked TikTok for metrics, and TikTok failed for a reason other than authorization: a rate limit (TikTok allows 40 requests per minute per account), a temporary error, or an unexpected error.
+A `GET /v1/posts/{id}/analytics` or `GET /v1/connections/{id}/analytics` asked TikTok for metrics, and TikTok returned an error that is not about authorization, such as a rate limit.
 
 ## How to resolve
 
-Retry after a short delay; rate limits and temporary errors usually clear. TikTok refreshes metrics every 24–48 hours, so polling more than about once an hour gains nothing. If it keeps failing, reconnect the TikTok account. Show your user: "We couldn’t load TikTok analytics — please try again."
+Send the request again after a short wait. TikTok updates metrics once every 24 to 48 hours, so reading them more than once an hour returns the same values. If it keeps failing, ask your user to reconnect the TikTok account.
+
+## What your user sees
+
+`display_error` is:
+
+> We couldn't load TikTok analytics. Please try again.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `tiktok_analytics_unavailable` |
-| Channel | Transport — HTTP 502 problem response |
-| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |
+| Channel | Problem response, HTTP 502 |
+| Retryable | Yes. The same request can succeed later without changes. |

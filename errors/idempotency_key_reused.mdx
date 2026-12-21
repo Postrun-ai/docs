@@ -1,22 +1,28 @@
 ---
 title: "idempotency_key_reused"
-description: "This Idempotency-Key was reused with a different payload."
+description: "The `Idempotency-Key` was already used for a different request."
 ---
 
-This Idempotency-Key was reused with a different payload.
+The `Idempotency-Key` was already used for a different request.
 
 ## When it happens
 
-An `Idempotency-Key` used on an earlier request was sent again with a different request body. One key can stand for only one operation.
+An `Idempotency-Key` from an earlier request was sent again with a different method, path or body. One key stands for one request for 24 hours.
 
 ## How to resolve
 
-Use a fresh key for a new operation, or resend the EXACT original payload to replay the first request’s result. Never reuse a key across different bodies.
+Use a new key for a new request. To get the first request's result, send exactly the same request with the same key.
+
+## What your user sees
+
+`display_error` is:
+
+> This looks like a different request. Please try again.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `idempotency_key_reused` |
-| Channel | Transport — HTTP 422 problem response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Problem response, HTTP 422 |
+| Retryable | No. Change the request or its content before you send it again. |

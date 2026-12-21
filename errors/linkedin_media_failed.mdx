@@ -1,22 +1,28 @@
 ---
 title: "linkedin_media_failed"
-description: "LinkedIn couldn’t process this media file."
+description: "LinkedIn could not process the file."
 ---
 
-LinkedIn couldn’t process this media file.
+LinkedIn could not process the file.
 
 ## When it happens
 
-LinkedIn could not process the uploaded file (for example it is too large or in an unsupported format). Unlike the temporary `linkedin_media_processing`, this is permanent: the same file never succeeds. Returned as the variant’s `error`.
+LinkedIn could not process the file, and it will not process the same file later. Returned as the variant's `error`.
 
 ## How to resolve
 
-Re-encode or replace the media within LinkedIn’s size/format limits and republish with the new asset — retrying the same asset will fail again. Show your user: "LinkedIn couldn’t process this media — please re-upload it."
+Export the file again within LinkedIn's format and size limits, upload it as a new media asset, and use the new ID in the variant. Then publish the post again with `PATCH /v1/posts/{id}`, or create a new post.
+
+## What your user sees
+
+`display_error` is:
+
+> We couldn't process this file. Please upload it again.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `linkedin_media_failed` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

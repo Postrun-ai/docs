@@ -1,22 +1,28 @@
 ---
 title: "instagram_publish_failed"
-description: "Instagram publish failed for an unclassified reason."
+description: "The publish to Instagram failed, and the post may be live."
 ---
 
-Instagram publish failed for an unclassified reason.
+The publish to Instagram failed, and the post may be live.
 
 ## When it happens
 
-The outcome is unknown: the request failed without a clear answer from Instagram (for example a network failure or an Instagram outage), or Instagram returned an unclassified error while making the post live. `message` carries the real reason. The post may already be live, so it is never re-sent automatically. Returned as the variant’s `error`. When Meta explains the rejection in end-user terms, `display_error` carries Meta’s own explanation instead of the default line, and `source` carries Meta’s code and request id.
+The request to Instagram ended without a clear answer, or Instagram returned an error that matches no more specific code while it made the post live. The post may be live on Instagram, so Postrun never sends it again. `message` describes the failure. When Instagram answered, `source` carries Meta's code, and `display_error` can carry Instagram's own explanation. Returned as the variant's `error`.
 
 ## How to resolve
 
-Read the forwarded message for the cause; some causes require changing the post or media. The post may already be live, so check the Instagram account before republishing. If it persists, capture the message and contact support. Show your user: "We couldn’t confirm this posted to Instagram. Check your Instagram account before posting again."
+Check the Instagram account for the post. If it is not there, read `message`, fix the cause if it is in the post or its media, and create a new post. If the failure repeats, contact support with `message`.
+
+## What your user sees
+
+`display_error` is:
+
+> We couldn't confirm this posted to Instagram. Check your Instagram account before posting again.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `instagram_publish_failed` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

@@ -1,22 +1,28 @@
 ---
 title: "instagram_aspect_ratio_unsupported"
-description: "The image’s aspect ratio is outside Instagram’s range for a single feed photo."
+description: "The image's aspect ratio is outside Instagram's range for a single photo."
 ---
 
-The image’s aspect ratio is outside Instagram’s range for a single feed photo.
+The image's aspect ratio is outside Instagram's range for a single photo.
 
 ## When it happens
 
-On `POST /media`, a non-blocking warning on the `instagram` entry when the image’s ratio is outside 4:5–1.91:1: the asset stays `ready` and works in a carousel (Instagram crops it), but Instagram rejects it as a single feed photo. At publish, Instagram refused the image because its aspect ratio is outside that range; returned as the variant’s `error`. When Meta explains the rejection in end-user terms, `display_error` carries Meta’s own explanation instead of the default line, and `source` carries Meta’s code and request id.
+Instagram publishes a single photo only with an aspect ratio from 4:5 to 1.91:1, and the image is outside that range. A carousel accepts the image, because Instagram crops it. On `POST /v1/media`, this code is a warning in `per_platform.instagram.warnings`, with the range in `allowed` and the ratio in `got`, and the media asset stays usable. An Instagram variant that uses the image as a single photo gets it as a `not_publishable` issue. If Instagram refuses the image when it publishes, the code is the variant's `error`, and `display_error` can carry Instagram's own explanation.
 
 ## How to resolve
 
-Crop the image so its aspect ratio is between 4:5 (portrait) and 1.91:1 (landscape), or post it in a carousel. Show your user: "This image’s shape works in a carousel but not as a single Instagram photo — please crop it to between 4:5 and 1.91:1."
+Crop the image to an aspect ratio from 4:5 to 1.91:1, or publish it in a carousel with other media.
+
+## What your user sees
+
+`display_error` is:
+
+> This image's shape works in a carousel but not as a single Instagram photo. Please crop it to between 4:5 and 1.91:1.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `instagram_aspect_ratio_unsupported` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

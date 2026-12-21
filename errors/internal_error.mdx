@@ -1,22 +1,28 @@
 ---
 title: "internal_error"
-description: "An unexpected server-side failure."
+description: "Postrun failed unexpectedly."
 ---
 
-An unexpected server-side failure.
+Postrun failed unexpectedly.
 
 ## When it happens
 
-Something unexpected went wrong on our side. A post variant can also carry this code as its `error` when publishing it failed unexpectedly, or stopped before anything reached the platform (a Facebook video that could not be finished in time, say). Nothing was posted, so it is safe to send again.
+Postrun failed unexpectedly while it handled the request. A variant can also carry this code as its `error` when its publish failed unexpectedly.
 
 ## How to resolve
 
-Retry after a short delay — the failure may be transient. If it persists, capture the `request_id` from the problem body and contact support. Do not treat the operation as having succeeded.
+Send the request again after a short wait, or retry the variant with `POST /v1/posts/{id}/retry`. If it keeps failing, contact support with the `request_id` from the response. Do not treat the request as successful.
+
+## What your user sees
+
+`display_error` is:
+
+> Something went wrong on our end. Please try again.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `internal_error` |
-| Channel | Transport — HTTP 500 problem response |
-| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |
+| Channel | Problem response, HTTP 500 |
+| Retryable | Yes. The same request can succeed later without changes. |

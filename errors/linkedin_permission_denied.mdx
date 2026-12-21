@@ -1,22 +1,28 @@
 ---
 title: "linkedin_permission_denied"
-description: "The LinkedIn grant lacks permission for this action."
+description: "LinkedIn refused the action for lack of permission."
 ---
 
-The LinkedIn grant lacks permission for this action.
+LinkedIn refused the action for lack of permission.
 
 ## When it happens
 
-LinkedIn refused the action: the authorization is missing a permission, the member lacks the required role, or the member is no longer an administrator of the Company Page being posted to. Returned as the variant’s `error`.
+LinkedIn refused the action for lack of permission. The authorization may lack a permission, or the member may not have the role the action needs, such as administrator of the Company Page. Returned as the variant's `error`. The connection's `status` becomes `needs_reauth`, and Postrun sends the `connection.needs_reauth` event.
 
 ## How to resolve
 
-Reconnect the account, granting every requested permission, or make sure the member has the needed role on the target (for a Company Page, administrator access), then republish. Show your user: "Your LinkedIn account doesn’t have permission to post here, or you’re no longer an admin of this Page."
+Ask your user to reconnect the LinkedIn account and grant every permission it asks for. For a Company Page, the member must be an administrator of the Page. Then retry the post with `POST /v1/posts/{id}/retry`.
+
+## What your user sees
+
+`display_error` is:
+
+> We can't post to LinkedIn. Please reconnect your account.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `linkedin_permission_denied` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | Yes. The same request can succeed later without changes. |

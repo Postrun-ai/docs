@@ -1,22 +1,28 @@
 ---
 title: "post_partially_published"
-description: "Some targets published and some failed."
+description: "Some variants of the post published and others failed."
 ---
 
-Some targets published and some failed.
+Some variants of the post published and others failed.
 
 ## When it happens
 
-A publish to several targets finished with some variants `published` and some `failed`, so the post’s status is `partially_published`. Returned as the top-level `error` on the request log entry (`status: error`). Distinct from each target’s own code: the per-platform reasons are in `outcome.targets[].error.code`, and the successful targets carry their live `permalink`/`platform_post_id`.
+A publish to several platform accounts ended with some variants `published` and others `failed`, so the post's `status` is `partially_published`. This code is the top-level `error` of the request log, whose `status` is `error`. Each failed variant's code is in `outcome.targets[].error.code`, and each published variant has its `permalink` and `platform_post_id`.
 
 ## How to resolve
 
-The successful targets are live (see their `outcome.targets[]` permalinks). Retry ONLY the failed targets — read each failed entry’s `error.code` and resolve it. Do not republish the whole post (that would duplicate the already-live targets). Show your user: "This post went out to some accounts but not all. Please retry the ones that failed."
+Read each failed variant's `error.code` and fix what it names. Retry the failed variants with `POST /v1/posts/{id}/retry`, which never sends a published variant again. For a failed variant that must change, create a new post with only that variant.
+
+## What your user sees
+
+`display_error` is:
+
+> This went out to some accounts but not all. Please retry the rest.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `post_partially_published` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

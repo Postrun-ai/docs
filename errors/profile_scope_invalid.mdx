@@ -1,22 +1,28 @@
 ---
 title: "profile_scope_invalid"
-description: "The token mint request’s `profile_ids` profile scope names a profile that is not in your account."
+description: "The frontend token's `profile_scope` names a profile that is not in your account."
 ---
 
-The token mint request’s `profile_ids` profile scope names a profile that is not in your account.
+The frontend token's `profile_scope` names a profile that is not in your account.
 
 ## When it happens
 
-A `POST /v1/tokens` call passed `profile_scope: { type: "profile_ids", values: [...] }` with at least one profile id that doesn’t exist in your account. A token can only be limited to your own profiles.
+A `POST /v1/tokens` sent a `profile_scope` of type `profile_ids` with an ID that matches no profile in your account. A frontend token can cover only your own profiles.
 
 ## How to resolve
 
-Use only profile ids returned by `GET /v1/profiles` for this account (or resolve them via an `external_id` selector instead). Remove or correct the offending id and re-mint.
+Remove or correct the ID, using the IDs from `GET /v1/profiles`, then create the token again. To select profiles by your own IDs, use an `external_id` selector in `profile_scope`.
+
+## What your user sees
+
+`display_error` is:
+
+> Something went wrong. Please try again.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `profile_scope_invalid` |
-| Channel | Transport — HTTP 422 problem response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Problem response, HTTP 422 |
+| Retryable | No. Change the request or its content before you send it again. |

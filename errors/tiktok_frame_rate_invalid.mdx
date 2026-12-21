@@ -1,22 +1,28 @@
 ---
 title: "tiktok_frame_rate_invalid"
-description: "TikTok rejected the video’s frame rate."
+description: "TikTok refused the video's frame rate."
 ---
 
-TikTok rejected the video’s frame rate.
+TikTok refused the video's frame rate.
 
 ## When it happens
 
-After accepting the post, TikTok rejected the video’s frame rate as outside its supported range (23–60 FPS). Returned as the variant’s `error`.
+TikTok accepted the post, then refused the video's frame rate. TikTok accepts 23 to 60 FPS. Returned as the variant's `error`.
 
 ## How to resolve
 
-Re-encode the video to a frame rate within 23–60 FPS and republish. Show your user: "This video’s frame rate isn’t supported by TikTok."
+Export the video at 23 to 60 FPS, upload it as a new media asset, and use the new ID in the variant. Then publish the post again with `PATCH /v1/posts/{id}`, or create a new post.
+
+## What your user sees
+
+`display_error` is:
+
+> This video's frame rate isn't supported by TikTok.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `tiktok_frame_rate_invalid` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

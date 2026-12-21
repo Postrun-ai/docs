@@ -1,22 +1,28 @@
 ---
 title: "x_rate_limited"
-description: "X throttled the request (rate or usage cap)."
+description: "X rate-limited the request."
 ---
 
-X throttled the request (rate or usage cap).
+X rate-limited the request.
 
 ## When it happens
 
-X throttled the request: too many requests, or a usage cap was reached. This is X’s limit, separate from Postrun’s own `rate_limited`. Returned as the variant’s `error`.
+X refused the request because the account sent too many requests or reached a usage cap. This limit is X's, and Postrun's own limit returns `rate_limited`. Returned as the variant's `error`.
 
 ## How to resolve
 
-Wait and republish later; spread X publishes out. Transient — the same request can succeed once the window resets. Show your user: "Too many posts right now — please try again in a little while."
+Retry the post later with `POST /v1/posts/{id}/retry`, and spread your X posts out over time.
+
+## What your user sees
+
+`display_error` is:
+
+> Too many requests. Please try again shortly.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `x_rate_limited` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | Yes. The same request can succeed later without changes. |

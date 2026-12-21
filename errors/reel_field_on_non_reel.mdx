@@ -1,22 +1,28 @@
 ---
 title: "reel_field_on_non_reel"
-description: "A reel-only field was set on a non-reel post."
+description: "A reel-only setting is set on an Instagram post that is not a reel."
 ---
 
-A reel-only field was set on a non-reel post.
+A reel-only setting is set on an Instagram post that is not a reel.
 
 ## When it happens
 
-An Instagram variant whose `post_type` is not `reel` set a reel-only setting (a field valid only on reels). Surfaced in the `not_publishable` `errors[]`.
+An Instagram variant that is not a reel sets a setting that applies only to reels: `share_to_feed`, `thumb_offset`, `cover_url`, `audio_name` or `trial_params`. An Instagram variant with a single video publishes as a reel. Reported in `not_publishable` errors and `POST /v1/posts/validate` issues.
 
 ## How to resolve
 
-Remove the reel-only field (the error path names it), or attach a single video (which publishes as a reel) if a reel is what you intended, then resubmit.
+Remove the setting the issue names, or attach a single video to publish a reel. Then send the request again.
+
+## What your user sees
+
+`display_error` is:
+
+> That setting only works on reels. Please remove it, or post a reel.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `reel_field_on_non_reel` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

@@ -1,22 +1,28 @@
 ---
 title: "account_not_available"
-description: "The chosen account is not selectable on this connection."
+description: "The platform account cannot be selected on this connection."
 ---
 
-The chosen account is not selectable on this connection.
+The platform account cannot be selected on this connection.
 
 ## When it happens
 
-During connection account-selection (`PATCH /connections/{id}`), the requested account id is not among the accounts discoverable on that connection (e.g. the user lacks access, or it was never offered). Accounts already connected to the profile are also not selectable — they are omitted from discovery.
+A `PATCH /v1/connections/{id}` chose an `external_account_id` that is not among the platform accounts the connection can reach. The authorization may not include the account, or another connection of the profile already uses it.
 
 ## How to resolve
 
-Re-list the discoverable accounts for the connection and pick one from that set. If the expected account is missing, the user may need to grant access or reconnect with broader permissions.
+Choose a platform account from `GET /v1/connections/{id}/accounts`. If the account your user expects is not listed, ask them to reconnect and grant access to it.
+
+## What your user sees
+
+`display_error` is:
+
+> That account isn't available. Please pick another.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `account_not_available` |
-| Channel | Transport — HTTP 422 problem response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Problem response, HTTP 422 |
+| Retryable | No. Change the request or its content before you send it again. |

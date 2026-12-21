@@ -1,22 +1,28 @@
 ---
 title: "publish_outcome_unknown"
-description: "The publish stopped after the post was sent, so whether it went live is unknown."
+description: "The publish stopped after the variant was sent, so the result is unknown."
 ---
 
-The publish stopped after the post was sent, so whether it went live is unknown.
+The publish stopped after the variant was sent, so the result is unknown.
 
 ## When it happens
 
-Publishing stopped unexpectedly after this variant was sent to the platform but before Postrun received the result, so the platform may have created the post. About 20 minutes later the variant is marked `failed` with this code. No webhook is sent for these yet, so read the post to find them. They are never re-sent automatically, and `POST /v1/posts/{id}/retry` won’t re-send them.
+The publish stopped unexpectedly after the variant was sent to the platform and before the platform's answer arrived, so the post may be live. About 20 minutes later, the variant becomes `failed` with this code. Postrun sends no event for that change, so retrieve the post to find it. Postrun never sends the variant again, and `POST /v1/posts/{id}/retry` does not either.
 
 ## How to resolve
 
-Check the connected account. If the post is live, there is nothing to do; if it isn’t, create the post again. Show your user: "We couldn’t confirm this post went live — please check your account."
+Check the platform account for the post. If it is not there, create a new post.
+
+## What your user sees
+
+`display_error` is:
+
+> We couldn't confirm this post went live. Please check your account before posting it again.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `publish_outcome_unknown` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

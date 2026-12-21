@@ -1,22 +1,28 @@
 ---
 title: "tiktok_privacy_not_allowed"
-description: "The requested audience is not allowed for this account’s photo posts."
+description: "The TikTok account does not offer the requested audience for a photo post."
 ---
 
-The requested audience is not allowed for this account’s photo posts.
+The TikTok account does not offer the requested audience for a photo post.
 
 ## When it happens
 
-At publish, a TikTok photo post’s `privacy_level` was not one of the audiences TikTok reports for the account (for example `PUBLIC_TO_EVERYONE` is absent on a private account). Videos have no audience setting — TikTok publishes them publicly. Returned as the variant’s `error` with the allowed audiences in `allowed`.
+A TikTok photo post's `settings.privacy_level` is not one of the audiences TikTok offers the account. A private account, for example, may not offer `PUBLIC_TO_EVERYONE`. A TikTok video has no audience setting. Postrun checks this when you create, update or validate the post, where the issue lists the offered audiences in `allowed`, and again at publish, where the code is the variant's `error`.
 
 ## How to resolve
 
-Choose a `privacy_level` from `allowed` (the creator-info read lists the same set) and republish. Show your user: "This audience isn’t available for your TikTok account."
+Set `settings.privacy_level` to an audience in `allowed`, or in `privacy_options` from `GET /v1/connections/{id}/tiktok/creator-info`. Then send the request again, or publish the corrected post with `PATCH /v1/posts/{id}`.
+
+## What your user sees
+
+`display_error` is:
+
+> This audience isn't available for your TikTok account.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `tiktok_privacy_not_allowed` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

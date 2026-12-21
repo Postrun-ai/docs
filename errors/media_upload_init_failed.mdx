@@ -1,22 +1,28 @@
 ---
 title: "media_upload_init_failed"
-description: "We could not start the upload session for this asset."
+description: "Postrun could not start the upload."
 ---
 
-We could not start the upload session for this asset.
+Postrun could not start the upload.
 
 ## When it happens
 
-On `POST /media` without a `source_url`, the upload session could not be started. This is a temporary failure on our side, never a problem with your request, and no asset is created. It does not use up an `Idempotency-Key`, so you can retry with the same key.
+A `POST /v1/media` without `source_url` could not start the upload. The request was valid, and no media asset was created. The `Idempotency-Key`, if you sent one, stays unused.
 
 ## How to resolve
 
-Retry the create request — the failure is transient. If you sent an `Idempotency-Key`, you may reuse the same key. Show your user: "We couldn’t start the upload — please try again."
+Send the same request again, with the same `Idempotency-Key` if you sent one.
+
+## What your user sees
+
+`display_error` is:
+
+> We couldn't start the upload. Please try again.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `media_upload_init_failed` |
-| Channel | Transport — HTTP 503 problem response |
-| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |
+| Channel | Problem response, HTTP 503 |
+| Retryable | Yes. The same request can succeed later without changes. |

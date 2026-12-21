@@ -7,16 +7,22 @@ The connection must be reconnected.
 
 ## When it happens
 
-The platform rejected the connection’s authorization. During account selection, the platform’s short-lived sign-in (for example Facebook’s) expired before an account was chosen. Or a TikTok read (creator info, analytics) was refused because the authorization is invalid, expired, or missing a permission it needs.
+The connection's `status` is `needs_reauth`, or the platform refused its authorization. It is returned when you select a platform account, list the accounts, read TikTok creator info, or read analytics. When you select a platform account, it is also returned if the authorization your user gave expired before the selection.
 
 ## How to resolve
 
-Send the user back through the connect flow, granting every requested permission, then retry. Show your user: "Please reconnect your account to continue."
+Ask your user to reconnect the platform account and grant every permission it asks for. Then send the request again.
+
+## What your user sees
+
+`display_error` is:
+
+> Please reconnect your account to continue.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `connection_reauth_required` |
-| Channel | Transport — HTTP 409 problem response |
-| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |
+| Channel | Problem response, HTTP 409 |
+| Retryable | Yes. The same request can succeed later without changes. |

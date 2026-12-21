@@ -1,22 +1,28 @@
 ---
 title: "media_format_indeterminate"
-description: "We could not identify this file from its contents."
+description: "Postrun could not tell what kind of file this is."
 ---
 
-We could not identify this file from its contents.
+Postrun could not tell what kind of file this is.
 
 ## When it happens
 
-After the file arrived (direct upload or `source_url` import), its type could not be identified: its contents match no known format, or it is a generic archive with no recognizable document inside. The type comes from the file’s contents, not its name or a declared content type. Returned as the asset’s `error` with `status: failed`. Distinct from `media_empty` (a file with no content), `media_unprobeable` (a known type, but the file is corrupt) and `media_format_unsupported` (a recognized format Postrun doesn’t accept).
+The uploaded or imported file matches no format Postrun recognizes, or it is a zip or similar archive with no supported document inside. Postrun reads the file itself, not its name or content type. The media asset's `status` becomes `failed`, with this code in `error`.
 
 ## How to resolve
 
-Re-export the file as a supported, self-describing format — an image (JPEG/PNG/WebP/GIF/AVIF/TIFF), a video (MP4/MOV/WebM), or a document (PDF / Word / PowerPoint, including legacy .doc/.ppt; documents post only to LinkedIn) — and upload again. Re-uploading the same bytes fails identically. Show your user: "We couldn’t recognize this file."
+Export the file as a supported image, video or document, and upload it as a new media asset. Documents are PDF, Word and PowerPoint files, and only LinkedIn publishes them. The same file fails the same way.
+
+## What your user sees
+
+`display_error` is:
+
+> We couldn't recognize this file.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `media_format_indeterminate` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

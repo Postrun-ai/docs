@@ -7,16 +7,28 @@ The document has more pages than the platform allows.
 
 ## When it happens
 
-On `POST /media`, the document’s page count exceeds the target platform’s cap (e.g. LinkedIn’s 300 pages). Skipped for formats whose page count is unreadable, so it never false-rejects. Returned per-platform.
+A PDF has more pages than a platform in its `targets` allows. LinkedIn allows 300 pages. The code is in that platform's `errors`, or in its `warnings` with `raw: true`. `allowed` states the limit and `got` the page count.
 
 ## How to resolve
 
-Split the document or remove pages to fit under the limit (`allowed` states it) and re-upload. Show your user: "This document has too many pages for &lt;platform>."
+Remove pages or split the document until it fits `allowed`, and upload it again.
+
+## What your user sees
+
+`display_error` is:
+
+> This document has too many pages. The limit is &#123;allowed}, and yours has &#123;got}.
+
+For a media asset created with `raw: true`, `display_error` is:
+
+> This document has &#123;got}, over this platform's limit of &#123;allowed} pages. It will be sent unchanged, so the platform may reject it.
+
+Postrun fills in each value in braces from the error: `allowed`, `got`, or the name of the platform.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `document_too_many_pages` |
-| Channel | Domain verdict — returned inside a 200 response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

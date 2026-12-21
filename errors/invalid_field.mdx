@@ -7,16 +7,22 @@ A field failed validation.
 
 ## When it happens
 
-A field has the wrong type, is missing, is out of range, or doesn’t match its format — any field problem other than an unknown key or a value outside a fixed set. `detail` says what was expected. Returned as an item of a `validation_failed` problem’s `errors[]`.
+A field has the wrong type, is missing, is out of range, or does not match its format. It covers every field problem except an unknown key and a value outside a fixed set. It appears in the `errors` of a `validation_failed` error, and `detail` says what the field expects.
 
 ## How to resolve
 
-Fix the field `field` names as `detail` describes, then resend.
+Fix the field that `field` names as `detail` describes, then send the request again.
+
+## What your user sees
+
+`display_error` is:
+
+> This detail isn't valid. Please check it and try again.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `invalid_field` |
-| Channel | Transport — HTTP 422 problem response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Problem response, HTTP 422 |
+| Retryable | No. Change the request or its content before you send it again. |

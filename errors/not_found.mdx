@@ -1,22 +1,28 @@
 ---
 title: "not_found"
-description: "The requested resource does not exist for this account."
+description: "The resource does not exist in your account."
 ---
 
-The requested resource does not exist for this account.
+The resource does not exist in your account.
 
 ## When it happens
 
-A single-resource fetch/mutation references an id that is absent, or that belongs to another account. Existence is never leaked across accounts, so a foreign resource also returns 404 (not 403).
+The ID in the request matches no resource that the credential can access.
 
 ## How to resolve
 
-Verify the id and that it belongs to the authenticated account. If you keyed it from your own `external_id`, re-resolve the mapping. Show your user: "We could not find that item."
+Check the ID and which account the secret key belongs to. For a frontend token, check that its `profile_scope` covers the resource's profile. If you found the ID through your own `external_id`, look it up again.
+
+## What your user sees
+
+`display_error` is:
+
+> We couldn't find that item.
 
 ## Reference
 
 | Field | Value |
 | --- | --- |
 | Code | `not_found` |
-| Channel | Transport — HTTP 404 problem response |
-| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
+| Channel | Problem response, HTTP 404 |
+| Retryable | No. Change the request or its content before you send it again. |
