@@ -7,7 +7,7 @@ The request contains a field the endpoint does not accept.
 
 ## When it happens
 
-An object in the request has a key its schema does not define, such as a misspelled field or a field from another platform's `settings`. Postrun refuses an unknown key instead of ignoring it. It appears in the `errors` of a `validation_failed` error, with the object's path in `field` and the unknown keys in `detail`.
+An object in the request has a key its schema does not define, such as a misspelled field or a field from another platform's `settings`. Postrun refuses an unknown key instead of ignoring it. It appears in the `errors` of a `validation_failed` error, with the object's path in `field` and the unknown keys in `detail`. A query parameter on a request that takes only a body gets it too, with `query` in `field`.
 
 ## How to resolve
 

@@ -7,7 +7,7 @@ The variant's `body` is longer than its platform allows.
 
 ## When it happens
 
-A variant's `body` is over its platform's limit. X allows 280 characters, or 25,000 for an X Premium account and for a variant with no usable connection yet. X counts a link as 23 characters and an emoji or a CJK character as 2. LinkedIn allows 3,000 characters, Instagram 2,200 and Facebook 63,206. TikTok allows 2,200 characters on a video and 4,000 on a photo post. YouTube allows 5,000 characters in the description and counts an emoji as 1. On the other platforms, an emoji counts as 2 characters. `allowed` states the limit and `got` the length, each with its unit. Reported in `not_publishable` errors and `POST /v1/posts/validate` issues.
+A variant's `body` is over its platform's limit. X allows 280 characters, or 25,000 for an X Premium account and for a variant with no usable connection yet. X counts a link as 23 characters and an emoji or a CJK character as 2. LinkedIn allows 3,000 characters, Instagram 2,200 and Facebook 63,206. TikTok allows 2,200 characters on a video and 4,000 on a photo post. YouTube allows 5,000 characters in the description and counts an emoji as 1. On the other platforms, an emoji counts as 2 characters. `allowed` states the limit and `got` the length, each with its unit. Reported in `not_publishable` errors, `POST /v1/posts/validate` issues, and the `errors` of `PATCH /v1/posts/{id}/variants/{variant_id}`.
 
 ## How to resolve
 

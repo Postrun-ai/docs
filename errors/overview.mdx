@@ -41,6 +41,8 @@ An error arrives in one of two ways. Both use the same codes.
 | [`youtube_analytics_unavailable`](/errors/youtube_analytics_unavailable) | 502 | Yes | YouTube did not return the requested analytics. |
 | [`youtube_playlists_unavailable`](/errors/youtube_playlists_unavailable) | 502 | Yes | YouTube did not list or create the channel's playlists. |
 | [`youtube_categories_unavailable`](/errors/youtube_categories_unavailable) | 502 | Yes | YouTube did not return the video categories. |
+| [`comments_unavailable`](/errors/comments_unavailable) | 502 | Yes | The platform did not return the comments of the published post. |
+| [`comment_failed`](/errors/comment_failed) | 502 | No | The platform did not confirm the change to the comment. |
 | [`media_processing`](/errors/media_processing) | 409 | Yes | The media asset is still processing. |
 | [`media_in_use`](/errors/media_in_use) | 409 | Yes | The media asset is used by one or more posts. |
 | [`media_unrecoverable`](/errors/media_unrecoverable) | 409 | No | The media asset failed, so it cannot be changed. |
@@ -49,7 +51,7 @@ An error arrives in one of two ways. Both use the same codes.
 | [`media_upload_invalid_parts`](/errors/media_upload_invalid_parts) | 422 | No | The uploaded parts do not form a complete file. |
 | [`not_publishable`](/errors/not_publishable) | 422 | No | One or more variants are not ready to publish. |
 | [`post_not_retryable`](/errors/post_not_retryable) | 409 | No | The post has no failed variant that can be sent again unchanged. |
-| [`variant_not_published`](/errors/variant_not_published) | 409 | No | The variant has no published post to delete or edit. |
+| [`variant_not_published`](/errors/variant_not_published) | 409 | No | The variant has no published post on its platform. |
 | [`unpublish_failed`](/errors/unpublish_failed) | 502 | Yes | The platform did not delete the published post. |
 | [`edit_failed`](/errors/edit_failed) | 502 | Yes | The platform did not apply the edit to the published post. |
 | [`approval_not_required`](/errors/approval_not_required) | 409 | No | The post does not require approval. |

@@ -269,6 +269,8 @@
               "errors/youtube_analytics_unavailable",
               "errors/youtube_playlists_unavailable",
               "errors/youtube_categories_unavailable",
+              "errors/comments_unavailable",
+              "errors/comment_failed",
               "errors/media_processing",
               "errors/media_in_use",
               "errors/media_unrecoverable",

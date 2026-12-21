@@ -7,7 +7,7 @@ A setting does not apply to the variant's kind of post.
 
 ## When it happens
 
-A TikTok video post sets a photo-only setting: `privacy_level`, `photo_cover_index` or `auto_add_music`. A TikTok photo post sets a video-only setting: `disable_duet`, `disable_stitch`, `thumbnail_offset` or `is_ads_only`. Or a Facebook variant sets `video_format` without a video. Reported in `not_publishable` errors and `POST /v1/posts/validate` issues.
+A TikTok video post sets a photo-only setting: `privacy_level`, `photo_cover_index` or `auto_add_music`. A TikTok photo post sets a video-only setting: `disable_duet`, `disable_stitch`, `thumbnail_offset` or `is_ads_only`. A Facebook variant sets `video_format` without a video. Or an edit of a published Facebook variant sends `settings`, where only `body` can change. Reported in `not_publishable` errors, `POST /v1/posts/validate` issues, and the `errors` of `PATCH /v1/posts/{id}/variants/{variant_id}`.
 
 ## How to resolve
 

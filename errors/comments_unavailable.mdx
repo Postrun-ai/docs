@@ -1,0 +1,28 @@
+---
+title: "comments_unavailable"
+description: "The platform did not return the comments of the published post."
+---
+
+The platform did not return the comments of the published post.
+
+## When it happens
+
+A request to `/v1/posts/{id}/variants/{variant_id}/comments` asked the platform for a comment or a list of comments, and the platform returned an error that is not about authorization or about the values sent. Or the platform refused a new or changed comment because of its rate limit. Nothing changed on the platform. `source` has the platform and its own error code.
+
+## How to resolve
+
+Send the request again after a short wait. If it keeps failing, ask your user to reconnect the platform account.
+
+## What your user sees
+
+`display_error` is:
+
+> We couldn't reach the comments right now. Please try again.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `comments_unavailable` |
+| Channel | Problem response, HTTP 502 |
+| Retryable | Yes. The same request can succeed later without changes. |

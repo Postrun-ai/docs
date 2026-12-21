@@ -1,0 +1,28 @@
+---
+title: "comment_failed"
+description: "The platform did not confirm the change to the comment."
+---
+
+The platform did not confirm the change to the comment.
+
+## When it happens
+
+A request created, changed or deleted a comment on a published post, and the platform returned an error that is not about authorization, about the values sent or about its rate limit. Or the platform did not answer, so the change may or may not have applied. `detail` has the platform's message, and `source` has the platform and its own error code.
+
+## How to resolve
+
+List the comments with `GET /v1/posts/{id}/variants/{variant_id}/comments` to see whether the change applied. Send the request again only if it did not. If you sent an `Idempotency-Key`, use a new key, because the same key returns this error again.
+
+## What your user sees
+
+`display_error` is:
+
+> We couldn't confirm that change. Please check the comments before you try again.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `comment_failed` |
+| Channel | Problem response, HTTP 502 |
+| Retryable | No. Change the request or its content before you send it again. |

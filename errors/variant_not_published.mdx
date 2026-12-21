@@ -1,23 +1,23 @@
 ---
 title: "variant_not_published"
-description: "The variant has no published post to delete or edit."
+description: "The variant has no published post on its platform."
 ---
 
-The variant has no published post to delete or edit.
+The variant has no published post on its platform.
 
 ## When it happens
 
-`POST /v1/posts/{id}/variants/{variant_id}/unpublish` or `PATCH /v1/posts/{id}/variants/{variant_id}` named a variant whose `status` is not `published`. Or the variant is `published` and its `result` is null, because Postrun no longer holds the ID of the post on the platform. An edit also returns this code when the post is no longer on the platform: its `platform_status.state` is `unpublished` or `removed`, or the platform no longer lists it. Nothing changes on the platform.
+`POST /v1/posts/{id}/variants/{variant_id}/unpublish`, `PATCH /v1/posts/{id}/variants/{variant_id}` or an endpoint under `/v1/posts/{id}/variants/{variant_id}/comments` named a variant whose `status` is not `published`. Or the variant is `published` and its `result` is null, because Postrun no longer holds the ID of the post on the platform. An edit or a comments request also returns this code when the post is no longer on the platform: its `platform_status.state` is `unpublished` or `removed`, or the platform no longer lists it. Nothing changes on the platform.
 
 ## How to resolve
 
-Retrieve the post and read the variant's `status` and `platform_status`. Unpublish or edit only a `published` variant whose `result` is not null. To stop a `scheduled` post from publishing, update it with `publish: "draft"` or delete it. To change a draft or scheduled post, update it with `PATCH /v1/posts/{id}`.
+Retrieve the post and read the variant's `status` and `platform_status`. Unpublish, edit or use the comments of only a `published` variant whose `result` is not null. To stop a `scheduled` post from publishing, update it with `publish: "draft"` or delete it. To change a draft or scheduled post, update it with `PATCH /v1/posts/{id}`.
 
 ## What your user sees
 
 `display_error` is:
 
-> This post isn't published, so it can't be changed or removed.
+> This isn't available because the post isn't live on the platform.
 
 ## Reference
 

@@ -7,7 +7,7 @@ The variant has nothing to publish.
 
 ## When it happens
 
-A variant has no content its platform can publish. An X post or thread tweet has no text, media, poll or card. A LinkedIn or Facebook text post has an empty `body`, and a Facebook text post has no link either. An Instagram or TikTok variant has no media, or a YouTube variant has no video. `allowed` names what the variant needs. Reported in `not_publishable` errors and `POST /v1/posts/validate` issues.
+A variant has no content its platform can publish. An X post or thread tweet has no text, media, poll or card. A LinkedIn or Facebook text post has an empty `body`, and a Facebook text post has no link either. An Instagram or TikTok variant has no media, or a YouTube variant has no video. `allowed` names what the variant needs. Reported in `not_publishable` errors, `POST /v1/posts/validate` issues, and the `errors` of `PATCH /v1/posts/{id}/variants/{variant_id}`.
 
 ## How to resolve
 
