@@ -401,6 +401,7 @@
               "errors/tiktok_publish_failed",
               "errors/youtube_long_upload_not_allowed",
               "errors/youtube_playlist_not_found",
+              "errors/youtube_category_not_found",
               "errors/youtube_not_authorized",
               "errors/youtube_daily_limit_reached",
               "errors/youtube_upload_failed",

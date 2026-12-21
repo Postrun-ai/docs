@@ -1,0 +1,28 @@
+---
+title: "youtube_category_not_found"
+description: "The category that the variant names is not one YouTube lets a video use."
+---
+
+The category that the variant names is not one YouTube lets a video use.
+
+## When it happens
+
+A YouTube variant's `settings.category_id` is not among the categories that YouTube lets a video use in the `US` region. Postrun checks this only when the variant has a connection with a channel selected. The issue's `path` is `settings.category_id`, and `got` is the ID. Reported in `not_publishable` errors and `POST /v1/posts/validate` issues. At publish, the code is the variant's `error`.
+
+## How to resolve
+
+Replace `settings.category_id` with an ID from `GET /v1/connections/{id}/youtube/categories` with `region` set to `US`, or remove it. Then send the request again.
+
+## What your user sees
+
+`display_error` is:
+
+> The category you picked isn't available on YouTube. Please choose another.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `youtube_category_not_found` |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |
