@@ -4731,6 +4731,1164 @@
           "expires_at"
         ]
       },
+      "RequestLog": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Request log id."
+          },
+          "source": {
+            "enum": [
+              "api",
+              "dashboard",
+              "mcp",
+              "scheduler"
+            ],
+            "type": "string",
+            "description": "Origin of the action: `api` (your integration), `dashboard` (you), `mcp` (an agent), or `scheduler` (a scheduled job)."
+          },
+          "action": {
+            "type": "string",
+            "description": "Semantic action, e.g. `post.publish`."
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "success",
+              "error"
+            ],
+            "type": "string",
+            "description": "Outcome: `pending` (async result not in yet), `success`, or `error`."
+          },
+          "status_code": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "HTTP status, or null while pending."
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "x",
+                "linkedin",
+                "facebook_page",
+                "instagram",
+                "tiktok",
+                "youtube"
+              ],
+              "type": "string",
+              "description": "Social platform a connection targets."
+            },
+            "description": "Every platform the action targeted (several for a cross-post); empty when it targeted none."
+          },
+          "request_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "HTTP method of the originating request, or null."
+          },
+          "request_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Path of the originating request, or null."
+          },
+          "request_body": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Redacted request payload (never secrets), or null. A payload over 64 KiB is replaced by `{ truncated: true, original_bytes, preview }`."
+          },
+          "response_body": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Redacted response payload, or null. Truncated like `request_body`."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RequestLogError"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The error for a failed action, or null on success. `status: \"error\"` always carries a non-null `error`. A rejected request carries the problem body the caller received (`status`, `code`, `errors[]`). A publish that failed or partially published carries the rollup `{ code, message }` (`post_publish_failed` / `post_partially_published`); the per-target reasons live in `outcome.targets[].error`."
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "draft",
+                      "scheduled",
+                      "publishing",
+                      "partially_published",
+                      "published",
+                      "failed"
+                    ],
+                    "type": "string",
+                    "description": "Rolled-up status of the publish (published | partially_published | failed | …), derived from the targets."
+                  },
+                  "targets": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "variant_id": {
+                          "type": "string"
+                        },
+                        "connection_id": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "The connected account this variant targets. null when no account is attached (none was chosen, or it was disconnected)."
+                        },
+                        "platform": {
+                          "enum": [
+                            "x",
+                            "linkedin",
+                            "facebook_page",
+                            "instagram",
+                            "tiktok",
+                            "youtube"
+                          ],
+                          "type": "string"
+                        },
+                        "status": {
+                          "enum": [
+                            "draft",
+                            "scheduled",
+                            "publishing",
+                            "published",
+                            "failed"
+                          ],
+                          "type": "string"
+                        },
+                        "platform_post_id": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "permalink": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "published_at": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "error": {
+                          "anyOf": [
+                            {
+                              "$ref": "#/components/schemas/PostVariantError"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "warning": {
+                          "$ref": "#/components/schemas/PostVariantError",
+                          "description": "A non-fatal partial-success detail on a published variant (the post is live, but part of it — e.g. a thread continuation — did not complete). Absent on a clean success."
+                        },
+                        "platform_status": {
+                          "$ref": "#/components/schemas/PlatformStatus"
+                        }
+                      },
+                      "required": [
+                        "variant_id",
+                        "connection_id",
+                        "platform",
+                        "status",
+                        "platform_post_id",
+                        "permalink",
+                        "published_at",
+                        "error"
+                      ]
+                    },
+                    "description": "One entry per platform target: its status, live post id, permalink, and typed error."
+                  }
+                },
+                "required": [
+                  "status",
+                  "targets"
+                ],
+                "description": "Per-target breakdown of a publish action: the rolled-up status plus one entry per platform target (live post id, permalink, typed per-target error). Identical vocabulary to the post.completed webhook."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Per-target publish breakdown (see LogOutcome): the rollup status plus one entry per platform target. Present on a publish action (create/update/scheduled publish that ran), null otherwise."
+          },
+          "external_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Platform resource id the action produced (e.g. a post id)."
+          },
+          "idempotency_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Idempotency-Key the caller sent, or null."
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Correlation id for this request."
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "End-to-end latency in milliseconds, or null."
+          },
+          "profile_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Profile the action belongs to, or null."
+          },
+          "connection_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Connected account the action targeted, or null."
+          },
+          "api_key_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "API key that made the call, or that minted the token that made it. null for dashboard and scheduler actions."
+          },
+          "token_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The frontend token that made the call (its `jti` claim), or null when a secret key made it."
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO-8601 creation time."
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO-8601 last-update time."
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "action",
+          "status",
+          "status_code",
+          "platforms",
+          "request_method",
+          "request_path",
+          "error",
+          "outcome",
+          "external_id",
+          "idempotency_key",
+          "request_id",
+          "duration_ms",
+          "profile_id",
+          "connection_id",
+          "api_key_id",
+          "token_id",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "RequestLogError": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "status": {
+                "type": "number"
+              },
+              "code": {
+                "enum": [
+                  "unauthorized",
+                  "forbidden",
+                  "not_found",
+                  "conflict",
+                  "validation_failed",
+                  "unknown_field",
+                  "invalid_value",
+                  "invalid_field",
+                  "rate_limited",
+                  "internal_error",
+                  "idempotency_key_invalid",
+                  "idempotency_key_reused",
+                  "idempotency_request_in_progress",
+                  "account_not_available",
+                  "connection_reauth_required",
+                  "connection_not_pending",
+                  "not_implemented",
+                  "connection_discovery_failed",
+                  "tiktok_creator_info_unavailable",
+                  "tiktok_analytics_unavailable",
+                  "instagram_analytics_unavailable",
+                  "facebook_analytics_unavailable",
+                  "media_processing",
+                  "media_in_use",
+                  "media_unrecoverable",
+                  "media_upload_init_failed",
+                  "media_upload_incomplete",
+                  "media_upload_invalid_parts",
+                  "not_publishable",
+                  "post_not_retryable",
+                  "approval_not_required",
+                  "invalid_connection",
+                  "invalid_connection_platform",
+                  "duplicate_connection",
+                  "invalid_media",
+                  "schedule_in_past",
+                  "profile_scope_invalid",
+                  "media_unprobeable",
+                  "media_too_large",
+                  "media_gif_unsupported",
+                  "media_gif_too_many_frames",
+                  "media_animation_unsupported",
+                  "media_upload_abandoned",
+                  "media_processing_failed",
+                  "media_resolution_too_high",
+                  "media_format_recompressed",
+                  "media_resolution_downscaled",
+                  "video_container_unsupported",
+                  "video_codec_unsupported",
+                  "video_audio_codec_unsupported",
+                  "video_too_large",
+                  "video_too_small",
+                  "video_bitrate_too_high",
+                  "video_dimensions_unsupported",
+                  "video_dimensions_too_large",
+                  "video_fps_unsupported",
+                  "video_fps_too_low",
+                  "video_aspect_unsupported",
+                  "video_duration_too_short",
+                  "video_duration_exceeds_max",
+                  "video_transform_failed",
+                  "media_fetch_failed",
+                  "document_format_unsupported",
+                  "document_too_large",
+                  "document_too_many_pages",
+                  "media_format_indeterminate",
+                  "media_empty",
+                  "media_format_unsupported",
+                  "media_count_invalid",
+                  "body_too_long",
+                  "content_missing",
+                  "content_conflict",
+                  "content_incomplete",
+                  "media_document_unsupported",
+                  "media_document_not_alone",
+                  "media_gif_not_alone",
+                  "media_multiple_videos",
+                  "media_photos_and_video",
+                  "tag_limit_exceeded",
+                  "reel_field_on_non_reel",
+                  "field_placement_invalid",
+                  "title_too_long",
+                  "characters_not_allowed",
+                  "media_not_ready",
+                  "media_failed",
+                  "media_unsupported",
+                  "media_kind_mismatch",
+                  "variant_unparseable",
+                  "publishing_unavailable",
+                  "x_duplicate_content",
+                  "x_not_authorized",
+                  "x_access_not_permitted",
+                  "x_rate_limited",
+                  "x_publish_failed",
+                  "x_media_upload_failed",
+                  "x_thread_incomplete",
+                  "linkedin_duplicate_content",
+                  "linkedin_auth_expired",
+                  "linkedin_permission_denied",
+                  "linkedin_rate_limited",
+                  "linkedin_media_processing",
+                  "linkedin_media_failed",
+                  "linkedin_media_upload_failed",
+                  "linkedin_publish_failed",
+                  "instagram_media_processing",
+                  "instagram_container_expired",
+                  "instagram_container_failed",
+                  "instagram_rate_limited",
+                  "instagram_daily_limit_reached",
+                  "instagram_aspect_ratio_unsupported",
+                  "instagram_media_unsupported",
+                  "instagram_not_authorized",
+                  "instagram_publish_failed",
+                  "instagram_publish_rejected",
+                  "instagram_comment_failed",
+                  "facebook_video_processing",
+                  "facebook_video_failed",
+                  "facebook_rate_limited",
+                  "facebook_duplicate_content",
+                  "facebook_temporarily_blocked",
+                  "facebook_not_authorized",
+                  "facebook_publish_failed",
+                  "facebook_publish_rejected",
+                  "facebook_media_fetch_failed",
+                  "facebook_comment_failed",
+                  "tiktok_privacy_not_allowed",
+                  "tiktok_interaction_not_allowed",
+                  "tiktok_thumbnail_offset_invalid",
+                  "tiktok_duration_exceeds_max",
+                  "tiktok_media_processing",
+                  "tiktok_not_authorized",
+                  "tiktok_rate_limited",
+                  "tiktok_spam_risk",
+                  "tiktok_file_format_invalid",
+                  "tiktok_duration_invalid",
+                  "tiktok_frame_rate_invalid",
+                  "tiktok_resolution_invalid",
+                  "tiktok_media_pull_failed",
+                  "tiktok_server_error",
+                  "tiktok_publish_failed",
+                  "youtube_long_upload_not_allowed",
+                  "youtube_not_authorized",
+                  "youtube_daily_limit_reached",
+                  "youtube_upload_failed",
+                  "youtube_invalid_metadata",
+                  "youtube_upload_unconfirmed",
+                  "youtube_video_rejected",
+                  "youtube_processing_failed",
+                  "youtube_thumbnail_failed",
+                  "post_publish_failed",
+                  "post_partially_published",
+                  "connection_platform_mismatch",
+                  "connection_required",
+                  "connection_pending",
+                  "connection_needs_reauth",
+                  "publish_interrupted",
+                  "publish_outcome_unknown",
+                  "plan_limit_reached",
+                  "billing_required",
+                  "x_link_requires_paid_plan",
+                  "analytics_not_supported",
+                  "analytics_no_data"
+                ],
+                "type": "string"
+              },
+              "display_error": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              },
+              "request_id": {
+                "type": "string"
+              },
+              "source": {
+                "$ref": "#/components/schemas/ErrorSource"
+              },
+              "errors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "display_error": {
+                      "type": "string"
+                    },
+                    "hint": {
+                      "type": "string"
+                    },
+                    "allowed": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "got": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "field",
+                    "code",
+                    "detail",
+                    "display_error"
+                  ]
+                }
+              },
+              "post_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The posts that still use the media asset (drafts, scheduled and published alike). Present only on `media_in_use`: edit or delete these posts, then retry the delete."
+              }
+            },
+            "required": [
+              "type",
+              "title",
+              "status",
+              "code",
+              "display_error"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "enum": [
+                  "unauthorized",
+                  "forbidden",
+                  "not_found",
+                  "conflict",
+                  "validation_failed",
+                  "unknown_field",
+                  "invalid_value",
+                  "invalid_field",
+                  "rate_limited",
+                  "internal_error",
+                  "idempotency_key_invalid",
+                  "idempotency_key_reused",
+                  "idempotency_request_in_progress",
+                  "account_not_available",
+                  "connection_reauth_required",
+                  "connection_not_pending",
+                  "not_implemented",
+                  "connection_discovery_failed",
+                  "tiktok_creator_info_unavailable",
+                  "tiktok_analytics_unavailable",
+                  "instagram_analytics_unavailable",
+                  "facebook_analytics_unavailable",
+                  "media_processing",
+                  "media_in_use",
+                  "media_unrecoverable",
+                  "media_upload_init_failed",
+                  "media_upload_incomplete",
+                  "media_upload_invalid_parts",
+                  "not_publishable",
+                  "post_not_retryable",
+                  "approval_not_required",
+                  "invalid_connection",
+                  "invalid_connection_platform",
+                  "duplicate_connection",
+                  "invalid_media",
+                  "schedule_in_past",
+                  "profile_scope_invalid",
+                  "media_unprobeable",
+                  "media_too_large",
+                  "media_gif_unsupported",
+                  "media_gif_too_many_frames",
+                  "media_animation_unsupported",
+                  "media_upload_abandoned",
+                  "media_processing_failed",
+                  "media_resolution_too_high",
+                  "media_format_recompressed",
+                  "media_resolution_downscaled",
+                  "video_container_unsupported",
+                  "video_codec_unsupported",
+                  "video_audio_codec_unsupported",
+                  "video_too_large",
+                  "video_too_small",
+                  "video_bitrate_too_high",
+                  "video_dimensions_unsupported",
+                  "video_dimensions_too_large",
+                  "video_fps_unsupported",
+                  "video_fps_too_low",
+                  "video_aspect_unsupported",
+                  "video_duration_too_short",
+                  "video_duration_exceeds_max",
+                  "video_transform_failed",
+                  "media_fetch_failed",
+                  "document_format_unsupported",
+                  "document_too_large",
+                  "document_too_many_pages",
+                  "media_format_indeterminate",
+                  "media_empty",
+                  "media_format_unsupported",
+                  "media_count_invalid",
+                  "body_too_long",
+                  "content_missing",
+                  "content_conflict",
+                  "content_incomplete",
+                  "media_document_unsupported",
+                  "media_document_not_alone",
+                  "media_gif_not_alone",
+                  "media_multiple_videos",
+                  "media_photos_and_video",
+                  "tag_limit_exceeded",
+                  "reel_field_on_non_reel",
+                  "field_placement_invalid",
+                  "title_too_long",
+                  "characters_not_allowed",
+                  "media_not_ready",
+                  "media_failed",
+                  "media_unsupported",
+                  "media_kind_mismatch",
+                  "variant_unparseable",
+                  "publishing_unavailable",
+                  "x_duplicate_content",
+                  "x_not_authorized",
+                  "x_access_not_permitted",
+                  "x_rate_limited",
+                  "x_publish_failed",
+                  "x_media_upload_failed",
+                  "x_thread_incomplete",
+                  "linkedin_duplicate_content",
+                  "linkedin_auth_expired",
+                  "linkedin_permission_denied",
+                  "linkedin_rate_limited",
+                  "linkedin_media_processing",
+                  "linkedin_media_failed",
+                  "linkedin_media_upload_failed",
+                  "linkedin_publish_failed",
+                  "instagram_media_processing",
+                  "instagram_container_expired",
+                  "instagram_container_failed",
+                  "instagram_rate_limited",
+                  "instagram_daily_limit_reached",
+                  "instagram_aspect_ratio_unsupported",
+                  "instagram_media_unsupported",
+                  "instagram_not_authorized",
+                  "instagram_publish_failed",
+                  "instagram_publish_rejected",
+                  "instagram_comment_failed",
+                  "facebook_video_processing",
+                  "facebook_video_failed",
+                  "facebook_rate_limited",
+                  "facebook_duplicate_content",
+                  "facebook_temporarily_blocked",
+                  "facebook_not_authorized",
+                  "facebook_publish_failed",
+                  "facebook_publish_rejected",
+                  "facebook_media_fetch_failed",
+                  "facebook_comment_failed",
+                  "tiktok_privacy_not_allowed",
+                  "tiktok_interaction_not_allowed",
+                  "tiktok_thumbnail_offset_invalid",
+                  "tiktok_duration_exceeds_max",
+                  "tiktok_media_processing",
+                  "tiktok_not_authorized",
+                  "tiktok_rate_limited",
+                  "tiktok_spam_risk",
+                  "tiktok_file_format_invalid",
+                  "tiktok_duration_invalid",
+                  "tiktok_frame_rate_invalid",
+                  "tiktok_resolution_invalid",
+                  "tiktok_media_pull_failed",
+                  "tiktok_server_error",
+                  "tiktok_publish_failed",
+                  "youtube_long_upload_not_allowed",
+                  "youtube_not_authorized",
+                  "youtube_daily_limit_reached",
+                  "youtube_upload_failed",
+                  "youtube_invalid_metadata",
+                  "youtube_upload_unconfirmed",
+                  "youtube_video_rejected",
+                  "youtube_processing_failed",
+                  "youtube_thumbnail_failed",
+                  "post_publish_failed",
+                  "post_partially_published",
+                  "connection_platform_mismatch",
+                  "connection_required",
+                  "connection_pending",
+                  "connection_needs_reauth",
+                  "publish_interrupted",
+                  "publish_outcome_unknown",
+                  "plan_limit_reached",
+                  "billing_required",
+                  "x_link_requires_paid_plan",
+                  "analytics_not_supported",
+                  "analytics_no_data"
+                ],
+                "type": "string",
+                "description": "Stable, machine-readable error code from the closed registry."
+              },
+              "message": {
+                "type": "string",
+                "description": "Human-readable, non-sensitive message."
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ]
+          }
+        ]
+      },
+      "RequestLogSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Request log id."
+          },
+          "source": {
+            "enum": [
+              "api",
+              "dashboard",
+              "mcp",
+              "scheduler"
+            ],
+            "type": "string",
+            "description": "Origin of the action: `api` (your integration), `dashboard` (you), `mcp` (an agent), or `scheduler` (a scheduled job)."
+          },
+          "action": {
+            "type": "string",
+            "description": "Semantic action, e.g. `post.publish`."
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "success",
+              "error"
+            ],
+            "type": "string",
+            "description": "Outcome: `pending` (async result not in yet), `success`, or `error`."
+          },
+          "status_code": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "HTTP status, or null while pending."
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "x",
+                "linkedin",
+                "facebook_page",
+                "instagram",
+                "tiktok",
+                "youtube"
+              ],
+              "type": "string",
+              "description": "Social platform a connection targets."
+            },
+            "description": "Every platform the action targeted (several for a cross-post); empty when it targeted none."
+          },
+          "request_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "HTTP method of the originating request, or null."
+          },
+          "request_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Path of the originating request, or null."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RequestLogError"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The error for a failed action, or null on success. `status: \"error\"` always carries a non-null `error`. A rejected request carries the problem body the caller received (`status`, `code`, `errors[]`). A publish that failed or partially published carries the rollup `{ code, message }` (`post_publish_failed` / `post_partially_published`); the per-target reasons live in `outcome.targets[].error`."
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "draft",
+                      "scheduled",
+                      "publishing",
+                      "partially_published",
+                      "published",
+                      "failed"
+                    ],
+                    "type": "string",
+                    "description": "Rolled-up status of the publish (published | partially_published | failed | …), derived from the targets."
+                  },
+                  "targets": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "variant_id": {
+                          "type": "string"
+                        },
+                        "connection_id": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "The connected account this variant targets. null when no account is attached (none was chosen, or it was disconnected)."
+                        },
+                        "platform": {
+                          "enum": [
+                            "x",
+                            "linkedin",
+                            "facebook_page",
+                            "instagram",
+                            "tiktok",
+                            "youtube"
+                          ],
+                          "type": "string"
+                        },
+                        "status": {
+                          "enum": [
+                            "draft",
+                            "scheduled",
+                            "publishing",
+                            "published",
+                            "failed"
+                          ],
+                          "type": "string"
+                        },
+                        "platform_post_id": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "permalink": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "published_at": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "error": {
+                          "anyOf": [
+                            {
+                              "$ref": "#/components/schemas/PostVariantError"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "warning": {
+                          "$ref": "#/components/schemas/PostVariantError",
+                          "description": "A non-fatal partial-success detail on a published variant (the post is live, but part of it — e.g. a thread continuation — did not complete). Absent on a clean success."
+                        },
+                        "platform_status": {
+                          "$ref": "#/components/schemas/PlatformStatus"
+                        }
+                      },
+                      "required": [
+                        "variant_id",
+                        "connection_id",
+                        "platform",
+                        "status",
+                        "platform_post_id",
+                        "permalink",
+                        "published_at",
+                        "error"
+                      ]
+                    },
+                    "description": "One entry per platform target: its status, live post id, permalink, and typed error."
+                  }
+                },
+                "required": [
+                  "status",
+                  "targets"
+                ],
+                "description": "Per-target breakdown of a publish action: the rolled-up status plus one entry per platform target (live post id, permalink, typed per-target error). Identical vocabulary to the post.completed webhook."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Per-target publish breakdown (see LogOutcome): the rollup status plus one entry per platform target. Present on a publish action (create/update/scheduled publish that ran), null otherwise."
+          },
+          "external_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Platform resource id the action produced (e.g. a post id)."
+          },
+          "idempotency_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Idempotency-Key the caller sent, or null."
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Correlation id for this request."
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "End-to-end latency in milliseconds, or null."
+          },
+          "profile_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Profile the action belongs to, or null."
+          },
+          "connection_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Connected account the action targeted, or null."
+          },
+          "api_key_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "API key that made the call, or that minted the token that made it. null for dashboard and scheduler actions."
+          },
+          "token_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The frontend token that made the call (its `jti` claim), or null when a secret key made it."
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO-8601 creation time."
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO-8601 last-update time."
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "action",
+          "status",
+          "status_code",
+          "platforms",
+          "request_method",
+          "request_path",
+          "error",
+          "outcome",
+          "external_id",
+          "idempotency_key",
+          "request_id",
+          "duration_ms",
+          "profile_id",
+          "connection_id",
+          "api_key_id",
+          "token_id",
+          "created_at",
+          "updated_at"
+        ]
+      },
       "MediaKind": {
         "enum": [
           "image",
@@ -40089,7 +41247,7 @@
       "get": {
         "operationId": "logs.list",
         "summary": "List request logs",
-        "description": "**Authentication.** Secret `pr_` API key only — this endpoint cannot be called with a browser token.\n\nLists the API activity for your account — one entry per action, newest first. Filter by profile, connection, platform, status, source, action, or time range.",
+        "description": "**Authentication.** Secret `pr_` API key only — this endpoint cannot be called with a browser token.\n\nLists the API activity for your account — one entry per action, newest first. Filter by profile, connection, platform, status, source, action, or time range. Entries leave out the request and response bodies; retrieve a log to read them.",
         "tags": [
           "Logs"
         ],
@@ -40149,7 +41307,7 @@
                 "youtube"
               ],
               "type": "string",
-              "description": "Only logs targeting this platform."
+              "description": "Only logs targeting this platform (a cross-post matches each of its platforms)."
             },
             "allowEmptyValue": true,
             "allowReserved": true
@@ -40231,547 +41389,7 @@
                     "data": {
                       "type": "array",
                       "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string",
-                            "description": "Request log id."
-                          },
-                          "source": {
-                            "enum": [
-                              "api",
-                              "dashboard",
-                              "mcp",
-                              "scheduler"
-                            ],
-                            "type": "string",
-                            "description": "Origin of the action: `api` (your integration), `dashboard` (you), `mcp` (an agent), or `scheduler` (a scheduled job)."
-                          },
-                          "action": {
-                            "type": "string",
-                            "description": "Semantic action, e.g. `post.publish`."
-                          },
-                          "status": {
-                            "enum": [
-                              "pending",
-                              "success",
-                              "error"
-                            ],
-                            "type": "string",
-                            "description": "Outcome: `pending` (async result not in yet), `success`, or `error`."
-                          },
-                          "status_code": {
-                            "anyOf": [
-                              {
-                                "type": "number"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ],
-                            "description": "HTTP status, or null while pending."
-                          },
-                          "platform": {
-                            "anyOf": [
-                              {
-                                "enum": [
-                                  "x",
-                                  "linkedin",
-                                  "facebook_page",
-                                  "instagram",
-                                  "tiktok",
-                                  "youtube"
-                                ],
-                                "type": "string",
-                                "description": "Social platform a connection targets."
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ],
-                            "description": "Platform the action targeted, or null."
-                          },
-                          "request_method": {
-                            "anyOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ],
-                            "description": "HTTP method of the originating request, or null."
-                          },
-                          "request_path": {
-                            "anyOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ],
-                            "description": "Path of the originating request, or null."
-                          },
-                          "request_body": {
-                            "anyOf": [
-                              {},
-                              {
-                                "type": "null"
-                              }
-                            ],
-                            "description": "Redacted request payload (never secrets), or null."
-                          },
-                          "response_body": {
-                            "anyOf": [
-                              {},
-                              {
-                                "type": "null"
-                              }
-                            ],
-                            "description": "Redacted response payload, or null."
-                          },
-                          "error": {
-                            "anyOf": [
-                              {
-                                "type": "object",
-                                "properties": {
-                                  "code": {
-                                    "enum": [
-                                      "unauthorized",
-                                      "forbidden",
-                                      "not_found",
-                                      "conflict",
-                                      "validation_failed",
-                                      "unknown_field",
-                                      "invalid_value",
-                                      "invalid_field",
-                                      "rate_limited",
-                                      "internal_error",
-                                      "idempotency_key_invalid",
-                                      "idempotency_key_reused",
-                                      "idempotency_request_in_progress",
-                                      "account_not_available",
-                                      "connection_reauth_required",
-                                      "connection_not_pending",
-                                      "not_implemented",
-                                      "connection_discovery_failed",
-                                      "tiktok_creator_info_unavailable",
-                                      "tiktok_analytics_unavailable",
-                                      "instagram_analytics_unavailable",
-                                      "facebook_analytics_unavailable",
-                                      "media_processing",
-                                      "media_in_use",
-                                      "media_unrecoverable",
-                                      "media_upload_init_failed",
-                                      "media_upload_incomplete",
-                                      "media_upload_invalid_parts",
-                                      "not_publishable",
-                                      "post_not_retryable",
-                                      "approval_not_required",
-                                      "invalid_connection",
-                                      "invalid_connection_platform",
-                                      "duplicate_connection",
-                                      "invalid_media",
-                                      "schedule_in_past",
-                                      "profile_scope_invalid",
-                                      "media_unprobeable",
-                                      "media_too_large",
-                                      "media_gif_unsupported",
-                                      "media_gif_too_many_frames",
-                                      "media_animation_unsupported",
-                                      "media_upload_abandoned",
-                                      "media_processing_failed",
-                                      "media_resolution_too_high",
-                                      "media_format_recompressed",
-                                      "media_resolution_downscaled",
-                                      "video_container_unsupported",
-                                      "video_codec_unsupported",
-                                      "video_audio_codec_unsupported",
-                                      "video_too_large",
-                                      "video_too_small",
-                                      "video_bitrate_too_high",
-                                      "video_dimensions_unsupported",
-                                      "video_dimensions_too_large",
-                                      "video_fps_unsupported",
-                                      "video_fps_too_low",
-                                      "video_aspect_unsupported",
-                                      "video_duration_too_short",
-                                      "video_duration_exceeds_max",
-                                      "video_transform_failed",
-                                      "media_fetch_failed",
-                                      "document_format_unsupported",
-                                      "document_too_large",
-                                      "document_too_many_pages",
-                                      "media_format_indeterminate",
-                                      "media_empty",
-                                      "media_format_unsupported",
-                                      "media_count_invalid",
-                                      "body_too_long",
-                                      "content_missing",
-                                      "content_conflict",
-                                      "content_incomplete",
-                                      "media_document_unsupported",
-                                      "media_document_not_alone",
-                                      "media_gif_not_alone",
-                                      "media_multiple_videos",
-                                      "media_photos_and_video",
-                                      "tag_limit_exceeded",
-                                      "reel_field_on_non_reel",
-                                      "field_placement_invalid",
-                                      "title_too_long",
-                                      "characters_not_allowed",
-                                      "media_not_ready",
-                                      "media_failed",
-                                      "media_unsupported",
-                                      "media_kind_mismatch",
-                                      "variant_unparseable",
-                                      "publishing_unavailable",
-                                      "x_duplicate_content",
-                                      "x_not_authorized",
-                                      "x_access_not_permitted",
-                                      "x_rate_limited",
-                                      "x_publish_failed",
-                                      "x_media_upload_failed",
-                                      "x_thread_incomplete",
-                                      "linkedin_duplicate_content",
-                                      "linkedin_auth_expired",
-                                      "linkedin_permission_denied",
-                                      "linkedin_rate_limited",
-                                      "linkedin_media_processing",
-                                      "linkedin_media_failed",
-                                      "linkedin_media_upload_failed",
-                                      "linkedin_publish_failed",
-                                      "instagram_media_processing",
-                                      "instagram_container_expired",
-                                      "instagram_container_failed",
-                                      "instagram_rate_limited",
-                                      "instagram_daily_limit_reached",
-                                      "instagram_aspect_ratio_unsupported",
-                                      "instagram_media_unsupported",
-                                      "instagram_not_authorized",
-                                      "instagram_publish_failed",
-                                      "instagram_publish_rejected",
-                                      "instagram_comment_failed",
-                                      "facebook_video_processing",
-                                      "facebook_video_failed",
-                                      "facebook_rate_limited",
-                                      "facebook_duplicate_content",
-                                      "facebook_temporarily_blocked",
-                                      "facebook_not_authorized",
-                                      "facebook_publish_failed",
-                                      "facebook_publish_rejected",
-                                      "facebook_media_fetch_failed",
-                                      "facebook_comment_failed",
-                                      "tiktok_privacy_not_allowed",
-                                      "tiktok_interaction_not_allowed",
-                                      "tiktok_thumbnail_offset_invalid",
-                                      "tiktok_duration_exceeds_max",
-                                      "tiktok_media_processing",
-                                      "tiktok_not_authorized",
-                                      "tiktok_rate_limited",
-                                      "tiktok_spam_risk",
-                                      "tiktok_file_format_invalid",
-                                      "tiktok_duration_invalid",
-                                      "tiktok_frame_rate_invalid",
-                                      "tiktok_resolution_invalid",
-                                      "tiktok_media_pull_failed",
-                                      "tiktok_server_error",
-                                      "tiktok_publish_failed",
-                                      "youtube_long_upload_not_allowed",
-                                      "youtube_not_authorized",
-                                      "youtube_daily_limit_reached",
-                                      "youtube_upload_failed",
-                                      "youtube_invalid_metadata",
-                                      "youtube_upload_unconfirmed",
-                                      "youtube_video_rejected",
-                                      "youtube_processing_failed",
-                                      "youtube_thumbnail_failed",
-                                      "post_publish_failed",
-                                      "post_partially_published",
-                                      "connection_platform_mismatch",
-                                      "connection_required",
-                                      "connection_pending",
-                                      "connection_needs_reauth",
-                                      "publish_interrupted",
-                                      "publish_outcome_unknown",
-                                      "plan_limit_reached",
-                                      "billing_required",
-                                      "x_link_requires_paid_plan",
-                                      "analytics_not_supported",
-                                      "analytics_no_data"
-                                    ],
-                                    "type": "string",
-                                    "description": "Stable, machine-readable error code from the closed registry."
-                                  },
-                                  "message": {
-                                    "type": "string",
-                                    "description": "Human-readable, non-sensitive message."
-                                  }
-                                },
-                                "required": [
-                                  "code",
-                                  "message"
-                                ]
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ],
-                            "description": "Typed error `{ code, message }` for a failed action, or null on success. `status: \"error\"` always carries a non-null `error`. For a publish that failed/partially-published it is the rollup summary (`post_publish_failed` / `post_partially_published`), distinct from any single target — the per-target reasons live in `outcome.targets[].error`."
-                          },
-                          "outcome": {
-                            "anyOf": [
-                              {
-                                "type": "object",
-                                "properties": {
-                                  "status": {
-                                    "enum": [
-                                      "draft",
-                                      "scheduled",
-                                      "publishing",
-                                      "partially_published",
-                                      "published",
-                                      "failed"
-                                    ],
-                                    "type": "string",
-                                    "description": "Rolled-up status of the publish (published | partially_published | failed | …), derived from the targets."
-                                  },
-                                  "targets": {
-                                    "type": "array",
-                                    "items": {
-                                      "type": "object",
-                                      "properties": {
-                                        "variant_id": {
-                                          "type": "string"
-                                        },
-                                        "connection_id": {
-                                          "anyOf": [
-                                            {
-                                              "type": "string"
-                                            },
-                                            {
-                                              "type": "null"
-                                            }
-                                          ],
-                                          "description": "The connected account this variant targets. null when no account is attached (none was chosen, or it was disconnected)."
-                                        },
-                                        "platform": {
-                                          "enum": [
-                                            "x",
-                                            "linkedin",
-                                            "facebook_page",
-                                            "instagram",
-                                            "tiktok",
-                                            "youtube"
-                                          ],
-                                          "type": "string"
-                                        },
-                                        "status": {
-                                          "enum": [
-                                            "draft",
-                                            "scheduled",
-                                            "publishing",
-                                            "published",
-                                            "failed"
-                                          ],
-                                          "type": "string"
-                                        },
-                                        "platform_post_id": {
-                                          "anyOf": [
-                                            {
-                                              "type": "string"
-                                            },
-                                            {
-                                              "type": "null"
-                                            }
-                                          ]
-                                        },
-                                        "permalink": {
-                                          "anyOf": [
-                                            {
-                                              "type": "string"
-                                            },
-                                            {
-                                              "type": "null"
-                                            }
-                                          ]
-                                        },
-                                        "published_at": {
-                                          "anyOf": [
-                                            {
-                                              "type": "string"
-                                            },
-                                            {
-                                              "type": "null"
-                                            }
-                                          ]
-                                        },
-                                        "error": {
-                                          "anyOf": [
-                                            {
-                                              "$ref": "#/components/schemas/PostVariantError"
-                                            },
-                                            {
-                                              "type": "null"
-                                            }
-                                          ]
-                                        },
-                                        "warning": {
-                                          "$ref": "#/components/schemas/PostVariantError",
-                                          "description": "A non-fatal partial-success detail on a published variant (the post is live, but part of it — e.g. a thread continuation — did not complete). Absent on a clean success."
-                                        },
-                                        "platform_status": {
-                                          "$ref": "#/components/schemas/PlatformStatus"
-                                        }
-                                      },
-                                      "required": [
-                                        "variant_id",
-                                        "connection_id",
-                                        "platform",
-                                        "status",
-                                        "platform_post_id",
-                                        "permalink",
-                                        "published_at",
-                                        "error"
-                                      ]
-                                    },
-                                    "description": "One entry per platform target: its status, live post id, permalink, and typed error."
-                                  }
-                                },
-                                "required": [
-                                  "status",
-                                  "targets"
-                                ],
-                                "description": "Per-target breakdown of a publish action: the rolled-up status plus one entry per platform target (live post id, permalink, typed per-target error). Identical vocabulary to the post.completed webhook."
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ],
-                            "description": "Per-target publish breakdown (see LogOutcome): the rollup status plus one entry per platform target. Present on a publish action (create/update/scheduled publish that ran), null otherwise."
-                          },
-                          "external_id": {
-                            "anyOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ],
-                            "description": "Platform resource id the action produced (e.g. a post id)."
-                          },
-                          "idempotency_key": {
-                            "anyOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ],
-                            "description": "Idempotency-Key the caller sent, or null."
-                          },
-                          "request_id": {
-                            "anyOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ],
-                            "description": "Correlation id for this request."
-                          },
-                          "duration_ms": {
-                            "anyOf": [
-                              {
-                                "type": "number"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ],
-                            "description": "End-to-end latency in milliseconds, or null."
-                          },
-                          "profile_id": {
-                            "anyOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ],
-                            "description": "Profile the action belongs to, or null."
-                          },
-                          "connection_id": {
-                            "anyOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ],
-                            "description": "Connected account the action targeted, or null."
-                          },
-                          "api_key_id": {
-                            "anyOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ],
-                            "description": "API key that made the call, or null."
-                          },
-                          "created_at": {
-                            "anyOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ],
-                            "description": "ISO-8601 creation time."
-                          },
-                          "updated_at": {
-                            "anyOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "null"
-                              }
-                            ],
-                            "description": "ISO-8601 last-update time."
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "source",
-                          "action",
-                          "status",
-                          "status_code",
-                          "platform",
-                          "request_method",
-                          "request_path",
-                          "error",
-                          "outcome",
-                          "external_id",
-                          "idempotency_key",
-                          "request_id",
-                          "duration_ms",
-                          "profile_id",
-                          "connection_id",
-                          "api_key_id",
-                          "created_at",
-                          "updated_at"
-                        ]
+                        "$ref": "#/components/schemas/RequestLogSummary"
                       },
                       "description": "The items on this page."
                     },
@@ -40812,11 +41430,11 @@
                           "action": "Example action",
                           "status": "pending",
                           "status_code": 42,
-                          "platform": "x",
+                          "platforms": [
+                            "x"
+                          ],
                           "request_method": "Example request method",
                           "request_path": "Example request path",
-                          "request_body": null,
-                          "response_body": null,
                           "error": null,
                           "outcome": {
                             "status": "draft",
@@ -40859,6 +41477,7 @@
                           "profile_id": "prof_01h455vb4pex5vsknk084sn02q",
                           "connection_id": "conn_01h455vb4pex5vsknk084sn02q",
                           "api_key_id": "key_01h455vb4pex5vsknk084sn02q",
+                          "token_id": "Example token id",
                           "created_at": "2026-06-16T14:32:08Z",
                           "updated_at": "2026-06-16T14:32:08Z"
                         }
@@ -41699,547 +42318,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "description": "Request log id."
-                    },
-                    "source": {
-                      "enum": [
-                        "api",
-                        "dashboard",
-                        "mcp",
-                        "scheduler"
-                      ],
-                      "type": "string",
-                      "description": "Origin of the action: `api` (your integration), `dashboard` (you), `mcp` (an agent), or `scheduler` (a scheduled job)."
-                    },
-                    "action": {
-                      "type": "string",
-                      "description": "Semantic action, e.g. `post.publish`."
-                    },
-                    "status": {
-                      "enum": [
-                        "pending",
-                        "success",
-                        "error"
-                      ],
-                      "type": "string",
-                      "description": "Outcome: `pending` (async result not in yet), `success`, or `error`."
-                    },
-                    "status_code": {
-                      "anyOf": [
-                        {
-                          "type": "number"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "HTTP status, or null while pending."
-                    },
-                    "platform": {
-                      "anyOf": [
-                        {
-                          "enum": [
-                            "x",
-                            "linkedin",
-                            "facebook_page",
-                            "instagram",
-                            "tiktok",
-                            "youtube"
-                          ],
-                          "type": "string",
-                          "description": "Social platform a connection targets."
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "Platform the action targeted, or null."
-                    },
-                    "request_method": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "HTTP method of the originating request, or null."
-                    },
-                    "request_path": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "Path of the originating request, or null."
-                    },
-                    "request_body": {
-                      "anyOf": [
-                        {},
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "Redacted request payload (never secrets), or null."
-                    },
-                    "response_body": {
-                      "anyOf": [
-                        {},
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "Redacted response payload, or null."
-                    },
-                    "error": {
-                      "anyOf": [
-                        {
-                          "type": "object",
-                          "properties": {
-                            "code": {
-                              "enum": [
-                                "unauthorized",
-                                "forbidden",
-                                "not_found",
-                                "conflict",
-                                "validation_failed",
-                                "unknown_field",
-                                "invalid_value",
-                                "invalid_field",
-                                "rate_limited",
-                                "internal_error",
-                                "idempotency_key_invalid",
-                                "idempotency_key_reused",
-                                "idempotency_request_in_progress",
-                                "account_not_available",
-                                "connection_reauth_required",
-                                "connection_not_pending",
-                                "not_implemented",
-                                "connection_discovery_failed",
-                                "tiktok_creator_info_unavailable",
-                                "tiktok_analytics_unavailable",
-                                "instagram_analytics_unavailable",
-                                "facebook_analytics_unavailable",
-                                "media_processing",
-                                "media_in_use",
-                                "media_unrecoverable",
-                                "media_upload_init_failed",
-                                "media_upload_incomplete",
-                                "media_upload_invalid_parts",
-                                "not_publishable",
-                                "post_not_retryable",
-                                "approval_not_required",
-                                "invalid_connection",
-                                "invalid_connection_platform",
-                                "duplicate_connection",
-                                "invalid_media",
-                                "schedule_in_past",
-                                "profile_scope_invalid",
-                                "media_unprobeable",
-                                "media_too_large",
-                                "media_gif_unsupported",
-                                "media_gif_too_many_frames",
-                                "media_animation_unsupported",
-                                "media_upload_abandoned",
-                                "media_processing_failed",
-                                "media_resolution_too_high",
-                                "media_format_recompressed",
-                                "media_resolution_downscaled",
-                                "video_container_unsupported",
-                                "video_codec_unsupported",
-                                "video_audio_codec_unsupported",
-                                "video_too_large",
-                                "video_too_small",
-                                "video_bitrate_too_high",
-                                "video_dimensions_unsupported",
-                                "video_dimensions_too_large",
-                                "video_fps_unsupported",
-                                "video_fps_too_low",
-                                "video_aspect_unsupported",
-                                "video_duration_too_short",
-                                "video_duration_exceeds_max",
-                                "video_transform_failed",
-                                "media_fetch_failed",
-                                "document_format_unsupported",
-                                "document_too_large",
-                                "document_too_many_pages",
-                                "media_format_indeterminate",
-                                "media_empty",
-                                "media_format_unsupported",
-                                "media_count_invalid",
-                                "body_too_long",
-                                "content_missing",
-                                "content_conflict",
-                                "content_incomplete",
-                                "media_document_unsupported",
-                                "media_document_not_alone",
-                                "media_gif_not_alone",
-                                "media_multiple_videos",
-                                "media_photos_and_video",
-                                "tag_limit_exceeded",
-                                "reel_field_on_non_reel",
-                                "field_placement_invalid",
-                                "title_too_long",
-                                "characters_not_allowed",
-                                "media_not_ready",
-                                "media_failed",
-                                "media_unsupported",
-                                "media_kind_mismatch",
-                                "variant_unparseable",
-                                "publishing_unavailable",
-                                "x_duplicate_content",
-                                "x_not_authorized",
-                                "x_access_not_permitted",
-                                "x_rate_limited",
-                                "x_publish_failed",
-                                "x_media_upload_failed",
-                                "x_thread_incomplete",
-                                "linkedin_duplicate_content",
-                                "linkedin_auth_expired",
-                                "linkedin_permission_denied",
-                                "linkedin_rate_limited",
-                                "linkedin_media_processing",
-                                "linkedin_media_failed",
-                                "linkedin_media_upload_failed",
-                                "linkedin_publish_failed",
-                                "instagram_media_processing",
-                                "instagram_container_expired",
-                                "instagram_container_failed",
-                                "instagram_rate_limited",
-                                "instagram_daily_limit_reached",
-                                "instagram_aspect_ratio_unsupported",
-                                "instagram_media_unsupported",
-                                "instagram_not_authorized",
-                                "instagram_publish_failed",
-                                "instagram_publish_rejected",
-                                "instagram_comment_failed",
-                                "facebook_video_processing",
-                                "facebook_video_failed",
-                                "facebook_rate_limited",
-                                "facebook_duplicate_content",
-                                "facebook_temporarily_blocked",
-                                "facebook_not_authorized",
-                                "facebook_publish_failed",
-                                "facebook_publish_rejected",
-                                "facebook_media_fetch_failed",
-                                "facebook_comment_failed",
-                                "tiktok_privacy_not_allowed",
-                                "tiktok_interaction_not_allowed",
-                                "tiktok_thumbnail_offset_invalid",
-                                "tiktok_duration_exceeds_max",
-                                "tiktok_media_processing",
-                                "tiktok_not_authorized",
-                                "tiktok_rate_limited",
-                                "tiktok_spam_risk",
-                                "tiktok_file_format_invalid",
-                                "tiktok_duration_invalid",
-                                "tiktok_frame_rate_invalid",
-                                "tiktok_resolution_invalid",
-                                "tiktok_media_pull_failed",
-                                "tiktok_server_error",
-                                "tiktok_publish_failed",
-                                "youtube_long_upload_not_allowed",
-                                "youtube_not_authorized",
-                                "youtube_daily_limit_reached",
-                                "youtube_upload_failed",
-                                "youtube_invalid_metadata",
-                                "youtube_upload_unconfirmed",
-                                "youtube_video_rejected",
-                                "youtube_processing_failed",
-                                "youtube_thumbnail_failed",
-                                "post_publish_failed",
-                                "post_partially_published",
-                                "connection_platform_mismatch",
-                                "connection_required",
-                                "connection_pending",
-                                "connection_needs_reauth",
-                                "publish_interrupted",
-                                "publish_outcome_unknown",
-                                "plan_limit_reached",
-                                "billing_required",
-                                "x_link_requires_paid_plan",
-                                "analytics_not_supported",
-                                "analytics_no_data"
-                              ],
-                              "type": "string",
-                              "description": "Stable, machine-readable error code from the closed registry."
-                            },
-                            "message": {
-                              "type": "string",
-                              "description": "Human-readable, non-sensitive message."
-                            }
-                          },
-                          "required": [
-                            "code",
-                            "message"
-                          ]
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "Typed error `{ code, message }` for a failed action, or null on success. `status: \"error\"` always carries a non-null `error`. For a publish that failed/partially-published it is the rollup summary (`post_publish_failed` / `post_partially_published`), distinct from any single target — the per-target reasons live in `outcome.targets[].error`."
-                    },
-                    "outcome": {
-                      "anyOf": [
-                        {
-                          "type": "object",
-                          "properties": {
-                            "status": {
-                              "enum": [
-                                "draft",
-                                "scheduled",
-                                "publishing",
-                                "partially_published",
-                                "published",
-                                "failed"
-                              ],
-                              "type": "string",
-                              "description": "Rolled-up status of the publish (published | partially_published | failed | …), derived from the targets."
-                            },
-                            "targets": {
-                              "type": "array",
-                              "items": {
-                                "type": "object",
-                                "properties": {
-                                  "variant_id": {
-                                    "type": "string"
-                                  },
-                                  "connection_id": {
-                                    "anyOf": [
-                                      {
-                                        "type": "string"
-                                      },
-                                      {
-                                        "type": "null"
-                                      }
-                                    ],
-                                    "description": "The connected account this variant targets. null when no account is attached (none was chosen, or it was disconnected)."
-                                  },
-                                  "platform": {
-                                    "enum": [
-                                      "x",
-                                      "linkedin",
-                                      "facebook_page",
-                                      "instagram",
-                                      "tiktok",
-                                      "youtube"
-                                    ],
-                                    "type": "string"
-                                  },
-                                  "status": {
-                                    "enum": [
-                                      "draft",
-                                      "scheduled",
-                                      "publishing",
-                                      "published",
-                                      "failed"
-                                    ],
-                                    "type": "string"
-                                  },
-                                  "platform_post_id": {
-                                    "anyOf": [
-                                      {
-                                        "type": "string"
-                                      },
-                                      {
-                                        "type": "null"
-                                      }
-                                    ]
-                                  },
-                                  "permalink": {
-                                    "anyOf": [
-                                      {
-                                        "type": "string"
-                                      },
-                                      {
-                                        "type": "null"
-                                      }
-                                    ]
-                                  },
-                                  "published_at": {
-                                    "anyOf": [
-                                      {
-                                        "type": "string"
-                                      },
-                                      {
-                                        "type": "null"
-                                      }
-                                    ]
-                                  },
-                                  "error": {
-                                    "anyOf": [
-                                      {
-                                        "$ref": "#/components/schemas/PostVariantError"
-                                      },
-                                      {
-                                        "type": "null"
-                                      }
-                                    ]
-                                  },
-                                  "warning": {
-                                    "$ref": "#/components/schemas/PostVariantError",
-                                    "description": "A non-fatal partial-success detail on a published variant (the post is live, but part of it — e.g. a thread continuation — did not complete). Absent on a clean success."
-                                  },
-                                  "platform_status": {
-                                    "$ref": "#/components/schemas/PlatformStatus"
-                                  }
-                                },
-                                "required": [
-                                  "variant_id",
-                                  "connection_id",
-                                  "platform",
-                                  "status",
-                                  "platform_post_id",
-                                  "permalink",
-                                  "published_at",
-                                  "error"
-                                ]
-                              },
-                              "description": "One entry per platform target: its status, live post id, permalink, and typed error."
-                            }
-                          },
-                          "required": [
-                            "status",
-                            "targets"
-                          ],
-                          "description": "Per-target breakdown of a publish action: the rolled-up status plus one entry per platform target (live post id, permalink, typed per-target error). Identical vocabulary to the post.completed webhook."
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "Per-target publish breakdown (see LogOutcome): the rollup status plus one entry per platform target. Present on a publish action (create/update/scheduled publish that ran), null otherwise."
-                    },
-                    "external_id": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "Platform resource id the action produced (e.g. a post id)."
-                    },
-                    "idempotency_key": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "Idempotency-Key the caller sent, or null."
-                    },
-                    "request_id": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "Correlation id for this request."
-                    },
-                    "duration_ms": {
-                      "anyOf": [
-                        {
-                          "type": "number"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "End-to-end latency in milliseconds, or null."
-                    },
-                    "profile_id": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "Profile the action belongs to, or null."
-                    },
-                    "connection_id": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "Connected account the action targeted, or null."
-                    },
-                    "api_key_id": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "API key that made the call, or null."
-                    },
-                    "created_at": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "ISO-8601 creation time."
-                    },
-                    "updated_at": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "ISO-8601 last-update time."
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "source",
-                    "action",
-                    "status",
-                    "status_code",
-                    "platform",
-                    "request_method",
-                    "request_path",
-                    "error",
-                    "outcome",
-                    "external_id",
-                    "idempotency_key",
-                    "request_id",
-                    "duration_ms",
-                    "profile_id",
-                    "connection_id",
-                    "api_key_id",
-                    "created_at",
-                    "updated_at"
-                  ]
+                  "$ref": "#/components/schemas/RequestLog"
                 },
                 "examples": {
                   "example": {
@@ -42249,7 +42328,9 @@
                       "action": "Example action",
                       "status": "pending",
                       "status_code": 42,
-                      "platform": "x",
+                      "platforms": [
+                        "x"
+                      ],
                       "request_method": "Example request method",
                       "request_path": "Example request path",
                       "request_body": null,
@@ -42296,6 +42377,7 @@
                       "profile_id": "prof_01h455vb4pex5vsknk084sn02q",
                       "connection_id": "conn_01h455vb4pex5vsknk084sn02q",
                       "api_key_id": "key_01h455vb4pex5vsknk084sn02q",
+                      "token_id": "Example token id",
                       "created_at": "2026-06-16T14:32:08Z",
                       "updated_at": "2026-06-16T14:32:08Z"
                     }
