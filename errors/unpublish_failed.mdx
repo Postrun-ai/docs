@@ -1,0 +1,28 @@
+---
+title: "unpublish_failed"
+description: "The platform did not delete the published post."
+---
+
+The platform did not delete the published post.
+
+## When it happens
+
+`POST /v1/posts/{id}/variants/{variant_id}/unpublish` asked the platform to delete the published post, and the platform returned an error that is not about authorization. `detail` has the platform's message, and `source` has the platform and its own error code. The variant is unchanged.
+
+## How to resolve
+
+Send the request again after a short wait. If it keeps failing, check the post on the platform, and ask your user to reconnect the platform account.
+
+## What your user sees
+
+`display_error` is:
+
+> We couldn't remove this post right now. Please try again.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `unpublish_failed` |
+| Channel | Problem response, HTTP 502 |
+| Retryable | Yes. The same request can succeed later without changes. |

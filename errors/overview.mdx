@@ -32,7 +32,7 @@ An error arrives in one of two ways. Both use the same codes.
 | [`account_not_available`](/errors/account_not_available) | 422 | No | The platform account cannot be selected on this connection. |
 | [`connection_reauth_required`](/errors/connection_reauth_required) | 409 | Yes | The connection must be reconnected. |
 | [`connection_not_pending`](/errors/connection_not_pending) | 409 | No | The connection already has a platform account selected. |
-| [`not_implemented`](/errors/not_implemented) | 501 | No | The endpoint does not support the connection's platform. |
+| [`not_implemented`](/errors/not_implemented) | 501 | No | The endpoint does not support the platform of the connection or variant. |
 | [`connection_discovery_failed`](/errors/connection_discovery_failed) | 502 | Yes | The platform did not return the connection's accounts. |
 | [`tiktok_creator_info_unavailable`](/errors/tiktok_creator_info_unavailable) | 502 | Yes | TikTok did not return the account's creator info. |
 | [`tiktok_analytics_unavailable`](/errors/tiktok_analytics_unavailable) | 502 | Yes | TikTok did not return the requested analytics. |
@@ -49,6 +49,8 @@ An error arrives in one of two ways. Both use the same codes.
 | [`media_upload_invalid_parts`](/errors/media_upload_invalid_parts) | 422 | No | The uploaded parts do not form a complete file. |
 | [`not_publishable`](/errors/not_publishable) | 422 | No | One or more variants are not ready to publish. |
 | [`post_not_retryable`](/errors/post_not_retryable) | 409 | No | The post has no failed variant that can be sent again unchanged. |
+| [`variant_not_published`](/errors/variant_not_published) | 409 | No | The variant has no published post to delete. |
+| [`unpublish_failed`](/errors/unpublish_failed) | 502 | Yes | The platform did not delete the published post. |
 | [`approval_not_required`](/errors/approval_not_required) | 409 | No | The post does not require approval. |
 | [`invalid_connection`](/errors/invalid_connection) | 422 | No | A variant uses a connection that is not in the post's profile. |
 | [`invalid_connection_platform`](/errors/invalid_connection_platform) | 422 | No | A variant's connection is on a different platform than the variant. |
@@ -169,6 +171,7 @@ An error arrives in one of two ways. Both use the same codes.
 | [`tiktok_server_error`](/errors/tiktok_server_error) | 200 | Yes | TikTok reported a temporary error while it processed the post. |
 | [`tiktok_publish_failed`](/errors/tiktok_publish_failed) | 200 | No | The publish to TikTok failed, and the post may be live. |
 | [`youtube_long_upload_not_allowed`](/errors/youtube_long_upload_not_allowed) | 200 | Yes | The YouTube channel cannot upload videos longer than 15 minutes. |
+| [`youtube_playlist_not_found`](/errors/youtube_playlist_not_found) | 200 | No | A playlist that the variant names is not on the YouTube channel. |
 | [`youtube_not_authorized`](/errors/youtube_not_authorized) | 200 | Yes | The YouTube authorization is invalid or lacks a permission. |
 | [`youtube_daily_limit_reached`](/errors/youtube_daily_limit_reached) | 200 | Yes | YouTube refused the upload because a daily upload limit was reached. |
 | [`youtube_upload_failed`](/errors/youtube_upload_failed) | 200 | Yes | The upload ended before YouTube created a video. |
@@ -177,6 +180,8 @@ An error arrives in one of two ways. Both use the same codes.
 | [`youtube_video_rejected`](/errors/youtube_video_rejected) | 200 | No | YouTube rejected the uploaded video. |
 | [`youtube_processing_failed`](/errors/youtube_processing_failed) | 200 | No | YouTube could not process the uploaded video. |
 | [`youtube_thumbnail_failed`](/errors/youtube_thumbnail_failed) | 200 | No | The video published, but its custom thumbnail did not. |
+| [`youtube_comment_failed`](/errors/youtube_comment_failed) | 200 | No | The video published, but its first comment did not. |
+| [`youtube_playlist_failed`](/errors/youtube_playlist_failed) | 200 | No | The video published, but YouTube did not add it to a playlist. |
 | [`post_publish_failed`](/errors/post_publish_failed) | 200 | No | Every variant of the post failed to publish. |
 | [`post_partially_published`](/errors/post_partially_published) | 200 | No | Some variants of the post published and others failed. |
 | [`connection_platform_mismatch`](/errors/connection_platform_mismatch) | 200 | No | The variant's connection is on a different platform than the variant. |

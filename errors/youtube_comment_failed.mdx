@@ -1,0 +1,28 @@
+---
+title: "youtube_comment_failed"
+description: "The video published, but its first comment did not."
+---
+
+The video published, but its first comment did not.
+
+## When it happens
+
+The YouTube video published, and its `first_comment` failed to post. The variant stays `published`, and this code is one of its `warnings`. `message` gives YouTube's reason. If Postrun failed unexpectedly after the video published, `message` is generic.
+
+## How to resolve
+
+If `message` is generic, check the video for the comment first. Post the comment yourself on the video. Postrun does not send a `published` variant again.
+
+## What your user sees
+
+`display_error` is:
+
+> Your video is live, but its first comment didn't post.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `youtube_comment_failed` |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

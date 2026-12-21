@@ -1,0 +1,28 @@
+---
+title: "variant_not_published"
+description: "The variant has no published post to delete."
+---
+
+The variant has no published post to delete.
+
+## When it happens
+
+`POST /v1/posts/{id}/variants/{variant_id}/unpublish` named a variant whose `status` is not `published`. Or the variant is `published` and its `result` is null, because Postrun no longer holds the ID of the post on the platform. Nothing is sent to the platform.
+
+## How to resolve
+
+Retrieve the post and read the variant's `status`. Unpublish only a `published` variant whose `result` is not null. To stop a `scheduled` post from publishing, update it with `publish: "draft"` or delete it.
+
+## What your user sees
+
+`display_error` is:
+
+> This post isn't published, so there's nothing to remove.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `variant_not_published` |
+| Channel | Problem response, HTTP 409 |
+| Retryable | No. Change the request or its content before you send it again. |
