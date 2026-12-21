@@ -7,7 +7,7 @@ The post has no failed variant that is safe to publish again.
 
 ## When it happens
 
-`POST /v1/posts/{id}/retry` found no variant it can re-send: none failed, every failed variant has no connection (`connection_id: null`), or every failure has `error.retryable: false` — the post must change first (e.g. `youtube_invalid_metadata`), or a re-send could post it twice or harm the account (`x_publish_failed`, `tiktok_spam_risk`, …).
+`POST /v1/posts/{id}/retry` found no variant it can re-send: none failed, every failed variant has no connection (`connection_id: null`), or every failure has `error.retryable: false` — the post must change first (e.g. `youtube_invalid_metadata`), or a re-send could post it twice or harm the account (`x_publish_failed`, `tiktok_spam_risk`, …). A `PATCH /v1/posts/{id}` that publishes or schedules the post without new `variants` returns it too when every variant is a failure with `error.retryable: false`.
 
 ## How to resolve
 

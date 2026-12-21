@@ -7,11 +7,11 @@ The thread was only partially posted to X.
 
 ## When it happens
 
-The first tweet published, but a later tweet in the thread failed even after retries, so the thread stopped. The variant is still `published` (the first tweet is live). This comes back as the variant’s `warning`, which says which tweet failed and how many of the thread’s tweets posted. Never returned as an HTTP error.
+The first tweet published, but a later tweet in the thread failed, so the thread stopped. The variant is still `published` (the first tweet is live). This comes back as the variant’s `warning`. Its message lists the live tweet ids and says whether the failed tweet may also have posted. Never returned as an HTTP error.
 
 ## How to resolve
 
-The posted tweets are live and are not re-sent (republishing a `published` variant is skipped, so the first tweet is never duplicated). Post the missing tweets yourself as replies to the last live one. Read the forwarded message for which tweet failed. Show your user: "Only part of your thread posted — please add the rest as replies."
+The posted tweets are live and are not re-sent (republishing a `published` variant is skipped, so the first tweet is never duplicated). If the message says the failed tweet may have posted, check the X account for it first. Then post the missing tweets yourself as replies to the last live one. Show your user: "Only part of your thread posted — please add the rest as replies."
 
 ## Reference
 
