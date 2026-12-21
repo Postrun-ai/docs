@@ -1,0 +1,28 @@
+---
+title: "youtube_analytics_unavailable"
+description: "YouTube did not return the requested analytics."
+---
+
+YouTube did not return the requested analytics.
+
+## When it happens
+
+A `GET /v1/posts/{id}/analytics` or `GET /v1/connections/{id}/analytics` asked YouTube for a video's or a channel's metrics, and YouTube returned an error that is not about authorization.
+
+## How to resolve
+
+Send the request again after a short wait. If it keeps failing, ask your user to reconnect the YouTube channel.
+
+## What your user sees
+
+`display_error` is:
+
+> We couldn't load YouTube analytics. Please try again.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `youtube_analytics_unavailable` |
+| Channel | Problem response, HTTP 502 |
+| Retryable | Yes. The same request can succeed later without changes. |

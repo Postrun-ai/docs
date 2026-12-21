@@ -1,0 +1,28 @@
+---
+title: "youtube_playlists_unavailable"
+description: "YouTube did not list or create the channel's playlists."
+---
+
+YouTube did not list or create the channel's playlists.
+
+## When it happens
+
+A `GET` or `POST` to `/v1/connections/{id}/youtube/playlists` asked YouTube for the channel's playlists or to create one, and YouTube returned an error that is not about authorization. `detail` carries the message YouTube sent, when it sent one.
+
+## How to resolve
+
+Send the request again after a short wait. Before you send a create again, list the playlists, because YouTube may have created the playlist. If it keeps failing, ask your user to reconnect the YouTube channel.
+
+## What your user sees
+
+`display_error` is:
+
+> We couldn't reach your YouTube playlists. Please try again.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `youtube_playlists_unavailable` |
+| Channel | Problem response, HTTP 502 |
+| Retryable | Yes. The same request can succeed later without changes. |

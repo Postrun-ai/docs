@@ -128,6 +128,9 @@
           "tiktok_analytics_unavailable",
           "instagram_analytics_unavailable",
           "facebook_analytics_unavailable",
+          "youtube_analytics_unavailable",
+          "youtube_playlists_unavailable",
+          "youtube_categories_unavailable",
           "media_processing",
           "media_in_use",
           "media_unrecoverable",
@@ -3235,6 +3238,60 @@
         "additionalProperties": false,
         "description": "The publish options of a TikTok account, as TikTok reports them. They decide which TikTok settings a post to the account can use."
       },
+      "YouTubePlaylist": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The ID of the playlist on YouTube.",
+            "examples": [
+              "PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "description": "The title of the playlist."
+          },
+          "privacy_status": {
+            "enum": [
+              "public",
+              "unlisted",
+              "private"
+            ],
+            "type": "string",
+            "description": "Who can see the playlist. `public`: anyone. `unlisted`: anyone with the link. `private`: only the channel owner and the people they choose."
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "privacy_status"
+        ],
+        "additionalProperties": false,
+        "description": "A YouTube playlist is a list of videos on the YouTube channel of a connection."
+      },
+      "YouTubeCategory": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The ID of the category. Send it as `settings.category_id` on a YouTube variant.",
+            "examples": [
+              "22"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "description": "The name of the category."
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "additionalProperties": false,
+        "description": "A YouTube category is a topic that YouTube files a video under, such as Music or Gaming."
+      },
       "PostValidationVariant": {
         "anyOf": [
           {
@@ -4839,6 +4896,562 @@
         "additionalProperties": false,
         "description": "One day of activity on a Facebook Page. A metric Meta did not report for the day is null."
       },
+      "YouTubePostMetrics": {
+        "type": "object",
+        "properties": {
+          "platform": {
+            "const": "youtube",
+            "description": "The platform of the metrics, always `youtube`."
+          },
+          "statistics": {
+            "$ref": "#/components/schemas/YouTubeVideoStatistics"
+          },
+          "analytics": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/YouTubeVideoAnalytics"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The lifetime totals of the video from YouTube Analytics. null until YouTube has finished the first day of the video."
+          }
+        },
+        "required": [
+          "platform",
+          "statistics",
+          "analytics"
+        ],
+        "additionalProperties": false,
+        "description": "The metrics of one YouTube video or Short, as YouTube reports them under its own names. `statistics` holds the live counts, and `analytics` the lifetime totals. YouTube Analytics finishes a day 48 to 72 hours after it ends."
+      },
+      "YouTubeVideoStatistics": {
+        "type": "object",
+        "properties": {
+          "view_count": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Views right now. Since August 24, 2026 YouTube counts a view the moment the video starts to play, autoplay included."
+          },
+          "like_count": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Likes right now."
+          },
+          "comment_count": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Comments right now."
+          }
+        },
+        "required": [
+          "view_count",
+          "like_count",
+          "comment_count"
+        ],
+        "additionalProperties": false,
+        "description": "The live counts of the video on YouTube, current when Postrun read them. A count YouTube did not report is null."
+      },
+      "YouTubeVideoAnalytics": {
+        "type": "object",
+        "properties": {
+          "views": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Views, as YouTube Analytics counts them."
+          },
+          "engaged_views": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Views that played past the first frame, or that a viewer clicked or tapped to start: how YouTube counted views before August 24, 2026."
+          },
+          "estimated_minutes_watched": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Minutes watched, estimated by YouTube."
+          },
+          "average_view_duration": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Average length of a playback, in seconds."
+          },
+          "average_view_percentage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Average share of the video watched per playback, in percent."
+          },
+          "likes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Likes."
+          },
+          "dislikes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Dislikes."
+          },
+          "comments": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Comments."
+          },
+          "shares": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Shares through YouTube’s Share button."
+          },
+          "subscribers_gained": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Subscriptions to the channel from this video."
+          },
+          "subscribers_lost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Unsubscriptions from the channel on this video."
+          },
+          "videos_added_to_playlists": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Times the video was added to a playlist."
+          }
+        },
+        "required": [
+          "views",
+          "engaged_views",
+          "estimated_minutes_watched",
+          "average_view_duration",
+          "average_view_percentage",
+          "likes",
+          "dislikes",
+          "comments",
+          "shares",
+          "subscribers_gained",
+          "subscribers_lost",
+          "videos_added_to_playlists"
+        ],
+        "additionalProperties": false,
+        "description": "The lifetime totals of the video from YouTube Analytics, through the last day YouTube has finished. YouTube Analytics finishes a day 48 to 72 hours after it ends, so the totals trail `statistics`. A metric YouTube did not report is null."
+      },
+      "YouTubeAccountMetrics": {
+        "type": "object",
+        "properties": {
+          "platform": {
+            "const": "youtube",
+            "description": "The platform of the metrics, always `youtube`."
+          },
+          "statistics": {
+            "$ref": "#/components/schemas/YouTubeChannelStatistics"
+          },
+          "daily": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/YouTubeAccountDay"
+            },
+            "description": "Up to one entry per Pacific-time day for the last 90 days, oldest first. YouTube Analytics finishes a day 48 to 72 hours after it ends, so the newest days are missing until then."
+          },
+          "daily_by_content_type": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/YouTubeAccountContentTypeDay"
+            },
+            "description": "Up to one entry per Pacific-time day for the last 90 days, oldest first. YouTube Analytics finishes a day 48 to 72 hours after it ends, so the newest days are missing until then. One entry per day and content type, so Shorts, long-form videos and live streams read apart."
+          }
+        },
+        "required": [
+          "platform",
+          "statistics",
+          "daily",
+          "daily_by_content_type"
+        ],
+        "additionalProperties": false,
+        "description": "A YouTube channel’s live counts plus its daily activity from YouTube Analytics, in total and per content type, under YouTube’s own names. A metric YouTube did not report is null."
+      },
+      "YouTubeChannelStatistics": {
+        "type": "object",
+        "properties": {
+          "subscriber_count": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Subscribers right now, rounded down by YouTube to three significant figures."
+          },
+          "view_count": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Views across all of the channel’s videos right now, counted from the moment a video starts to play."
+          },
+          "video_count": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Public videos on the channel. Private and unlisted videos are not counted."
+          }
+        },
+        "required": [
+          "subscriber_count",
+          "view_count",
+          "video_count"
+        ],
+        "additionalProperties": false,
+        "description": "The live counts of the channel on YouTube, current when Postrun read them. A count YouTube did not report is null."
+      },
+      "YouTubeAccountDay": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "The day this entry covers, YYYY-MM-DD. YouTube Analytics reports days on Pacific time."
+          },
+          "views": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Views, as YouTube Analytics counts them."
+          },
+          "engaged_views": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Views that played past the first frame, or that a viewer clicked or tapped to start."
+          },
+          "estimated_minutes_watched": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Minutes watched, estimated by YouTube."
+          },
+          "average_view_duration": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Average length of a playback, in seconds."
+          },
+          "likes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Likes."
+          },
+          "comments": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Comments."
+          },
+          "shares": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Shares through YouTube’s Share button."
+          },
+          "subscribers_gained": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Subscriptions to the channel."
+          },
+          "subscribers_lost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Unsubscriptions from the channel."
+          }
+        },
+        "required": [
+          "date",
+          "views",
+          "engaged_views",
+          "estimated_minutes_watched",
+          "average_view_duration",
+          "likes",
+          "comments",
+          "shares",
+          "subscribers_gained",
+          "subscribers_lost"
+        ],
+        "additionalProperties": false,
+        "description": "One Pacific-time day of channel activity. A metric YouTube did not report for the day is null."
+      },
+      "YouTubeAccountContentTypeDay": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "The day this entry covers, YYYY-MM-DD. YouTube Analytics reports days on Pacific time."
+          },
+          "views": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Views, as YouTube Analytics counts them."
+          },
+          "engaged_views": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Views that played past the first frame, or that a viewer clicked or tapped to start."
+          },
+          "estimated_minutes_watched": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Minutes watched, estimated by YouTube."
+          },
+          "average_view_duration": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Average length of a playback, in seconds."
+          },
+          "likes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Likes."
+          },
+          "comments": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Comments."
+          },
+          "shares": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Shares through YouTube’s Share button."
+          },
+          "subscribers_gained": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Subscriptions to the channel."
+          },
+          "subscribers_lost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Unsubscriptions from the channel."
+          },
+          "content_type": {
+            "type": "string",
+            "description": "The type of content, as YouTube names it: `SHORTS`, `VIDEO_ON_DEMAND` (long-form videos), `LIVE_STREAM`, `STORY` or `UNSPECIFIED`. YouTube may add values."
+          }
+        },
+        "required": [
+          "date",
+          "views",
+          "engaged_views",
+          "estimated_minutes_watched",
+          "average_view_duration",
+          "likes",
+          "comments",
+          "shares",
+          "subscribers_gained",
+          "subscribers_lost",
+          "content_type"
+        ],
+        "additionalProperties": false,
+        "description": "One Pacific-time day of channel activity on one type of content. A metric YouTube did not report for the day is null."
+      },
       "PostMetrics": {
         "anyOf": [
           {
@@ -4849,6 +5462,9 @@
           },
           {
             "$ref": "#/components/schemas/FacebookPostMetrics"
+          },
+          {
+            "$ref": "#/components/schemas/YouTubePostMetrics"
           }
         ],
         "description": "The metrics of one variant, in its platform’s own shape. Branch on `platform`."
@@ -4863,6 +5479,9 @@
           },
           {
             "$ref": "#/components/schemas/FacebookPageMetrics"
+          },
+          {
+            "$ref": "#/components/schemas/YouTubeAccountMetrics"
           }
         ],
         "description": "The metrics of a connection’s platform account, in its platform’s own shape. Branch on `platform`."
@@ -19663,7 +20282,7 @@
       "get": {
         "operationId": "connections.getAnalytics",
         "summary": "Retrieve connection analytics",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the connection and grants `connections:read`.\n\nReturns the totals and the daily activity of the platform account of a connection. TikTok, Instagram and Facebook Page connections have analytics.\n\nTikTok returns the 60 days that end yesterday, in UTC. Instagram returns the last 30 days, and a Facebook Page the last 90 days.\n\nTikTok finalizes a day 24 to 48 hours after it ends. Meta updates Page insights about once a day.",
+        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the connection and grants `connections:read`.\n\nReturns the totals and the daily activity of the platform account of a connection. TikTok, Instagram, Facebook Page and YouTube connections have analytics.\n\nTikTok returns the 60 days that end yesterday, in UTC. Instagram returns the last 30 days, and a Facebook Page the last 90 days. A YouTube channel returns the last 90 days in Pacific time, in total and for each type of content.\n\nTikTok finalizes a day 24 to 48 hours after it ends. Meta updates Page insights about once a day. YouTube Analytics finishes a day 48 to 72 hours after it ends.",
         "tags": [
           "Analytics"
         ],
@@ -20766,7 +21385,8 @@
                       "enum": [
                         "tiktok_analytics_unavailable",
                         "instagram_analytics_unavailable",
-                        "facebook_analytics_unavailable"
+                        "facebook_analytics_unavailable",
+                        "youtube_analytics_unavailable"
                       ],
                       "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
                       "examples": [
@@ -20877,6 +21497,18 @@
                       "code": "facebook_analytics_unavailable",
                       "display_error": "We couldn't load Facebook analytics. Please try again.",
                       "detail": "Facebook did not return the requested analytics.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "youtube_analytics_unavailable": {
+                    "summary": "YouTube did not return the requested analytics.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/youtube_analytics_unavailable",
+                      "title": "YouTube did not return the analytics.",
+                      "status": 502,
+                      "code": "youtube_analytics_unavailable",
+                      "display_error": "We couldn't load YouTube analytics. Please try again.",
+                      "detail": "YouTube did not return the requested analytics.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   }
@@ -43509,7 +44141,7 @@
       "get": {
         "operationId": "posts.getAnalytics",
         "summary": "Retrieve post analytics",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:read`.\n\nReturns the lifetime metrics of each variant of a post. TikTok, Instagram and Facebook Page variants have metrics.\n\nA variant without metrics has an `error`. `analytics_not_supported`: the variant’s platform has no post metrics, or the variant is a Facebook Page video that is not a Reel.\n\n`analytics_no_data`: the variant is not published, its connection was deleted, or the post was deleted or made private on the platform. It is also returned when the TikTok account has not turned on analytics in the TikTok app, or the platform has not reported the post yet.\n\nTikTok updates metrics 24 to 48 hours after the activity. Meta can take up to 48 hours to report a new post.\n\nIf the connection of any variant must be reconnected, the request fails with `connection_reauth_required`.",
+        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:read`.\n\nReturns the lifetime metrics of each variant of a post. TikTok, Instagram, Facebook Page and YouTube variants have metrics.\n\nA variant without metrics has an `error`. `analytics_not_supported`: the variant’s platform has no post metrics, or the variant is a Facebook Page video that is not a Reel.\n\n`analytics_no_data`: the variant is not published, its connection was deleted, or the post was deleted or made private on the platform. It is also returned when the TikTok account has not turned on analytics in the TikTok app, or the platform has not reported the post yet.\n\nTikTok updates metrics 24 to 48 hours after the activity. Meta can take up to 48 hours to report a new post. YouTube returns the live counts of a video at once. YouTube Analytics finishes a day 48 to 72 hours after it ends, so the YouTube Analytics totals of a video are null until its first day is finished.\n\nIf the connection of any variant must be reconnected, the request fails with `connection_reauth_required`.",
         "tags": [
           "Analytics"
         ],
@@ -44519,7 +45151,8 @@
                       "enum": [
                         "tiktok_analytics_unavailable",
                         "instagram_analytics_unavailable",
-                        "facebook_analytics_unavailable"
+                        "facebook_analytics_unavailable",
+                        "youtube_analytics_unavailable"
                       ],
                       "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
                       "examples": [
@@ -44630,6 +45263,18 @@
                       "code": "facebook_analytics_unavailable",
                       "display_error": "We couldn't load Facebook analytics. Please try again.",
                       "detail": "Facebook did not return the requested analytics.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "youtube_analytics_unavailable": {
+                    "summary": "YouTube did not return the requested analytics.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/youtube_analytics_unavailable",
+                      "title": "YouTube did not return the analytics.",
+                      "status": 502,
+                      "code": "youtube_analytics_unavailable",
+                      "display_error": "We couldn't load YouTube analytics. Please try again.",
+                      "detail": "YouTube did not return the requested analytics.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   }
@@ -45743,6 +46388,3448 @@
             "lang": "javascript",
             "label": "@postrun/js",
             "source": "import { createPostrunClient, tiktokCreatorInfo } from '@postrun/js';\n\nconst client = createPostrunClient({ getToken });\n\nconst { data } = await tiktokCreatorInfo({\n  client,\n  path: { id: '…' },\n});"
+          }
+        ]
+      }
+    },
+    "/connections/{id}/youtube/playlists": {
+      "get": {
+        "operationId": "youtube.listPlaylists",
+        "summary": "List YouTube playlists",
+        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the connection and grants `connections:read`.\n\nReturns the playlists of the YouTube channel of a connection, in the order YouTube returns them. The connection must be a YouTube connection.",
+        "tags": [
+          "YouTube"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The ID of the connection."
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "description": "The maximum number of items to return on the page."
+            },
+            "allowEmptyValue": true,
+            "allowReserved": true
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "default": 0,
+              "description": "The number of items to skip before the page starts."
+            },
+            "allowEmptyValue": true,
+            "allowReserved": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "const": "list",
+                      "description": "Always the string `list`."
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/YouTubePlaylist"
+                      },
+                      "description": "The items on this page."
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The number of items that match the query, across every page."
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The `limit` used for this page."
+                    },
+                    "offset": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The `offset` used for this page."
+                    },
+                    "has_more": {
+                      "type": "boolean",
+                      "description": "Whether more items follow this page."
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "data",
+                    "total",
+                    "limit",
+                    "offset",
+                    "has_more"
+                  ]
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "object": "list",
+                      "data": [
+                        {
+                          "id": "PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf",
+                          "title": "Example title",
+                          "privacy_status": "public"
+                        }
+                      ],
+                      "total": 1,
+                      "limit": 20,
+                      "offset": 0,
+                      "has_more": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "idempotency_key_invalid",
+                        "validation_failed"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "idempotency_key_invalid"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "description": "The path of the field, with its parts joined by dots, such as `variants.0.body`. An empty string means the whole request body."
+                          },
+                          "code": {
+                            "$ref": "#/components/schemas/ErrorCode"
+                          },
+                          "detail": {
+                            "type": "string",
+                            "description": "What is wrong with the field, for a developer."
+                          },
+                          "display_error": {
+                            "type": "string",
+                            "description": "A short sentence about the field that you can show your user as it is."
+                          },
+                          "hint": {
+                            "type": "string",
+                            "description": "What to change so that the request succeeds."
+                          },
+                          "allowed": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "What the platform or Postrun accepts, each value with its unit, such as `280 characters`."
+                          },
+                          "got": {
+                            "type": "string",
+                            "description": "What the request sent, with its unit, such as `281 characters`."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "detail",
+                          "display_error"
+                        ]
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "idempotency_key_invalid": {
+                    "summary": "The `Idempotency-Key` header is empty or too long.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/idempotency_key_invalid",
+                      "title": "The Idempotency-Key header is not valid.",
+                      "status": 400,
+                      "code": "idempotency_key_invalid",
+                      "display_error": "Something went wrong. Please try again.",
+                      "detail": "The `Idempotency-Key` header is empty or too long.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "validation_failed": {
+                    "summary": "The request body or parameters are not valid.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/validation_failed",
+                      "title": "The request is not valid.",
+                      "status": 400,
+                      "code": "validation_failed",
+                      "display_error": "Some details aren't right. Please check them and try again.",
+                      "detail": "The request body or parameters are not valid.",
+                      "request_id": "req_8x2k4m9q1z",
+                      "errors": [
+                        {
+                          "field": "variants.0.settings.privacy_status",
+                          "code": "invalid_value",
+                          "detail": "Expected one of: public, unlisted, private.",
+                          "display_error": "Please choose one of: public, unlisted, private.",
+                          "allowed": [
+                            "public",
+                            "unlisted",
+                            "private"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The request has no valid credential.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "unauthorized"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "unauthorized"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "description": "The path of the field, with its parts joined by dots, such as `variants.0.body`. An empty string means the whole request body."
+                          },
+                          "code": {
+                            "$ref": "#/components/schemas/ErrorCode"
+                          },
+                          "detail": {
+                            "type": "string",
+                            "description": "What is wrong with the field, for a developer."
+                          },
+                          "display_error": {
+                            "type": "string",
+                            "description": "A short sentence about the field that you can show your user as it is."
+                          },
+                          "hint": {
+                            "type": "string",
+                            "description": "What to change so that the request succeeds."
+                          },
+                          "allowed": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "What the platform or Postrun accepts, each value with its unit, such as `280 characters`."
+                          },
+                          "got": {
+                            "type": "string",
+                            "description": "What the request sent, with its unit, such as `281 characters`."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "detail",
+                          "display_error"
+                        ]
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "unauthorized": {
+                    "summary": "The request has no valid credential.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/unauthorized",
+                      "title": "The request has no valid credential.",
+                      "status": 401,
+                      "code": "unauthorized",
+                      "display_error": "We couldn't confirm your access. Please sign in again.",
+                      "detail": "The request has no valid credential.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The credential does not allow this request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "forbidden"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "forbidden"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "description": "The path of the field, with its parts joined by dots, such as `variants.0.body`. An empty string means the whole request body."
+                          },
+                          "code": {
+                            "$ref": "#/components/schemas/ErrorCode"
+                          },
+                          "detail": {
+                            "type": "string",
+                            "description": "What is wrong with the field, for a developer."
+                          },
+                          "display_error": {
+                            "type": "string",
+                            "description": "A short sentence about the field that you can show your user as it is."
+                          },
+                          "hint": {
+                            "type": "string",
+                            "description": "What to change so that the request succeeds."
+                          },
+                          "allowed": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "What the platform or Postrun accepts, each value with its unit, such as `280 characters`."
+                          },
+                          "got": {
+                            "type": "string",
+                            "description": "What the request sent, with its unit, such as `281 characters`."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "detail",
+                          "display_error"
+                        ]
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "forbidden": {
+                    "summary": "The credential is valid but does not permit this request.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/forbidden",
+                      "title": "The credential does not allow this request.",
+                      "status": 403,
+                      "code": "forbidden",
+                      "display_error": "You don't have access to do that.",
+                      "detail": "The credential is valid but does not permit this request.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No resource that the credential can access matches the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "not_found"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "not_found"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "description": "The path of the field, with its parts joined by dots, such as `variants.0.body`. An empty string means the whole request body."
+                          },
+                          "code": {
+                            "$ref": "#/components/schemas/ErrorCode"
+                          },
+                          "detail": {
+                            "type": "string",
+                            "description": "What is wrong with the field, for a developer."
+                          },
+                          "display_error": {
+                            "type": "string",
+                            "description": "A short sentence about the field that you can show your user as it is."
+                          },
+                          "hint": {
+                            "type": "string",
+                            "description": "What to change so that the request succeeds."
+                          },
+                          "allowed": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "What the platform or Postrun accepts, each value with its unit, such as `280 characters`."
+                          },
+                          "got": {
+                            "type": "string",
+                            "description": "What the request sent, with its unit, such as `281 characters`."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "detail",
+                          "display_error"
+                        ]
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "not_found": {
+                    "summary": "The resource does not exist in your account.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/not_found",
+                      "title": "The resource was not found.",
+                      "status": 404,
+                      "code": "not_found",
+                      "display_error": "We couldn't find that item.",
+                      "detail": "The resource does not exist in your account.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "conflict",
+                        "idempotency_request_in_progress",
+                        "connection_reauth_required"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "conflict"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "description": "The path of the field, with its parts joined by dots, such as `variants.0.body`. An empty string means the whole request body."
+                          },
+                          "code": {
+                            "$ref": "#/components/schemas/ErrorCode"
+                          },
+                          "detail": {
+                            "type": "string",
+                            "description": "What is wrong with the field, for a developer."
+                          },
+                          "display_error": {
+                            "type": "string",
+                            "description": "A short sentence about the field that you can show your user as it is."
+                          },
+                          "hint": {
+                            "type": "string",
+                            "description": "What to change so that the request succeeds."
+                          },
+                          "allowed": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "What the platform or Postrun accepts, each value with its unit, such as `280 characters`."
+                          },
+                          "got": {
+                            "type": "string",
+                            "description": "What the request sent, with its unit, such as `281 characters`."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "detail",
+                          "display_error"
+                        ]
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "conflict": {
+                    "summary": "The request conflicts with the current state of the resource.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/conflict",
+                      "title": "The request conflicts with the current state of the resource.",
+                      "status": 409,
+                      "code": "conflict",
+                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "detail": "The request conflicts with the current state of the resource.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "idempotency_request_in_progress": {
+                    "summary": "A request with this `Idempotency-Key` has not finished yet.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/idempotency_request_in_progress",
+                      "title": "A request with this Idempotency-Key is still running.",
+                      "status": 409,
+                      "code": "idempotency_request_in_progress",
+                      "display_error": "We're still working on this. Please wait a moment.",
+                      "detail": "A request with this `Idempotency-Key` has not finished yet.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "connection_reauth_required": {
+                    "summary": "The connection must be reconnected.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/connection_reauth_required",
+                      "title": "The connection must be reconnected.",
+                      "status": 409,
+                      "code": "connection_reauth_required",
+                      "display_error": "Please reconnect your account to continue.",
+                      "detail": "The connection must be reconnected.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A value in the request is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "idempotency_key_reused",
+                        "validation_failed"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "idempotency_key_reused"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "description": "The path of the field, with its parts joined by dots, such as `variants.0.body`. An empty string means the whole request body."
+                          },
+                          "code": {
+                            "$ref": "#/components/schemas/ErrorCode"
+                          },
+                          "detail": {
+                            "type": "string",
+                            "description": "What is wrong with the field, for a developer."
+                          },
+                          "display_error": {
+                            "type": "string",
+                            "description": "A short sentence about the field that you can show your user as it is."
+                          },
+                          "hint": {
+                            "type": "string",
+                            "description": "What to change so that the request succeeds."
+                          },
+                          "allowed": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "What the platform or Postrun accepts, each value with its unit, such as `280 characters`."
+                          },
+                          "got": {
+                            "type": "string",
+                            "description": "What the request sent, with its unit, such as `281 characters`."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "detail",
+                          "display_error"
+                        ]
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "idempotency_key_reused": {
+                    "summary": "The `Idempotency-Key` was already used for a different request.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/idempotency_key_reused",
+                      "title": "The Idempotency-Key was used with a different request.",
+                      "status": 422,
+                      "code": "idempotency_key_reused",
+                      "display_error": "This looks like a different request. Please try again.",
+                      "detail": "The `Idempotency-Key` was already used for a different request.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "validation_failed": {
+                    "summary": "The request body or parameters are not valid.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/validation_failed",
+                      "title": "The request is not valid.",
+                      "status": 422,
+                      "code": "validation_failed",
+                      "display_error": "Some details aren't right. Please check them and try again.",
+                      "detail": "The request body or parameters are not valid.",
+                      "request_id": "req_8x2k4m9q1z",
+                      "errors": [
+                        {
+                          "field": "variants.0.settings.privacy_status",
+                          "code": "invalid_value",
+                          "detail": "Expected one of: public, unlisted, private.",
+                          "display_error": "Please choose one of: public, unlisted, private.",
+                          "allowed": [
+                            "public",
+                            "unlisted",
+                            "private"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Your account exceeded its rate limit.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "rate_limited"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "description": "The path of the field, with its parts joined by dots, such as `variants.0.body`. An empty string means the whole request body."
+                          },
+                          "code": {
+                            "$ref": "#/components/schemas/ErrorCode"
+                          },
+                          "detail": {
+                            "type": "string",
+                            "description": "What is wrong with the field, for a developer."
+                          },
+                          "display_error": {
+                            "type": "string",
+                            "description": "A short sentence about the field that you can show your user as it is."
+                          },
+                          "hint": {
+                            "type": "string",
+                            "description": "What to change so that the request succeeds."
+                          },
+                          "allowed": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "What the platform or Postrun accepts, each value with its unit, such as `280 characters`."
+                          },
+                          "got": {
+                            "type": "string",
+                            "description": "What the request sent, with its unit, such as `281 characters`."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "detail",
+                          "display_error"
+                        ]
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "rate_limited": {
+                    "summary": "Your account sent more requests than its rate limit allows.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/rate_limited",
+                      "title": "Your account exceeded its rate limit.",
+                      "status": 429,
+                      "code": "rate_limited",
+                      "display_error": "Too many requests. Please try again shortly.",
+                      "detail": "Your account sent more requests than its rate limit allows.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The platform did not complete the request that Postrun sent it.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "youtube_playlists_unavailable"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "youtube_playlists_unavailable"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "description": "The path of the field, with its parts joined by dots, such as `variants.0.body`. An empty string means the whole request body."
+                          },
+                          "code": {
+                            "$ref": "#/components/schemas/ErrorCode"
+                          },
+                          "detail": {
+                            "type": "string",
+                            "description": "What is wrong with the field, for a developer."
+                          },
+                          "display_error": {
+                            "type": "string",
+                            "description": "A short sentence about the field that you can show your user as it is."
+                          },
+                          "hint": {
+                            "type": "string",
+                            "description": "What to change so that the request succeeds."
+                          },
+                          "allowed": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "What the platform or Postrun accepts, each value with its unit, such as `280 characters`."
+                          },
+                          "got": {
+                            "type": "string",
+                            "description": "What the request sent, with its unit, such as `281 characters`."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "detail",
+                          "display_error"
+                        ]
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "youtube_playlists_unavailable": {
+                    "summary": "YouTube did not list or create the channel's playlists.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/youtube_playlists_unavailable",
+                      "title": "YouTube did not return the playlists.",
+                      "status": 502,
+                      "code": "youtube_playlists_unavailable",
+                      "display_error": "We couldn't reach your YouTube playlists. Please try again.",
+                      "detail": "YouTube did not list or create the channel's playlists.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "frontendToken": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "javascript",
+            "label": "@postrun/js",
+            "source": "import { createPostrunClient, youtubeListPlaylists } from '@postrun/js';\n\nconst client = createPostrunClient({ getToken });\n\nconst { data } = await youtubeListPlaylists({\n  client,\n  path: { id: '…' },\n  query: { /* filters */ },\n});"
+          }
+        ]
+      },
+      "post": {
+        "operationId": "youtube.createPlaylist",
+        "summary": "Create a YouTube playlist",
+        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the connection and grants `connections:write`.\n\nCreates a playlist on the YouTube channel of a connection. The connection must be a YouTube connection.\n\nYouTube may create the playlist even when the request fails with `youtube_playlists_unavailable`. List the playlists before you send the request again.",
+        "tags": [
+          "YouTube"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The ID of the connection."
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The title of the playlist, 1 to 150 characters. YouTube does not allow markup tags such as `<b>`."
+                  },
+                  "description": {
+                    "type": "string",
+                    "description": "The description of the playlist, at most 5,000 characters. YouTube does not allow markup tags such as `<b>`."
+                  },
+                  "privacy_status": {
+                    "enum": [
+                      "public",
+                      "unlisted",
+                      "private"
+                    ],
+                    "type": "string",
+                    "description": "Who can see the playlist. `public`: anyone. `unlisted`: anyone with the link. `private`: only the channel owner and the people they choose."
+                  }
+                },
+                "required": [
+                  "title",
+                  "privacy_status"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/YouTubePlaylist"
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "id": "PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf",
+                      "title": "Launch week",
+                      "privacy_status": "public"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "idempotency_key_invalid",
+                        "validation_failed"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "idempotency_key_invalid"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "description": "The path of the field, with its parts joined by dots, such as `variants.0.body`. An empty string means the whole request body."
+                          },
+                          "code": {
+                            "$ref": "#/components/schemas/ErrorCode"
+                          },
+                          "detail": {
+                            "type": "string",
+                            "description": "What is wrong with the field, for a developer."
+                          },
+                          "display_error": {
+                            "type": "string",
+                            "description": "A short sentence about the field that you can show your user as it is."
+                          },
+                          "hint": {
+                            "type": "string",
+                            "description": "What to change so that the request succeeds."
+                          },
+                          "allowed": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "What the platform or Postrun accepts, each value with its unit, such as `280 characters`."
+                          },
+                          "got": {
+                            "type": "string",
+                            "description": "What the request sent, with its unit, such as `281 characters`."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "detail",
+                          "display_error"
+                        ]
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "idempotency_key_invalid": {
+                    "summary": "The `Idempotency-Key` header is empty or too long.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/idempotency_key_invalid",
+                      "title": "The Idempotency-Key header is not valid.",
+                      "status": 400,
+                      "code": "idempotency_key_invalid",
+                      "display_error": "Something went wrong. Please try again.",
+                      "detail": "The `Idempotency-Key` header is empty or too long.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "validation_failed": {
+                    "summary": "The request body or parameters are not valid.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/validation_failed",
+                      "title": "The request is not valid.",
+                      "status": 400,
+                      "code": "validation_failed",
+                      "display_error": "Some details aren't right. Please check them and try again.",
+                      "detail": "The request body or parameters are not valid.",
+                      "request_id": "req_8x2k4m9q1z",
+                      "errors": [
+                        {
+                          "field": "variants.0.settings.privacy_status",
+                          "code": "invalid_value",
+                          "detail": "Expected one of: public, unlisted, private.",
+                          "display_error": "Please choose one of: public, unlisted, private.",
+                          "allowed": [
+                            "public",
+                            "unlisted",
+                            "private"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The request has no valid credential.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "unauthorized"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "unauthorized"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "description": "The path of the field, with its parts joined by dots, such as `variants.0.body`. An empty string means the whole request body."
+                          },
+                          "code": {
+                            "$ref": "#/components/schemas/ErrorCode"
+                          },
+                          "detail": {
+                            "type": "string",
+                            "description": "What is wrong with the field, for a developer."
+                          },
+                          "display_error": {
+                            "type": "string",
+                            "description": "A short sentence about the field that you can show your user as it is."
+                          },
+                          "hint": {
+                            "type": "string",
+                            "description": "What to change so that the request succeeds."
+                          },
+                          "allowed": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "What the platform or Postrun accepts, each value with its unit, such as `280 characters`."
+                          },
+                          "got": {
+                            "type": "string",
+                            "description": "What the request sent, with its unit, such as `281 characters`."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "detail",
+                          "display_error"
+                        ]
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "unauthorized": {
+                    "summary": "The request has no valid credential.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/unauthorized",
+                      "title": "The request has no valid credential.",
+                      "status": 401,
+                      "code": "unauthorized",
+                      "display_error": "We couldn't confirm your access. Please sign in again.",
+                      "detail": "The request has no valid credential.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The credential does not allow this request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "forbidden"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "forbidden"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "description": "The path of the field, with its parts joined by dots, such as `variants.0.body`. An empty string means the whole request body."
+                          },
+                          "code": {
+                            "$ref": "#/components/schemas/ErrorCode"
+                          },
+                          "detail": {
+                            "type": "string",
+                            "description": "What is wrong with the field, for a developer."
+                          },
+                          "display_error": {
+                            "type": "string",
+                            "description": "A short sentence about the field that you can show your user as it is."
+                          },
+                          "hint": {
+                            "type": "string",
+                            "description": "What to change so that the request succeeds."
+                          },
+                          "allowed": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "What the platform or Postrun accepts, each value with its unit, such as `280 characters`."
+                          },
+                          "got": {
+                            "type": "string",
+                            "description": "What the request sent, with its unit, such as `281 characters`."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "detail",
+                          "display_error"
+                        ]
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "forbidden": {
+                    "summary": "The credential is valid but does not permit this request.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/forbidden",
+                      "title": "The credential does not allow this request.",
+                      "status": 403,
+                      "code": "forbidden",
+                      "display_error": "You don't have access to do that.",
+                      "detail": "The credential is valid but does not permit this request.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No resource that the credential can access matches the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "not_found"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "not_found"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "description": "The path of the field, with its parts joined by dots, such as `variants.0.body`. An empty string means the whole request body."
+                          },
+                          "code": {
+                            "$ref": "#/components/schemas/ErrorCode"
+                          },
+                          "detail": {
+                            "type": "string",
+                            "description": "What is wrong with the field, for a developer."
+                          },
+                          "display_error": {
+                            "type": "string",
+                            "description": "A short sentence about the field that you can show your user as it is."
+                          },
+                          "hint": {
+                            "type": "string",
+                            "description": "What to change so that the request succeeds."
+                          },
+                          "allowed": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "What the platform or Postrun accepts, each value with its unit, such as `280 characters`."
+                          },
+                          "got": {
+                            "type": "string",
+                            "description": "What the request sent, with its unit, such as `281 characters`."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "detail",
+                          "display_error"
+                        ]
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "not_found": {
+                    "summary": "The resource does not exist in your account.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/not_found",
+                      "title": "The resource was not found.",
+                      "status": 404,
+                      "code": "not_found",
+                      "display_error": "We couldn't find that item.",
+                      "detail": "The resource does not exist in your account.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "conflict",
+                        "idempotency_request_in_progress",
+                        "connection_reauth_required"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "conflict"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "description": "The path of the field, with its parts joined by dots, such as `variants.0.body`. An empty string means the whole request body."
+                          },
+                          "code": {
+                            "$ref": "#/components/schemas/ErrorCode"
+                          },
+                          "detail": {
+                            "type": "string",
+                            "description": "What is wrong with the field, for a developer."
+                          },
+                          "display_error": {
+                            "type": "string",
+                            "description": "A short sentence about the field that you can show your user as it is."
+                          },
+                          "hint": {
+                            "type": "string",
+                            "description": "What to change so that the request succeeds."
+                          },
+                          "allowed": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "What the platform or Postrun accepts, each value with its unit, such as `280 characters`."
+                          },
+                          "got": {
+                            "type": "string",
+                            "description": "What the request sent, with its unit, such as `281 characters`."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "detail",
+                          "display_error"
+                        ]
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "conflict": {
+                    "summary": "The request conflicts with the current state of the resource.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/conflict",
+                      "title": "The request conflicts with the current state of the resource.",
+                      "status": 409,
+                      "code": "conflict",
+                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "detail": "The request conflicts with the current state of the resource.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "idempotency_request_in_progress": {
+                    "summary": "A request with this `Idempotency-Key` has not finished yet.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/idempotency_request_in_progress",
+                      "title": "A request with this Idempotency-Key is still running.",
+                      "status": 409,
+                      "code": "idempotency_request_in_progress",
+                      "display_error": "We're still working on this. Please wait a moment.",
+                      "detail": "A request with this `Idempotency-Key` has not finished yet.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "connection_reauth_required": {
+                    "summary": "The connection must be reconnected.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/connection_reauth_required",
+                      "title": "The connection must be reconnected.",
+                      "status": 409,
+                      "code": "connection_reauth_required",
+                      "display_error": "Please reconnect your account to continue.",
+                      "detail": "The connection must be reconnected.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A value in the request is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "idempotency_key_reused",
+                        "validation_failed"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "idempotency_key_reused"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "description": "The path of the field, with its parts joined by dots, such as `variants.0.body`. An empty string means the whole request body."
+                          },
+                          "code": {
+                            "$ref": "#/components/schemas/ErrorCode"
+                          },
+                          "detail": {
+                            "type": "string",
+                            "description": "What is wrong with the field, for a developer."
+                          },
+                          "display_error": {
+                            "type": "string",
+                            "description": "A short sentence about the field that you can show your user as it is."
+                          },
+                          "hint": {
+                            "type": "string",
+                            "description": "What to change so that the request succeeds."
+                          },
+                          "allowed": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "What the platform or Postrun accepts, each value with its unit, such as `280 characters`."
+                          },
+                          "got": {
+                            "type": "string",
+                            "description": "What the request sent, with its unit, such as `281 characters`."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "detail",
+                          "display_error"
+                        ]
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "idempotency_key_reused": {
+                    "summary": "The `Idempotency-Key` was already used for a different request.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/idempotency_key_reused",
+                      "title": "The Idempotency-Key was used with a different request.",
+                      "status": 422,
+                      "code": "idempotency_key_reused",
+                      "display_error": "This looks like a different request. Please try again.",
+                      "detail": "The `Idempotency-Key` was already used for a different request.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "validation_failed": {
+                    "summary": "The request body or parameters are not valid.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/validation_failed",
+                      "title": "The request is not valid.",
+                      "status": 422,
+                      "code": "validation_failed",
+                      "display_error": "Some details aren't right. Please check them and try again.",
+                      "detail": "The request body or parameters are not valid.",
+                      "request_id": "req_8x2k4m9q1z",
+                      "errors": [
+                        {
+                          "field": "variants.0.settings.privacy_status",
+                          "code": "invalid_value",
+                          "detail": "Expected one of: public, unlisted, private.",
+                          "display_error": "Please choose one of: public, unlisted, private.",
+                          "allowed": [
+                            "public",
+                            "unlisted",
+                            "private"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Your account exceeded its rate limit.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "rate_limited"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "description": "The path of the field, with its parts joined by dots, such as `variants.0.body`. An empty string means the whole request body."
+                          },
+                          "code": {
+                            "$ref": "#/components/schemas/ErrorCode"
+                          },
+                          "detail": {
+                            "type": "string",
+                            "description": "What is wrong with the field, for a developer."
+                          },
+                          "display_error": {
+                            "type": "string",
+                            "description": "A short sentence about the field that you can show your user as it is."
+                          },
+                          "hint": {
+                            "type": "string",
+                            "description": "What to change so that the request succeeds."
+                          },
+                          "allowed": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "What the platform or Postrun accepts, each value with its unit, such as `280 characters`."
+                          },
+                          "got": {
+                            "type": "string",
+                            "description": "What the request sent, with its unit, such as `281 characters`."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "detail",
+                          "display_error"
+                        ]
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "rate_limited": {
+                    "summary": "Your account sent more requests than its rate limit allows.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/rate_limited",
+                      "title": "Your account exceeded its rate limit.",
+                      "status": 429,
+                      "code": "rate_limited",
+                      "display_error": "Too many requests. Please try again shortly.",
+                      "detail": "Your account sent more requests than its rate limit allows.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The platform did not complete the request that Postrun sent it.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "youtube_playlists_unavailable"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "youtube_playlists_unavailable"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "description": "The path of the field, with its parts joined by dots, such as `variants.0.body`. An empty string means the whole request body."
+                          },
+                          "code": {
+                            "$ref": "#/components/schemas/ErrorCode"
+                          },
+                          "detail": {
+                            "type": "string",
+                            "description": "What is wrong with the field, for a developer."
+                          },
+                          "display_error": {
+                            "type": "string",
+                            "description": "A short sentence about the field that you can show your user as it is."
+                          },
+                          "hint": {
+                            "type": "string",
+                            "description": "What to change so that the request succeeds."
+                          },
+                          "allowed": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "What the platform or Postrun accepts, each value with its unit, such as `280 characters`."
+                          },
+                          "got": {
+                            "type": "string",
+                            "description": "What the request sent, with its unit, such as `281 characters`."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "detail",
+                          "display_error"
+                        ]
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "youtube_playlists_unavailable": {
+                    "summary": "YouTube did not list or create the channel's playlists.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/youtube_playlists_unavailable",
+                      "title": "YouTube did not return the playlists.",
+                      "status": 502,
+                      "code": "youtube_playlists_unavailable",
+                      "display_error": "We couldn't reach your YouTube playlists. Please try again.",
+                      "detail": "YouTube did not list or create the channel's playlists.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "frontendToken": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "javascript",
+            "label": "@postrun/js",
+            "source": "import { createPostrunClient, youtubeCreatePlaylist } from '@postrun/js';\n\nconst client = createPostrunClient({ getToken });\n\nconst { data } = await youtubeCreatePlaylist({\n  client,\n  path: { id: '…' },\n  body: { /* … */ },\n});"
+          }
+        ]
+      }
+    },
+    "/connections/{id}/youtube/categories": {
+      "get": {
+        "operationId": "youtube.listCategories",
+        "summary": "List YouTube video categories",
+        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the connection and grants `connections:read`.\n\nReturns the video categories that a YouTube video can use in one country, in the order YouTube returns them. The connection must be a YouTube connection.",
+        "tags": [
+          "YouTube"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The ID of the connection."
+            }
+          },
+          {
+            "name": "region",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$",
+              "description": "The country to list categories for, as an uppercase ISO 3166-1 alpha-2 code, for example `US`."
+            },
+            "allowEmptyValue": true,
+            "allowReserved": true
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "description": "The maximum number of items to return on the page."
+            },
+            "allowEmptyValue": true,
+            "allowReserved": true
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "default": 0,
+              "description": "The number of items to skip before the page starts."
+            },
+            "allowEmptyValue": true,
+            "allowReserved": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "const": "list",
+                      "description": "Always the string `list`."
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/YouTubeCategory"
+                      },
+                      "description": "The items on this page."
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The number of items that match the query, across every page."
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The `limit` used for this page."
+                    },
+                    "offset": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The `offset` used for this page."
+                    },
+                    "has_more": {
+                      "type": "boolean",
+                      "description": "Whether more items follow this page."
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "data",
+                    "total",
+                    "limit",
+                    "offset",
+                    "has_more"
+                  ]
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "object": "list",
+                      "data": [
+                        {
+                          "id": "22",
+                          "title": "Example title"
+                        }
+                      ],
+                      "total": 1,
+                      "limit": 20,
+                      "offset": 0,
+                      "has_more": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "idempotency_key_invalid",
+                        "validation_failed"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "idempotency_key_invalid"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "description": "The path of the field, with its parts joined by dots, such as `variants.0.body`. An empty string means the whole request body."
+                          },
+                          "code": {
+                            "$ref": "#/components/schemas/ErrorCode"
+                          },
+                          "detail": {
+                            "type": "string",
+                            "description": "What is wrong with the field, for a developer."
+                          },
+                          "display_error": {
+                            "type": "string",
+                            "description": "A short sentence about the field that you can show your user as it is."
+                          },
+                          "hint": {
+                            "type": "string",
+                            "description": "What to change so that the request succeeds."
+                          },
+                          "allowed": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "What the platform or Postrun accepts, each value with its unit, such as `280 characters`."
+                          },
+                          "got": {
+                            "type": "string",
+                            "description": "What the request sent, with its unit, such as `281 characters`."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "detail",
+                          "display_error"
+                        ]
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "idempotency_key_invalid": {
+                    "summary": "The `Idempotency-Key` header is empty or too long.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/idempotency_key_invalid",
+                      "title": "The Idempotency-Key header is not valid.",
+                      "status": 400,
+                      "code": "idempotency_key_invalid",
+                      "display_error": "Something went wrong. Please try again.",
+                      "detail": "The `Idempotency-Key` header is empty or too long.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "validation_failed": {
+                    "summary": "The request body or parameters are not valid.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/validation_failed",
+                      "title": "The request is not valid.",
+                      "status": 400,
+                      "code": "validation_failed",
+                      "display_error": "Some details aren't right. Please check them and try again.",
+                      "detail": "The request body or parameters are not valid.",
+                      "request_id": "req_8x2k4m9q1z",
+                      "errors": [
+                        {
+                          "field": "variants.0.settings.privacy_status",
+                          "code": "invalid_value",
+                          "detail": "Expected one of: public, unlisted, private.",
+                          "display_error": "Please choose one of: public, unlisted, private.",
+                          "allowed": [
+                            "public",
+                            "unlisted",
+                            "private"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The request has no valid credential.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "unauthorized"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "unauthorized"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "description": "The path of the field, with its parts joined by dots, such as `variants.0.body`. An empty string means the whole request body."
+                          },
+                          "code": {
+                            "$ref": "#/components/schemas/ErrorCode"
+                          },
+                          "detail": {
+                            "type": "string",
+                            "description": "What is wrong with the field, for a developer."
+                          },
+                          "display_error": {
+                            "type": "string",
+                            "description": "A short sentence about the field that you can show your user as it is."
+                          },
+                          "hint": {
+                            "type": "string",
+                            "description": "What to change so that the request succeeds."
+                          },
+                          "allowed": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "What the platform or Postrun accepts, each value with its unit, such as `280 characters`."
+                          },
+                          "got": {
+                            "type": "string",
+                            "description": "What the request sent, with its unit, such as `281 characters`."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "detail",
+                          "display_error"
+                        ]
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "unauthorized": {
+                    "summary": "The request has no valid credential.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/unauthorized",
+                      "title": "The request has no valid credential.",
+                      "status": 401,
+                      "code": "unauthorized",
+                      "display_error": "We couldn't confirm your access. Please sign in again.",
+                      "detail": "The request has no valid credential.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The credential does not allow this request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "forbidden"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "forbidden"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "description": "The path of the field, with its parts joined by dots, such as `variants.0.body`. An empty string means the whole request body."
+                          },
+                          "code": {
+                            "$ref": "#/components/schemas/ErrorCode"
+                          },
+                          "detail": {
+                            "type": "string",
+                            "description": "What is wrong with the field, for a developer."
+                          },
+                          "display_error": {
+                            "type": "string",
+                            "description": "A short sentence about the field that you can show your user as it is."
+                          },
+                          "hint": {
+                            "type": "string",
+                            "description": "What to change so that the request succeeds."
+                          },
+                          "allowed": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "What the platform or Postrun accepts, each value with its unit, such as `280 characters`."
+                          },
+                          "got": {
+                            "type": "string",
+                            "description": "What the request sent, with its unit, such as `281 characters`."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "detail",
+                          "display_error"
+                        ]
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "forbidden": {
+                    "summary": "The credential is valid but does not permit this request.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/forbidden",
+                      "title": "The credential does not allow this request.",
+                      "status": 403,
+                      "code": "forbidden",
+                      "display_error": "You don't have access to do that.",
+                      "detail": "The credential is valid but does not permit this request.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No resource that the credential can access matches the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "not_found"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "not_found"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "description": "The path of the field, with its parts joined by dots, such as `variants.0.body`. An empty string means the whole request body."
+                          },
+                          "code": {
+                            "$ref": "#/components/schemas/ErrorCode"
+                          },
+                          "detail": {
+                            "type": "string",
+                            "description": "What is wrong with the field, for a developer."
+                          },
+                          "display_error": {
+                            "type": "string",
+                            "description": "A short sentence about the field that you can show your user as it is."
+                          },
+                          "hint": {
+                            "type": "string",
+                            "description": "What to change so that the request succeeds."
+                          },
+                          "allowed": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "What the platform or Postrun accepts, each value with its unit, such as `280 characters`."
+                          },
+                          "got": {
+                            "type": "string",
+                            "description": "What the request sent, with its unit, such as `281 characters`."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "detail",
+                          "display_error"
+                        ]
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "not_found": {
+                    "summary": "The resource does not exist in your account.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/not_found",
+                      "title": "The resource was not found.",
+                      "status": 404,
+                      "code": "not_found",
+                      "display_error": "We couldn't find that item.",
+                      "detail": "The resource does not exist in your account.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "conflict",
+                        "idempotency_request_in_progress",
+                        "connection_reauth_required"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "conflict"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "description": "The path of the field, with its parts joined by dots, such as `variants.0.body`. An empty string means the whole request body."
+                          },
+                          "code": {
+                            "$ref": "#/components/schemas/ErrorCode"
+                          },
+                          "detail": {
+                            "type": "string",
+                            "description": "What is wrong with the field, for a developer."
+                          },
+                          "display_error": {
+                            "type": "string",
+                            "description": "A short sentence about the field that you can show your user as it is."
+                          },
+                          "hint": {
+                            "type": "string",
+                            "description": "What to change so that the request succeeds."
+                          },
+                          "allowed": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "What the platform or Postrun accepts, each value with its unit, such as `280 characters`."
+                          },
+                          "got": {
+                            "type": "string",
+                            "description": "What the request sent, with its unit, such as `281 characters`."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "detail",
+                          "display_error"
+                        ]
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "conflict": {
+                    "summary": "The request conflicts with the current state of the resource.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/conflict",
+                      "title": "The request conflicts with the current state of the resource.",
+                      "status": 409,
+                      "code": "conflict",
+                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "detail": "The request conflicts with the current state of the resource.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "idempotency_request_in_progress": {
+                    "summary": "A request with this `Idempotency-Key` has not finished yet.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/idempotency_request_in_progress",
+                      "title": "A request with this Idempotency-Key is still running.",
+                      "status": 409,
+                      "code": "idempotency_request_in_progress",
+                      "display_error": "We're still working on this. Please wait a moment.",
+                      "detail": "A request with this `Idempotency-Key` has not finished yet.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "connection_reauth_required": {
+                    "summary": "The connection must be reconnected.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/connection_reauth_required",
+                      "title": "The connection must be reconnected.",
+                      "status": 409,
+                      "code": "connection_reauth_required",
+                      "display_error": "Please reconnect your account to continue.",
+                      "detail": "The connection must be reconnected.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A value in the request is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "idempotency_key_reused",
+                        "validation_failed"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "idempotency_key_reused"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "description": "The path of the field, with its parts joined by dots, such as `variants.0.body`. An empty string means the whole request body."
+                          },
+                          "code": {
+                            "$ref": "#/components/schemas/ErrorCode"
+                          },
+                          "detail": {
+                            "type": "string",
+                            "description": "What is wrong with the field, for a developer."
+                          },
+                          "display_error": {
+                            "type": "string",
+                            "description": "A short sentence about the field that you can show your user as it is."
+                          },
+                          "hint": {
+                            "type": "string",
+                            "description": "What to change so that the request succeeds."
+                          },
+                          "allowed": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "What the platform or Postrun accepts, each value with its unit, such as `280 characters`."
+                          },
+                          "got": {
+                            "type": "string",
+                            "description": "What the request sent, with its unit, such as `281 characters`."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "detail",
+                          "display_error"
+                        ]
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "idempotency_key_reused": {
+                    "summary": "The `Idempotency-Key` was already used for a different request.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/idempotency_key_reused",
+                      "title": "The Idempotency-Key was used with a different request.",
+                      "status": 422,
+                      "code": "idempotency_key_reused",
+                      "display_error": "This looks like a different request. Please try again.",
+                      "detail": "The `Idempotency-Key` was already used for a different request.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "validation_failed": {
+                    "summary": "The request body or parameters are not valid.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/validation_failed",
+                      "title": "The request is not valid.",
+                      "status": 422,
+                      "code": "validation_failed",
+                      "display_error": "Some details aren't right. Please check them and try again.",
+                      "detail": "The request body or parameters are not valid.",
+                      "request_id": "req_8x2k4m9q1z",
+                      "errors": [
+                        {
+                          "field": "variants.0.settings.privacy_status",
+                          "code": "invalid_value",
+                          "detail": "Expected one of: public, unlisted, private.",
+                          "display_error": "Please choose one of: public, unlisted, private.",
+                          "allowed": [
+                            "public",
+                            "unlisted",
+                            "private"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Your account exceeded its rate limit.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "rate_limited"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "description": "The path of the field, with its parts joined by dots, such as `variants.0.body`. An empty string means the whole request body."
+                          },
+                          "code": {
+                            "$ref": "#/components/schemas/ErrorCode"
+                          },
+                          "detail": {
+                            "type": "string",
+                            "description": "What is wrong with the field, for a developer."
+                          },
+                          "display_error": {
+                            "type": "string",
+                            "description": "A short sentence about the field that you can show your user as it is."
+                          },
+                          "hint": {
+                            "type": "string",
+                            "description": "What to change so that the request succeeds."
+                          },
+                          "allowed": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "What the platform or Postrun accepts, each value with its unit, such as `280 characters`."
+                          },
+                          "got": {
+                            "type": "string",
+                            "description": "What the request sent, with its unit, such as `281 characters`."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "detail",
+                          "display_error"
+                        ]
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "rate_limited": {
+                    "summary": "Your account sent more requests than its rate limit allows.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/rate_limited",
+                      "title": "Your account exceeded its rate limit.",
+                      "status": 429,
+                      "code": "rate_limited",
+                      "display_error": "Too many requests. Please try again shortly.",
+                      "detail": "Your account sent more requests than its rate limit allows.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The platform did not complete the request that Postrun sent it.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "youtube_categories_unavailable"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "youtube_categories_unavailable"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string",
+                            "description": "The path of the field, with its parts joined by dots, such as `variants.0.body`. An empty string means the whole request body."
+                          },
+                          "code": {
+                            "$ref": "#/components/schemas/ErrorCode"
+                          },
+                          "detail": {
+                            "type": "string",
+                            "description": "What is wrong with the field, for a developer."
+                          },
+                          "display_error": {
+                            "type": "string",
+                            "description": "A short sentence about the field that you can show your user as it is."
+                          },
+                          "hint": {
+                            "type": "string",
+                            "description": "What to change so that the request succeeds."
+                          },
+                          "allowed": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "What the platform or Postrun accepts, each value with its unit, such as `280 characters`."
+                          },
+                          "got": {
+                            "type": "string",
+                            "description": "What the request sent, with its unit, such as `281 characters`."
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "code",
+                          "detail",
+                          "display_error"
+                        ]
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "youtube_categories_unavailable": {
+                    "summary": "YouTube did not return the video categories.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/youtube_categories_unavailable",
+                      "title": "YouTube did not return the video categories.",
+                      "status": 502,
+                      "code": "youtube_categories_unavailable",
+                      "display_error": "We couldn't load YouTube video categories. Please try again.",
+                      "detail": "YouTube did not return the video categories.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "frontendToken": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "javascript",
+            "label": "@postrun/js",
+            "source": "import { createPostrunClient, youtubeListCategories } from '@postrun/js';\n\nconst client = createPostrunClient({ getToken });\n\nconst { data } = await youtubeListCategories({\n  client,\n  path: { id: '…' },\n  query: { /* filters */ },\n});"
           }
         ]
       }

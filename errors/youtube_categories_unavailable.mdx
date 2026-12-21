@@ -1,0 +1,28 @@
+---
+title: "youtube_categories_unavailable"
+description: "YouTube did not return the video categories."
+---
+
+YouTube did not return the video categories.
+
+## When it happens
+
+A `GET /v1/connections/{id}/youtube/categories` asked YouTube for the video categories of a country, and YouTube returned an error that is not about authorization. `detail` carries the message YouTube sent, when it sent one.
+
+## How to resolve
+
+Send the request again after a short wait. If it keeps failing, ask your user to reconnect the YouTube channel.
+
+## What your user sees
+
+`display_error` is:
+
+> We couldn't load YouTube video categories. Please try again.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `youtube_categories_unavailable` |
+| Channel | Problem response, HTTP 502 |
+| Retryable | Yes. The same request can succeed later without changes. |
