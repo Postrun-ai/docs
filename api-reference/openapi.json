@@ -200,6 +200,7 @@
           "x_access_not_permitted",
           "x_rate_limited",
           "x_publish_failed",
+          "x_publish_rejected",
           "x_media_upload_failed",
           "x_thread_incomplete",
           "linkedin_duplicate_content",
@@ -2635,11 +2636,6 @@
             "type": "string",
             "description": "Who can reply to the post. `everyone`: anyone, the same as omitting the field. `following`: accounts the author follows. `mentionedUsers`: accounts mentioned in the post. `subscribers`: the author's subscribers. `verified`: verified accounts."
           },
-          "quote_tweet_id": {
-            "type": "string",
-            "pattern": "^[0-9]{1,19}$",
-            "description": "The ID of the X post to quote. A quote cannot have media, a `poll` or a `card_uri`."
-          },
           "poll": {
             "type": "object",
             "properties": {
@@ -2676,7 +2672,7 @@
               "duration_minutes"
             ],
             "additionalProperties": false,
-            "description": "A poll to attach to the post. A post with a poll cannot have media, a `quote_tweet_id`, a `card_uri` or `thread_items`."
+            "description": "A poll to attach to the post. A post with a poll cannot have media, a `card_uri` or `thread_items`."
           },
           "reply": {
             "type": "object",
@@ -2730,7 +2726,7 @@
           },
           "card_uri": {
             "type": "string",
-            "description": "The identifier of an X card to attach. A post with a card cannot have media, a `poll` or a `quote_tweet_id`."
+            "description": "The identifier of an X card to attach. A post with a card cannot have media or a `poll`."
           },
           "media_tagged_user_ids": {
             "type": "array",
@@ -2788,12 +2784,12 @@
               },
               "title": {
                 "type": "string",
-                "maxLength": 400,
+                "maxLength": 399,
                 "description": "The headline on the article card. LinkedIn requires fewer than 400 characters."
               },
               "description": {
                 "type": "string",
-                "maxLength": 4086,
+                "maxLength": 4085,
                 "description": "The text below the headline on the article card. LinkedIn requires fewer than 4,086 characters."
               },
               "thumbnail_media_id": {
@@ -2923,7 +2919,7 @@
               "video"
             ],
             "type": "string",
-            "description": "How Facebook publishes the video. `reel`: as a Facebook Reel, 3 to 90 seconds long, with an aspect ratio from 9:16 to 16:9 and at least 540 pixels on the short side. `video`: as an ordinary Page video, 1 second to 20 minutes long and at most 1 GB, in any aspect ratio. A draft can omit `video_format`. Scheduling or publishing a post with a video requires it. A post without a video cannot have it."
+            "description": "How Facebook publishes the video. `reel`: as a Facebook Reel, 3 to 90 seconds long, with an aspect ratio from 9:16 to 16:9 and at least 540 pixels on the short side. `video`: as an ordinary Page video, 1 second to 40 minutes long and at most 2 GB, in any aspect ratio. A draft can omit `video_format`. Scheduling or publishing a post with a video requires it. A post without a video cannot have it."
           }
         },
         "additionalProperties": false,
@@ -3586,7 +3582,7 @@
           "description",
           "tags"
         ],
-        "description": "YouTube limits. `title` counts the characters of `settings.title`, at most 100. `description` counts the variant’s `body` in UTF-8 bytes, at most 5,000. `tags` counts the characters of every tag together, at most 500, the way YouTube counts them. A tag that contains a space counts its surrounding quotes, and each comma between tags counts."
+        "description": "YouTube limits. `title` counts the characters of `settings.title`, at most 100. `description` counts the characters of the variant’s `body`, at most 5,000. `tags` counts the characters of every tag together, at most 500, the way YouTube counts them. A tag that contains a space counts its surrounding quotes, and each comma between tags counts."
       },
       "PostAnalytics": {
         "type": "object",
@@ -6299,7 +6295,7 @@
           "dry_run": {
             "type": "boolean",
             "default": false,
-            "description": "If true, checks the post and returns it as it would be created, without saving or publishing it. A dry run also checks that the post is ready to publish, even when `publish` is `draft`."
+            "description": "If true, checks the post and returns it as it would be created, without saving or publishing it. Unless `publish` is `draft`, a dry run also checks that the post is ready to publish."
           },
           "variants": {
             "type": "array",
@@ -20424,7 +20420,7 @@
                             },
                             "expires_at": {
                               "type": "string",
-                              "description": "An ISO 8601 timestamp that is later than the upload deadline. Complete the upload within 24 hours of creating the media asset."
+                              "description": "The deadline for completing the upload, as an ISO 8601 timestamp, for example `2026-06-17T14:32:08Z`. The deadline is 24 hours after the media asset’s `created_at`."
                             }
                           },
                           "required": [
@@ -24362,7 +24358,7 @@
                     "items": {
                       "$ref": "#/components/schemas/PostPlatform"
                     },
-                    "description": "Platforms to add to the media asset’s targets. A platform that is already a target keeps its result. You cannot remove a target.\n\nOn a `ready` image or GIF, the response has the result for each new platform. On a `ready` video or document, each new platform is `processing` until it is `ready` or `failed`. On an `uploading` media asset, Postrun prepares the new platforms after the upload completes.\n\nPostrun refuses new platforms on a `failed` media asset, and while the media asset or any of its platforms is `processing`."
+                    "description": "Platforms to add to the media asset’s targets. A platform that is already a target keeps its result. You cannot remove a target.\n\nOn a `ready` image or GIF, the response has the result for each new platform. On a `ready` video or document, each new platform is `processing` until it is `ready` or `failed`. On an `uploading` media asset, Postrun prepares the new platforms after the upload completes.\n\nOn a `failed` media asset, Postrun refuses new platforms with `media_unrecoverable`. It also refuses them while the media asset or any of its platforms is `processing`."
                   }
                 }
               }
@@ -31050,7 +31046,6 @@
                           "platform": "x",
                           "settings": {
                             "reply_settings": "everyone",
-                            "quote_tweet_id": "Example quote tweet id",
                             "poll": {
                               "options": [
                                 "Example option"
@@ -32581,7 +32576,6 @@
                               "platform": "x",
                               "settings": {
                                 "reply_settings": "everyone",
-                                "quote_tweet_id": "Example quote tweet id",
                                 "poll": {
                                   "options": [
                                     "Example option"
@@ -33862,7 +33856,6 @@
                           "platform": "x",
                           "settings": {
                             "reply_settings": "everyone",
-                            "quote_tweet_id": "Example quote tweet id",
                             "poll": {
                               "options": [
                                 "Example option"
@@ -35231,7 +35224,6 @@
                           "platform": "x",
                           "settings": {
                             "reply_settings": "everyone",
-                            "quote_tweet_id": "Example quote tweet id",
                             "poll": {
                               "options": [
                                 "Example option"
@@ -37599,7 +37591,6 @@
                           "platform": "x",
                           "settings": {
                             "reply_settings": "everyone",
-                            "quote_tweet_id": "Example quote tweet id",
                             "poll": {
                               "options": [
                                 "Example option"
@@ -38909,7 +38900,6 @@
                           "platform": "x",
                           "settings": {
                             "reply_settings": "everyone",
-                            "quote_tweet_id": "Example quote tweet id",
                             "poll": {
                               "options": [
                                 "Example option"
@@ -40219,7 +40209,6 @@
                           "platform": "x",
                           "settings": {
                             "reply_settings": "everyone",
-                            "quote_tweet_id": "Example quote tweet id",
                             "poll": {
                               "options": [
                                 "Example option"
@@ -52138,7 +52127,7 @@
       "post": {
         "operationId": "webhooks.createPortal",
         "summary": "Create a webhook portal link",
-        "description": "**Authentication.** A secret key. A frontend token cannot call this endpoint.\n\nCreates a one-time link to the webhook portal. In the portal you can see every webhook endpoint in your account and the events sent to it, and read or rotate each signing secret.",
+        "description": "**Authentication.** A secret key. A frontend token cannot call this endpoint.\n\nCreates a one-time link to the webhook portal. The link and the portal session it opens expire 60 minutes after Postrun creates the link.\n\nIn the portal you can see every webhook endpoint in your account and the events sent to it, and read or rotate each signing secret.",
         "tags": [
           "Webhooks"
         ],

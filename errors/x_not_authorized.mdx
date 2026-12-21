@@ -7,7 +7,7 @@ X refused the request because the authorization is not valid.
 
 ## When it happens
 
-X refused the request because the account's authorization is invalid, lacks a permission, or has no access to what the post targets. Or the connection can no longer be used to publish. Returned as the variant's `error`. The connection's `status` becomes `needs_reauth`, and Postrun sends the `connection.needs_reauth` event.
+X refused the request because the account's authorization is invalid or lacks a permission. Or the account's sign-in expired and can no longer be renewed. Returned as the variant's `error`. The connection's `status` becomes `needs_reauth`, and Postrun sends the `connection.needs_reauth` event.
 
 ## How to resolve
 

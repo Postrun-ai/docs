@@ -115,6 +115,7 @@ An error arrives in one of two ways. Both use the same codes.
 | [`x_access_not_permitted`](/errors/x_access_not_permitted) | 200 | Yes | X did not allow the post to be created. |
 | [`x_rate_limited`](/errors/x_rate_limited) | 200 | Yes | X rate-limited the request. |
 | [`x_publish_failed`](/errors/x_publish_failed) | 200 | No | The publish to X failed, and the post may be live. |
+| [`x_publish_rejected`](/errors/x_publish_rejected) | 200 | No | X refused the post, and nothing was published. |
 | [`x_media_upload_failed`](/errors/x_media_upload_failed) | 200 | Yes | The media could not be uploaded to X. |
 | [`x_thread_incomplete`](/errors/x_thread_incomplete) | 200 | No | The first tweet of the thread published, but a later tweet failed. |
 | [`linkedin_duplicate_content`](/errors/linkedin_duplicate_content) | 200 | No | LinkedIn refused the post as a duplicate. |

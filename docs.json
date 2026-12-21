@@ -344,6 +344,7 @@
               "errors/x_access_not_permitted",
               "errors/x_rate_limited",
               "errors/x_publish_failed",
+              "errors/x_publish_rejected",
               "errors/x_media_upload_failed",
               "errors/x_thread_incomplete",
               "errors/linkedin_duplicate_content",
