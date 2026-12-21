@@ -3432,7 +3432,10 @@
         "type": "object",
         "properties": {
           "variant_id": {
-            "type": "string"
+            "type": "string",
+            "examples": [
+              "pv_01h455vb4pex5vsknk084sn02q"
+            ]
           },
           "connection_id": {
             "anyOf": [
@@ -4893,7 +4896,10 @@
                       "type": "object",
                       "properties": {
                         "variant_id": {
-                          "type": "string"
+                          "type": "string",
+                          "examples": [
+                            "pv_01h455vb4pex5vsknk084sn02q"
+                          ]
                         },
                         "connection_id": {
                           "anyOf": [
@@ -5083,7 +5089,10 @@
           "token_id": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "examples": [
+                  "tok_01h455vb4pex5vsknk084sn02q"
+                ]
               },
               {
                 "type": "null"
@@ -5358,7 +5367,10 @@
                       "type": "object",
                       "properties": {
                         "variant_id": {
-                          "type": "string"
+                          "type": "string",
+                          "examples": [
+                            "pv_01h455vb4pex5vsknk084sn02q"
+                          ]
                         },
                         "connection_id": {
                           "anyOf": [
@@ -5548,7 +5560,10 @@
           "token_id": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "examples": [
+                  "tok_01h455vb4pex5vsknk084sn02q"
+                ]
               },
               {
                 "type": "null"
@@ -41630,7 +41645,7 @@
                             "status": "draft",
                             "targets": [
                               {
-                                "variant_id": "Example variant id",
+                                "variant_id": "pv_01h455vb4pex5vsknk084sn02q",
                                 "connection_id": "conn_01h455vb4pex5vsknk084sn02q",
                                 "platform": "x",
                                 "status": "draft",
@@ -41667,7 +41682,7 @@
                           "profile_id": "prof_01h455vb4pex5vsknk084sn02q",
                           "connection_id": "conn_01h455vb4pex5vsknk084sn02q",
                           "api_key_id": "key_01h455vb4pex5vsknk084sn02q",
-                          "token_id": "Example token id",
+                          "token_id": "tok_01h455vb4pex5vsknk084sn02q",
                           "created_at": "2026-06-16T14:32:08Z",
                           "updated_at": "2026-06-16T14:32:08Z"
                         }
@@ -42544,7 +42559,7 @@
                         "status": "draft",
                         "targets": [
                           {
-                            "variant_id": "Example variant id",
+                            "variant_id": "pv_01h455vb4pex5vsknk084sn02q",
                             "connection_id": "conn_01h455vb4pex5vsknk084sn02q",
                             "platform": "x",
                             "status": "draft",
@@ -42581,7 +42596,7 @@
                       "profile_id": "prof_01h455vb4pex5vsknk084sn02q",
                       "connection_id": "conn_01h455vb4pex5vsknk084sn02q",
                       "api_key_id": "key_01h455vb4pex5vsknk084sn02q",
-                      "token_id": "Example token id",
+                      "token_id": "tok_01h455vb4pex5vsknk084sn02q",
                       "created_at": "2026-06-16T14:32:08Z",
                       "updated_at": "2026-06-16T14:32:08Z"
                     }
