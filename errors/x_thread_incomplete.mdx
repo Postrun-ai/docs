@@ -7,7 +7,7 @@ The thread was only partially posted to X.
 
 ## When it happens
 
-The first tweet published, but a later tweet in the thread failed, so the thread stopped. The variant is still `published` (the first tweet is live). This comes back as the variant’s `warning`. Its message lists the live tweet ids and says whether the failed tweet may also have posted. Never returned as an HTTP error.
+The first tweet published, but a later tweet in the thread failed, so the thread stopped. The variant is still `published` (the first tweet is live). This comes back as the variant’s `warning`, in place of any warning the first tweet carried, because a variant holds one warning. Its message lists the live tweet ids and says whether the failed tweet may also have posted. Never returned as an HTTP error.
 
 ## How to resolve
 
