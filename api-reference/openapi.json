@@ -258,9 +258,7 @@
                 "$ref": "#/components/schemas/MediaStage"
               },
               "percent": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 100
+                "type": "number"
               }
             },
             "required": [
@@ -356,17 +354,12 @@
                     "description": "Format of the original: the MIME type for an image, GIF or document (e.g. image/heic), the container for a video (e.g. mp4, mov)."
                   },
                   "bytes": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 9007199254740991
+                    "type": "number"
                   },
                   "width": {
                     "anyOf": [
                       {
-                        "type": "integer",
-                        "minimum": -9007199254740991,
-                        "maximum": 9007199254740991,
-                        "exclusiveMinimum": 0
+                        "type": "number"
                       },
                       {
                         "type": "null"
@@ -377,10 +370,7 @@
                   "height": {
                     "anyOf": [
                       {
-                        "type": "integer",
-                        "minimum": -9007199254740991,
-                        "maximum": 9007199254740991,
-                        "exclusiveMinimum": 0
+                        "type": "number"
                       },
                       {
                         "type": "null"
@@ -391,9 +381,7 @@
                   "duration_ms": {
                     "anyOf": [
                       {
-                        "type": "integer",
-                        "minimum": 0,
-                        "maximum": 9007199254740991
+                        "type": "number"
                       },
                       {
                         "type": "null"
@@ -405,9 +393,7 @@
                     "description": "Images only: whether the original is animated (an animated WebP or PNG)."
                   },
                   "frames": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 9007199254740991,
+                    "type": "number",
                     "description": "GIFs only: how many frames the original has."
                   }
                 },
@@ -428,8 +414,7 @@
           "alt_text": {
             "anyOf": [
               {
-                "type": "string",
-                "maxLength": 1000
+                "type": "string"
               },
               {
                 "type": "null"
@@ -473,14 +458,12 @@
           "metadata": {
             "type": "object",
             "propertyNames": {
-              "type": "string",
-              "maxLength": 40
+              "type": "string"
             },
             "additionalProperties": {
               "anyOf": [
                 {
-                  "type": "string",
-                  "maxLength": 500
+                  "type": "string"
                 },
                 {
                   "type": "number"
@@ -545,10 +528,7 @@
           "width": {
             "anyOf": [
               {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991,
-                "exclusiveMinimum": 0
+                "type": "number"
               },
               {
                 "type": "null"
@@ -558,10 +538,7 @@
           "height": {
             "anyOf": [
               {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991,
-                "exclusiveMinimum": 0
+                "type": "number"
               },
               {
                 "type": "null"
@@ -571,9 +548,7 @@
           "bytes": {
             "anyOf": [
               {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
+                "type": "number"
               },
               {
                 "type": "null"
@@ -754,10 +729,7 @@
           "width": {
             "anyOf": [
               {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991,
-                "exclusiveMinimum": 0
+                "type": "number"
               },
               {
                 "type": "null"
@@ -767,10 +739,7 @@
           "height": {
             "anyOf": [
               {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991,
-                "exclusiveMinimum": 0
+                "type": "number"
               },
               {
                 "type": "null"
@@ -780,9 +749,7 @@
           "bytes": {
             "anyOf": [
               {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
+                "type": "number"
               },
               {
                 "type": "null"
@@ -1106,9 +1073,7 @@
             "description": "Whether the account can publish posts longer than 280 characters, which X allows with an X Premium subscription."
           },
           "max_text_length": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991,
+            "type": "number",
             "description": "The longest post text the account can publish: 25,000 with X Premium, 280 otherwise. Counted the way X counts (a link counts as 23 characters, and emoji and CJK characters count as 2), not by plain string length."
           }
         },
@@ -1135,9 +1100,7 @@
             "description": "Whether the channel can upload videos longer than 15 minutes: `allowed`; `needs_verification` (the channel owner unlocks them by verifying the channel by phone in YouTube Studio, under Settings → Channel → Feature eligibility); or `not_allowed` (YouTube isn’t allowing them on this channel — the same page says why)."
           },
           "max_video_duration_ms": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991,
+            "type": "number",
             "description": "The longest video the channel can upload, in milliseconds: 12 hours when long uploads are `allowed`, 15 minutes otherwise."
           },
           "custom_thumbnails": {
@@ -1189,14 +1152,12 @@
           "metadata": {
             "type": "object",
             "propertyNames": {
-              "type": "string",
-              "maxLength": 40
+              "type": "string"
             },
             "additionalProperties": {
               "anyOf": [
                 {
-                  "type": "string",
-                  "maxLength": 500
+                  "type": "string"
                 },
                 {
                   "type": "number"
@@ -1283,8 +1244,7 @@
           "schedule_at": {
             "anyOf": [
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               },
               {
                 "type": "null"
@@ -1311,14 +1271,12 @@
           "metadata": {
             "type": "object",
             "propertyNames": {
-              "type": "string",
-              "maxLength": 40
+              "type": "string"
             },
             "additionalProperties": {
               "anyOf": [
                 {
-                  "type": "string",
-                  "maxLength": 500
+                  "type": "string"
                 },
                 {
                   "type": "number"
@@ -1344,8 +1302,7 @@
           "approval_decided_at": {
             "anyOf": [
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               },
               {
                 "type": "null"
@@ -1361,12 +1318,10 @@
           },
           "created_at": {
             "type": "string",
-            "format": "date-time",
             "description": "ISO-8601 creation time."
           },
           "updated_at": {
             "type": "string",
-            "format": "date-time",
             "description": "ISO-8601 last-update time."
           }
         },
@@ -1432,8 +1387,7 @@
           "schedule_at": {
             "anyOf": [
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               },
               {
                 "type": "null"
@@ -1460,14 +1414,12 @@
           "metadata": {
             "type": "object",
             "propertyNames": {
-              "type": "string",
-              "maxLength": 40
+              "type": "string"
             },
             "additionalProperties": {
               "anyOf": [
                 {
-                  "type": "string",
-                  "maxLength": 500
+                  "type": "string"
                 },
                 {
                   "type": "number"
@@ -1493,8 +1445,7 @@
           "approval_decided_at": {
             "anyOf": [
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               },
               {
                 "type": "null"
@@ -1510,12 +1461,10 @@
           },
           "created_at": {
             "type": "string",
-            "format": "date-time",
             "description": "ISO-8601 creation time."
           },
           "updated_at": {
             "type": "string",
-            "format": "date-time",
             "description": "ISO-8601 last-update time."
           },
           "dry_run": {
@@ -2443,7 +2392,6 @@
           },
           "retry_at": {
             "type": "string",
-            "format": "date-time",
             "description": "When the limit behind this error resets, so a retry can succeed (ISO 8601). Present only when the platform publishes its reset time."
           },
           "display_error": {
@@ -2480,8 +2428,7 @@
             ]
           },
           "published_at": {
-            "type": "string",
-            "format": "date-time"
+            "type": "string"
           }
         },
         "required": [
@@ -2498,9 +2445,7 @@
             "type": "string"
           },
           "position": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991,
+            "type": "number",
             "description": "Ordering of this media within the variant (e.g. carousel order)."
           },
           "alt_text_override": {
@@ -2552,7 +2497,6 @@
           },
           "updated_at": {
             "type": "string",
-            "format": "date-time",
             "description": "When Postrun last saw the state change (ISO 8601)."
           }
         },
@@ -2579,7 +2523,6 @@
           },
           "quote_tweet_id": {
             "type": "string",
-            "pattern": "^[0-9]{1,19}$",
             "description": "Quote a post by id. Mutually exclusive with poll/card_uri/media. Enterprise-tier at publish."
           },
           "poll": {
@@ -2587,19 +2530,13 @@
             "properties": {
               "options": {
                 "type": "array",
-                "minItems": 2,
-                "maxItems": 4,
                 "items": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 25
+                  "type": "string"
                 },
                 "description": "2–4 options, each 1–25 characters."
               },
               "duration_minutes": {
-                "type": "integer",
-                "minimum": 5,
-                "maximum": 10080,
+                "type": "number",
                 "description": "Poll duration in minutes (5 min – 7 days)."
               },
               "reply_settings": {
@@ -2625,14 +2562,12 @@
             "properties": {
               "in_reply_to_tweet_id": {
                 "type": "string",
-                "pattern": "^[0-9]{1,19}$",
                 "description": "Parent post id; required when `reply` is present."
               },
               "exclude_reply_user_ids": {
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "pattern": "^[0-9]{1,19}$"
+                  "type": "string"
                 },
                 "description": "User ids dropped from the auto-mention chain."
               },
@@ -2649,7 +2584,6 @@
           },
           "community_id": {
             "type": "string",
-            "pattern": "^[0-9]{1,19}$",
             "description": "Post to an X Community."
           },
           "for_super_followers_only": {
@@ -2675,10 +2609,8 @@
           },
           "media_tagged_user_ids": {
             "type": "array",
-            "maxItems": 10,
             "items": {
-              "type": "string",
-              "pattern": "^[0-9]{1,19}$"
+              "type": "string"
             },
             "description": "Tag ≤10 users on attached media."
           },
@@ -2688,8 +2620,7 @@
               "type": "object",
               "properties": {
                 "body": {
-                  "type": "string",
-                  "maxLength": 100000
+                  "type": "string"
                 },
                 "media": {
                   "type": "array",
@@ -2722,17 +2653,14 @@
             "properties": {
               "source": {
                 "type": "string",
-                "format": "uri",
                 "description": "Article URL. Required for an article post."
               },
               "title": {
                 "type": "string",
-                "maxLength": 400,
                 "description": "Article headline, ≤400 characters."
               },
               "description": {
                 "type": "string",
-                "maxLength": 4086,
                 "description": "Subtext on the article card, ≤4086 characters."
               },
               "thumbnail_media_id": {
@@ -2751,18 +2679,12 @@
             "properties": {
               "question": {
                 "type": "string",
-                "minLength": 1,
-                "maxLength": 140,
                 "description": "The poll question, ≤140 characters."
               },
               "options": {
                 "type": "array",
-                "minItems": 2,
-                "maxItems": 4,
                 "items": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 30
+                  "type": "string"
                 },
                 "description": "2–4 options, each 1–30 characters."
               },
@@ -2790,8 +2712,6 @@
             "properties": {
               "title": {
                 "type": "string",
-                "minLength": 1,
-                "maxLength": 400,
                 "description": "Display title shown above the document. Required for document posts."
               }
             },
@@ -2820,12 +2740,10 @@
                 },
                 "name": {
                   "type": "string",
-                  "minLength": 1,
                   "description": "Rendered text; must match the entity name (case-sensitive) for the link to convert."
                 },
                 "urn": {
                   "type": "string",
-                  "pattern": "^urn:li:(person|organization):",
                   "description": "The mentioned entity urn (supplied by the caller)."
                 }
               },
@@ -2848,12 +2766,10 @@
         "properties": {
           "link": {
             "type": "string",
-            "format": "uri",
             "description": "URL to unfurl. A feed post needs a body (message) OR a link."
           },
           "first_comment": {
             "type": "string",
-            "minLength": 1,
             "description": "Text comment posted on the post right after it publishes (the \"link in first comment\" play). Best-effort: a comment failure leaves the post published and surfaces a warning."
           },
           "video_format": {
@@ -2882,19 +2798,14 @@
               "properties": {
                 "username": {
                   "type": "string",
-                  "minLength": 1,
                   "description": "IG username to tag."
                 },
                 "x": {
                   "type": "number",
-                  "minimum": 0,
-                  "maximum": 1,
                   "description": "Horizontal position on the image, in [0,1]."
                 },
                 "y": {
                   "type": "number",
-                  "minimum": 0,
-                  "maximum": 1,
                   "description": "Vertical position on the image, in [0,1]."
                 }
               },
@@ -2909,10 +2820,8 @@
           },
           "collaborators": {
             "type": "array",
-            "maxItems": 3,
             "items": {
-              "type": "string",
-              "minLength": 1
+              "type": "string"
             },
             "description": "≤3 co-author usernames."
           },
@@ -2921,14 +2830,11 @@
             "description": "Reel also appears in the main feed."
           },
           "thumb_offset": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
+            "type": "number",
             "description": "Reel cover frame offset (ms)."
           },
           "cover_url": {
             "type": "string",
-            "format": "uri",
             "description": "Custom reel cover image URL."
           },
           "audio_name": {
@@ -2937,7 +2843,6 @@
           },
           "first_comment": {
             "type": "string",
-            "minLength": 1,
             "description": "Text comment posted on the media right after it publishes (the \"link in first comment\" play). Best-effort: a comment failure leaves the post published and surfaces a warning."
           }
         },
@@ -2964,15 +2869,11 @@
             "description": "Disable Stitch. Video posts only."
           },
           "thumbnail_offset": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
+            "type": "number",
             "description": "Which frame of the video becomes the cover, as an offset in milliseconds. Video posts only."
           },
           "photo_cover_index": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
+            "type": "number",
             "description": "Which image is the cover (0-based index into the ordered image list). Photo posts only."
           },
           "auto_add_music": {
@@ -3004,7 +2905,6 @@
         "properties": {
           "title": {
             "type": "string",
-            "maxLength": 1000,
             "description": "The video title, ≤100 characters, without < or >. Required to publish."
           },
           "privacy_status": {
@@ -3026,16 +2926,13 @@
           },
           "tags": {
             "type": "array",
-            "maxItems": 500,
             "items": {
-              "type": "string",
-              "maxLength": 500
+              "type": "string"
             },
             "description": "Keyword tags, ≤500 characters in total. YouTube counts the commas between tags, and the quotes around a tag that contains a space."
           },
           "category_id": {
             "type": "string",
-            "pattern": "^[0-9]+$",
             "description": "The YouTube video category id."
           },
           "thumbnail_media_id": {
@@ -3072,7 +2969,6 @@
           },
           "recording_date": {
             "type": "string",
-            "format": "date-time",
             "description": "When the video was recorded. Omitted: not set."
           }
         },
@@ -3136,9 +3032,7 @@
             "additionalProperties": false
           },
           "max_video_duration_sec": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
+            "type": "number"
           }
         },
         "required": [
@@ -3156,9 +3050,7 @@
             "type": "object",
             "properties": {
               "index": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991,
+                "type": "number",
                 "description": "The variant’s position in the submitted `variants`."
               },
               "post_type": {
@@ -3190,9 +3082,7 @@
             "type": "object",
             "properties": {
               "index": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991,
+                "type": "number",
                 "description": "The variant’s position in the submitted `variants`."
               },
               "post_type": {
@@ -3224,9 +3114,7 @@
             "type": "object",
             "properties": {
               "index": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991,
+                "type": "number",
                 "description": "The variant’s position in the submitted `variants`."
               },
               "post_type": {
@@ -3258,9 +3146,7 @@
             "type": "object",
             "properties": {
               "index": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991,
+                "type": "number",
                 "description": "The variant’s position in the submitted `variants`."
               },
               "post_type": {
@@ -3292,9 +3178,7 @@
             "type": "object",
             "properties": {
               "index": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991,
+                "type": "number",
                 "description": "The variant’s position in the submitted `variants`."
               },
               "post_type": {
@@ -3326,9 +3210,7 @@
             "type": "object",
             "properties": {
               "index": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991,
+                "type": "number",
                 "description": "The variant’s position in the submitted `variants`."
               },
               "post_type": {
@@ -3363,14 +3245,10 @@
         "type": "object",
         "properties": {
           "used": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
+            "type": "number"
           },
           "max": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
+            "type": "number"
           }
         },
         "required": [
@@ -3502,7 +3380,6 @@
           },
           "fetched_at": {
             "type": "string",
-            "format": "date-time",
             "description": "The time these metrics are current as of."
           },
           "variants": {
@@ -3568,7 +3445,6 @@
                   },
                   "retry_at": {
                     "type": "string",
-                    "format": "date-time",
                     "description": "When the limit behind this error resets, so a retry can succeed (ISO 8601). Present only when the platform publishes its reset time."
                   },
                   "display_error": {
@@ -3609,7 +3485,6 @@
           },
           "fetched_at": {
             "type": "string",
-            "format": "date-time",
             "description": "The time these metrics are current as of."
           },
           "metrics": {
@@ -5030,7 +4905,6 @@
               },
               "body": {
                 "type": "string",
-                "maxLength": 100000,
                 "description": "Caption / commentary / message for the post, up to 100,000 characters."
               },
               "media": {
@@ -5071,7 +4945,6 @@
               },
               "body": {
                 "type": "string",
-                "maxLength": 100000,
                 "description": "Caption / commentary / message for the post, up to 100,000 characters."
               },
               "media": {
@@ -5112,7 +4985,6 @@
               },
               "body": {
                 "type": "string",
-                "maxLength": 100000,
                 "description": "Caption / commentary / message for the post, up to 100,000 characters."
               },
               "media": {
@@ -5153,7 +5025,6 @@
               },
               "body": {
                 "type": "string",
-                "maxLength": 100000,
                 "description": "Caption / commentary / message for the post, up to 100,000 characters."
               },
               "media": {
@@ -5194,7 +5065,6 @@
               },
               "body": {
                 "type": "string",
-                "maxLength": 100000,
                 "description": "Caption / commentary / message for the post, up to 100,000 characters."
               },
               "media": {
@@ -5235,7 +5105,6 @@
               },
               "body": {
                 "type": "string",
-                "maxLength": 100000,
                 "description": "Caption / commentary / message for the post, up to 100,000 characters."
               },
               "media": {
@@ -5297,25 +5166,20 @@
           },
           "schedule_at": {
             "type": "string",
-            "format": "date-time",
             "description": "ISO-8601 publish time, with `Z` or an offset, at least a minute ahead. Required when publish = schedule, and refused with draft or now."
           },
           "external_id": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 255
+            "type": "string"
           },
           "metadata": {
             "type": "object",
             "propertyNames": {
-              "type": "string",
-              "maxLength": 40
+              "type": "string"
             },
             "additionalProperties": {
               "anyOf": [
                 {
-                  "type": "string",
-                  "maxLength": 500
+                  "type": "string"
                 },
                 {
                   "type": "number"
@@ -5343,7 +5207,6 @@
           },
           "variants": {
             "type": "array",
-            "minItems": 1,
             "items": {
               "$ref": "#/components/schemas/PostVariantInput"
             },
@@ -5403,32 +5266,25 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 255,
                     "description": "Display name for the profile (your client or brand)."
                   },
                   "description": {
                     "type": "string",
-                    "maxLength": 280,
                     "description": "Optional short note about the profile (a couple of sentences)."
                   },
                   "external_id": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 255,
                     "description": "Your own id for this client/brand. Unique within your account — set it to look the profile up later and avoid a join table on your side."
                   },
                   "metadata": {
                     "type": "object",
                     "propertyNames": {
-                      "type": "string",
-                      "maxLength": 40
+                      "type": "string"
                     },
                     "additionalProperties": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "maxLength": 500
+                          "type": "string"
                         },
                         {
                           "type": "number"
@@ -5489,9 +5345,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -5620,9 +5474,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -5725,9 +5577,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -5830,9 +5680,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -5935,9 +5783,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -6053,9 +5899,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -6184,9 +6028,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -6309,9 +6151,7 @@
             "name": "limit",
             "in": "query",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
+              "type": "number",
               "default": 20,
               "description": "Maximum number of items to return (1–100). Defaults to 20."
             },
@@ -6322,9 +6162,7 @@
             "name": "offset",
             "in": "query",
             "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991,
+              "type": "number",
               "default": 0,
               "description": "Number of items to skip before this page. Defaults to 0."
             },
@@ -6349,14 +6187,12 @@
                 "schema": {
                   "type": "object",
                   "propertyNames": {
-                    "type": "string",
-                    "maxLength": 40
+                    "type": "string"
                   },
                   "additionalProperties": {
                     "anyOf": [
                       {
-                        "type": "string",
-                        "maxLength": 500
+                        "type": "string"
                       },
                       {
                         "type": "number"
@@ -6392,21 +6228,15 @@
                       "description": "The items on this page."
                     },
                     "total": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991,
+                      "type": "number",
                       "description": "Total items matching the query, across all pages."
                     },
                     "limit": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991,
+                      "type": "number",
                       "description": "The limit applied to this page."
                     },
                     "offset": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991,
+                      "type": "number",
                       "description": "The offset applied to this page."
                     },
                     "has_more": {
@@ -6465,9 +6295,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -6596,9 +6424,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -6701,9 +6527,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -6806,9 +6630,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -6911,9 +6733,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -7029,9 +6849,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -7160,9 +6978,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -7329,9 +7145,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -7460,9 +7274,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -7565,9 +7377,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -7670,9 +7480,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -7775,9 +7583,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -7893,9 +7699,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -8024,9 +7828,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -8159,15 +7961,12 @@
                 "properties": {
                   "name": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 255,
                     "description": "New display name for the profile."
                   },
                   "description": {
                     "anyOf": [
                       {
-                        "type": "string",
-                        "maxLength": 280
+                        "type": "string"
                       },
                       {
                         "type": "null"
@@ -8177,21 +7976,17 @@
                   },
                   "external_id": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 255,
                     "description": "New id for this client/brand (unique within your account). Omit to leave unchanged. Requires a secret key or a token for all profiles."
                   },
                   "metadata": {
                     "type": "object",
                     "propertyNames": {
-                      "type": "string",
-                      "maxLength": 40
+                      "type": "string"
                     },
                     "additionalProperties": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "maxLength": 500
+                          "type": "string"
                         },
                         {
                           "type": "number"
@@ -8249,9 +8044,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -8380,9 +8173,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -8485,9 +8276,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -8590,9 +8379,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -8695,9 +8482,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -8813,9 +8598,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -8944,9 +8727,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -9123,9 +8904,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -9254,9 +9033,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -9359,9 +9136,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -9464,9 +9239,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -9569,9 +9342,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -9687,9 +9458,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -9818,9 +9587,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -10009,9 +9776,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -10140,9 +9905,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -10245,9 +10008,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -10350,9 +10111,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -10455,9 +10214,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -10573,9 +10330,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -10704,9 +10459,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -10832,9 +10585,7 @@
             "name": "limit",
             "in": "query",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
+              "type": "number",
               "default": 20,
               "description": "Maximum number of items to return (1–100). Defaults to 20."
             },
@@ -10845,9 +10596,7 @@
             "name": "offset",
             "in": "query",
             "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991,
+              "type": "number",
               "default": 0,
               "description": "Number of items to skip before this page. Defaults to 0."
             },
@@ -10859,7 +10608,6 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "minLength": 1,
               "description": "Return only the connection a connect flow created: the grant id the hosted connect page hands back once the user authorizes (exact match)."
             },
             "allowEmptyValue": true,
@@ -10898,21 +10646,15 @@
                       "description": "The items on this page."
                     },
                     "total": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991,
+                      "type": "number",
                       "description": "Total items matching the query, across all pages."
                     },
                     "limit": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991,
+                      "type": "number",
                       "description": "The limit applied to this page."
                     },
                     "offset": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991,
+                      "type": "number",
                       "description": "The offset applied to this page."
                     },
                     "has_more": {
@@ -10978,9 +10720,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -11109,9 +10849,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -11214,9 +10952,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -11319,9 +11055,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -11424,9 +11158,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -11542,9 +11274,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -11673,9 +11403,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -11849,9 +11577,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -11980,9 +11706,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -12085,9 +11809,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -12190,9 +11912,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -12295,9 +12015,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -12413,9 +12131,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -12544,9 +12260,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -12682,7 +12396,6 @@
                 "properties": {
                   "external_account_id": {
                     "type": "string",
-                    "minLength": 1,
                     "description": "The external account to activate this connection with (e.g. a Facebook Page id)."
                   }
                 },
@@ -12741,9 +12454,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -12872,9 +12583,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -12977,9 +12686,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -13082,9 +12789,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -13187,9 +12892,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -13331,9 +13034,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -13475,9 +13176,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -13580,9 +13279,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -13685,9 +13382,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -13867,9 +13562,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -13998,9 +13691,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -14103,9 +13794,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -14208,9 +13897,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -14313,9 +14000,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -14431,9 +14116,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -14562,9 +14245,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -14755,9 +14436,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -14886,9 +14565,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -14991,9 +14668,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -15096,9 +14771,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -15201,9 +14874,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -15332,9 +15003,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -15463,9 +15132,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -15568,9 +15235,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -15673,9 +15338,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -15825,8 +15488,6 @@
                   },
                   "return_url": {
                     "type": "string",
-                    "maxLength": 2048,
-                    "format": "uri",
                     "description": "Where to send the user when the connect flow ends. Use an https URL, or http://localhost for local testing. When the hosted connect page runs in its own tab, it sends the user back to this URL with the outcome added as query parameters: `status` (`connected_active`, `connected_pending`, `cancelled` or `error`), `connection_id` when the connection is known, and `reason` when `status` is `error`. Other query parameters and the fragment are kept. When the page runs in a popup, it instead posts a message with `source: 'postrun:connect'` and the same fields to this URL's origin. Treat `connection_id` as a hint, not proof: confirm it with `GET /v1/connections/{id}` before you rely on it."
                   }
                 },
@@ -15874,9 +15535,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -16005,9 +15664,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -16110,9 +15767,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -16215,9 +15870,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -16320,9 +15973,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -16438,9 +16089,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -16569,9 +16218,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -16751,9 +16398,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -16882,9 +16527,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -16987,9 +16630,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -17092,9 +16733,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -17197,9 +16836,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -17328,9 +16965,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -17459,9 +17094,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -17564,9 +17197,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -17669,9 +17300,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -17825,12 +17454,10 @@
                   },
                   "source_url": {
                     "type": "string",
-                    "format": "uri",
                     "description": "A public https URL to import the bytes from. When supplied, Postrun fetches, validates and processes the file for you — no upload session is returned (`upload` is null). Omit it to upload the bytes in parts with the returned `upload` session instead. Size limits match a direct upload: a video may be up to 4 GB, every other kind up to 1 GB (a larger source is rejected with `media_too_large`)."
                   },
                   "targets": {
                     "type": "array",
-                    "minItems": 1,
                     "items": {
                       "$ref": "#/components/schemas/PostPlatform"
                     },
@@ -17842,25 +17469,20 @@
                     "description": "false (default) = process to platform-ready (validate + transform). true = validate against the targets but NEVER transform and NEVER block on MEDIA validation: every targeted platform gets a ready entry on the ORIGINAL url, with any \"would have resized/converted/rejected\" surfaced as a non-blocking finding in `warnings`. The platform is the final judge."
                   },
                   "alt_text": {
-                    "type": "string",
-                    "maxLength": 1000
+                    "type": "string"
                   },
                   "external_id": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 255
+                    "type": "string"
                   },
                   "metadata": {
                     "type": "object",
                     "propertyNames": {
-                      "type": "string",
-                      "maxLength": 40
+                      "type": "string"
                     },
                     "additionalProperties": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "maxLength": 500
+                          "type": "string"
                         },
                         {
                           "type": "number"
@@ -17930,9 +17552,7 @@
                           "$ref": "#/components/schemas/MediaStage"
                         },
                         "percent": {
-                          "type": "integer",
-                          "minimum": 0,
-                          "maximum": 100
+                          "type": "number"
                         }
                       },
                       "required": [
@@ -18028,17 +17648,12 @@
                               "description": "Format of the original: the MIME type for an image, GIF or document (e.g. image/heic), the container for a video (e.g. mp4, mov)."
                             },
                             "bytes": {
-                              "type": "integer",
-                              "minimum": 0,
-                              "maximum": 9007199254740991
+                              "type": "number"
                             },
                             "width": {
                               "anyOf": [
                                 {
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991,
-                                  "exclusiveMinimum": 0
+                                  "type": "number"
                                 },
                                 {
                                   "type": "null"
@@ -18049,10 +17664,7 @@
                             "height": {
                               "anyOf": [
                                 {
-                                  "type": "integer",
-                                  "minimum": -9007199254740991,
-                                  "maximum": 9007199254740991,
-                                  "exclusiveMinimum": 0
+                                  "type": "number"
                                 },
                                 {
                                   "type": "null"
@@ -18063,9 +17675,7 @@
                             "duration_ms": {
                               "anyOf": [
                                 {
-                                  "type": "integer",
-                                  "minimum": 0,
-                                  "maximum": 9007199254740991
+                                  "type": "number"
                                 },
                                 {
                                   "type": "null"
@@ -18077,9 +17687,7 @@
                               "description": "Images only: whether the original is animated (an animated WebP or PNG)."
                             },
                             "frames": {
-                              "type": "integer",
-                              "minimum": 0,
-                              "maximum": 9007199254740991,
+                              "type": "number",
                               "description": "GIFs only: how many frames the original has."
                             }
                           },
@@ -18100,8 +17708,7 @@
                     "alt_text": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "maxLength": 1000
+                          "type": "string"
                         },
                         {
                           "type": "null"
@@ -18145,14 +17752,12 @@
                     "metadata": {
                       "type": "object",
                       "propertyNames": {
-                        "type": "string",
-                        "maxLength": 40
+                        "type": "string"
                       },
                       "additionalProperties": {
                         "anyOf": [
                           {
-                            "type": "string",
-                            "maxLength": 500
+                            "type": "string"
                           },
                           {
                             "type": "number"
@@ -18186,10 +17791,7 @@
                               "description": "An identifier for the assembled file, for your logs."
                             },
                             "part_size": {
-                              "type": "integer",
-                              "minimum": -9007199254740991,
-                              "maximum": 9007199254740991,
-                              "exclusiveMinimum": 0,
+                              "type": "number",
                               "description": "Chunk the file at exactly this many bytes. Every part except the last must be this size; the last part is whatever remains."
                             },
                             "expires_at": {
@@ -18507,9 +18109,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -18638,9 +18238,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -18743,9 +18341,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -18848,9 +18444,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -18953,9 +18547,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -19071,9 +18663,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -19202,9 +18792,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -19307,9 +18895,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -19432,9 +19018,7 @@
             "name": "limit",
             "in": "query",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
+              "type": "number",
               "default": 20,
               "description": "Maximum number of items to return (1–100). Defaults to 20."
             },
@@ -19445,9 +19029,7 @@
             "name": "offset",
             "in": "query",
             "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991,
+              "type": "number",
               "default": 0,
               "description": "Number of items to skip before this page. Defaults to 0."
             },
@@ -19506,14 +19088,12 @@
                 "schema": {
                   "type": "object",
                   "propertyNames": {
-                    "type": "string",
-                    "maxLength": 40
+                    "type": "string"
                   },
                   "additionalProperties": {
                     "anyOf": [
                       {
-                        "type": "string",
-                        "maxLength": 500
+                        "type": "string"
                       },
                       {
                         "type": "number"
@@ -19549,21 +19129,15 @@
                       "description": "The items on this page."
                     },
                     "total": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991,
+                      "type": "number",
                       "description": "Total items matching the query, across all pages."
                     },
                     "limit": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991,
+                      "type": "number",
                       "description": "The limit applied to this page."
                     },
                     "offset": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991,
+                      "type": "number",
                       "description": "The offset applied to this page."
                     },
                     "has_more": {
@@ -19859,9 +19433,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -19990,9 +19562,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -20095,9 +19665,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -20200,9 +19768,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -20305,9 +19871,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -20423,9 +19987,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -20554,9 +20116,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -20960,9 +20520,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -21091,9 +20649,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -21196,9 +20752,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -21301,9 +20855,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -21406,9 +20958,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -21524,9 +21074,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -21655,9 +21203,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -21794,8 +21340,7 @@
                   "alt_text": {
                     "anyOf": [
                       {
-                        "type": "string",
-                        "maxLength": 1000
+                        "type": "string"
                       },
                       {
                         "type": "null"
@@ -21805,9 +21350,7 @@
                   "external_id": {
                     "anyOf": [
                       {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 255
+                        "type": "string"
                       },
                       {
                         "type": "null"
@@ -21817,14 +21360,12 @@
                   "metadata": {
                     "type": "object",
                     "propertyNames": {
-                      "type": "string",
-                      "maxLength": 40
+                      "type": "string"
                     },
                     "additionalProperties": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "maxLength": 500
+                          "type": "string"
                         },
                         {
                           "type": "number"
@@ -21838,7 +21379,6 @@
                   },
                   "targets": {
                     "type": "array",
-                    "minItems": 1,
                     "items": {
                       "$ref": "#/components/schemas/PostPlatform"
                     },
@@ -22127,9 +21667,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -22258,9 +21796,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -22363,9 +21899,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -22468,9 +22002,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -22573,9 +22105,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -22717,9 +22247,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -22848,9 +22376,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -23027,9 +22553,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -23158,9 +22682,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -23263,9 +22785,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -23368,9 +22888,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -23473,9 +22991,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -23611,9 +23127,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -23742,9 +23256,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -23878,9 +23390,7 @@
                 "type": "object",
                 "properties": {
                   "part_number": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 10000,
+                    "type": "number",
                     "description": "The 1-indexed part to sign (1–10000). PUT the part bytes to the returned `url`."
                   }
                 },
@@ -23901,7 +23411,6 @@
                   "properties": {
                     "url": {
                       "type": "string",
-                      "format": "uri",
                       "description": "Presigned URL to PUT this part’s bytes to (read its `ETag`)."
                     }
                   },
@@ -23934,9 +23443,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -24065,9 +23572,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -24170,9 +23675,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -24275,9 +23778,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -24380,9 +23881,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -24511,9 +24010,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -24642,9 +24139,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -24784,17 +24279,13 @@
                         "type": "object",
                         "properties": {
                           "part_number": {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": 9007199254740991
+                            "type": "number"
                           },
                           "etag": {
                             "type": "string"
                           },
                           "size": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 9007199254740991
+                            "type": "number"
                           }
                         },
                         "required": [
@@ -24840,9 +24331,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -24971,9 +24460,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -25076,9 +24563,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -25181,9 +24666,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -25286,9 +24769,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -25417,9 +24898,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -25548,9 +25027,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -25685,18 +25162,14 @@
                 "properties": {
                   "parts": {
                     "type": "array",
-                    "minItems": 1,
                     "items": {
                       "type": "object",
                       "properties": {
                         "part_number": {
-                          "type": "integer",
-                          "minimum": 1,
-                          "maximum": 10000
+                          "type": "number"
                         },
                         "etag": {
-                          "type": "string",
-                          "minLength": 1
+                          "type": "string"
                         }
                       },
                       "required": [
@@ -25992,9 +25465,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -26123,9 +25594,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -26228,9 +25697,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -26333,9 +25800,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -26438,9 +25903,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -26569,9 +26032,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -26713,9 +26174,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -27119,9 +26578,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -27250,9 +26707,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -27355,9 +26810,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -27460,9 +26913,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -27565,9 +27016,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -27683,9 +27132,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -27814,9 +27261,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -28303,9 +27748,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -28434,9 +27877,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -28539,9 +27980,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -28644,9 +28083,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -28749,9 +28186,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -28867,9 +28302,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -29088,9 +28521,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -29213,9 +28644,7 @@
             "name": "limit",
             "in": "query",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
+              "type": "number",
               "default": 20,
               "description": "Maximum number of items to return (1–100). Defaults to 20."
             },
@@ -29226,9 +28655,7 @@
             "name": "offset",
             "in": "query",
             "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991,
+              "type": "number",
               "default": 0,
               "description": "Number of items to skip before this page. Defaults to 0."
             },
@@ -29263,14 +28690,12 @@
                 "schema": {
                   "type": "object",
                   "propertyNames": {
-                    "type": "string",
-                    "maxLength": 40
+                    "type": "string"
                   },
                   "additionalProperties": {
                     "anyOf": [
                       {
-                        "type": "string",
-                        "maxLength": 500
+                        "type": "string"
                       },
                       {
                         "type": "number"
@@ -29290,7 +28715,6 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "date-time",
               "description": "Only posts scheduled at or after this ISO-8601 time (inclusive, on schedule_at). Posts with no schedule_at (unscheduled drafts / publish-now) are excluded from any date-bounded query."
             },
             "allowEmptyValue": true,
@@ -29301,7 +28725,6 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "date-time",
               "description": "Only posts scheduled at or before this ISO-8601 time (inclusive, on schedule_at). Posts with no schedule_at (unscheduled drafts / publish-now) are excluded from any date-bounded query."
             },
             "allowEmptyValue": true,
@@ -29312,7 +28735,6 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "date-time",
               "description": "Only posts changed at or after this ISO-8601 time (inclusive) — the cheap delta cursor for live-status polling. \"Changed\" tracks BOTH envelope edits and variant status transitions (publish lifecycle), via greatest(post.updated_at, max(variant.updated_at)). Pass the timestamp from your previous poll to fetch only what moved since."
             },
             "allowEmptyValue": true,
@@ -29354,21 +28776,15 @@
                       "description": "The items on this page."
                     },
                     "total": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991,
+                      "type": "number",
                       "description": "Total items matching the query, across all pages."
                     },
                     "limit": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991,
+                      "type": "number",
                       "description": "The limit applied to this page."
                     },
                     "offset": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991,
+                      "type": "number",
                       "description": "The offset applied to this page."
                     },
                     "has_more": {
@@ -29747,9 +29163,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -29878,9 +29292,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -29983,9 +29395,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -30088,9 +29498,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -30193,9 +29601,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -30311,9 +29717,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -30442,9 +29846,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -30931,9 +30333,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -31062,9 +30462,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -31167,9 +30565,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -31272,9 +30668,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -31377,9 +30771,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -31495,9 +30887,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -31626,9 +31016,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -31772,15 +31160,12 @@
                   },
                   "schedule_at": {
                     "type": "string",
-                    "format": "date-time",
                     "description": "ISO-8601 publish time, with `Z` or an offset, at least a minute ahead. Alone it reschedules the post; required with publish = schedule, and refused with draft or now."
                   },
                   "external_id": {
                     "anyOf": [
                       {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 255
+                        "type": "string"
                       },
                       {
                         "type": "null"
@@ -31790,14 +31175,12 @@
                   "metadata": {
                     "type": "object",
                     "propertyNames": {
-                      "type": "string",
-                      "maxLength": 40
+                      "type": "string"
                     },
                     "additionalProperties": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "maxLength": 500
+                          "type": "string"
                         },
                         {
                           "type": "number"
@@ -31831,7 +31214,6 @@
                   },
                   "variants": {
                     "type": "array",
-                    "minItems": 1,
                     "items": {
                       "$ref": "#/components/schemas/PostVariantInput"
                     }
@@ -32204,9 +31586,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -32335,9 +31715,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -32440,9 +31818,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -32545,9 +31921,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -32650,9 +32024,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -32768,9 +32140,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -32989,9 +32359,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -33165,9 +32533,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -33296,9 +32662,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -33401,9 +32765,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -33506,9 +32868,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -33611,9 +32971,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -33729,9 +33087,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -33860,9 +33216,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -34371,9 +33725,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -34502,9 +33854,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -34607,9 +33957,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -34712,9 +34060,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -34817,9 +34163,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -34948,9 +34292,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -35079,9 +34421,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -35590,9 +34930,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -35721,9 +35059,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -35826,9 +35162,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -35931,9 +35265,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -36036,9 +35368,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -36167,9 +35497,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -36298,9 +35626,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -36809,9 +36135,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -36940,9 +36264,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -37045,9 +36367,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -37150,9 +36470,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -37255,9 +36573,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -37386,9 +36702,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -37517,9 +36831,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -37647,7 +36959,6 @@
                   },
                   "variants": {
                     "type": "array",
-                    "minItems": 1,
                     "items": {
                       "$ref": "#/components/schemas/PostVariantInput"
                     },
@@ -37875,13 +37186,10 @@
                           },
                           "retry_at": {
                             "type": "string",
-                            "format": "date-time",
                             "description": "When the limit behind this error resets, so a retry can succeed (ISO 8601). Present only when the platform publishes its reset time."
                           },
                           "variant_index": {
-                            "type": "integer",
-                            "minimum": -9007199254740991,
-                            "maximum": 9007199254740991
+                            "type": "number"
                           },
                           "path": {
                             "type": "array",
@@ -37996,9 +37304,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -38127,9 +37433,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -38232,9 +37536,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -38337,9 +37639,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -38442,9 +37742,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -38560,9 +37858,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -38743,9 +38039,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -38950,9 +38244,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -39081,9 +38373,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -39186,9 +38476,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -39291,9 +38579,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -39396,9 +38682,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -39527,9 +38811,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -39658,9 +38940,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -39763,9 +39043,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -39964,9 +39242,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -40095,9 +39371,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -40200,9 +39474,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -40305,9 +39577,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -40410,9 +39680,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -40541,9 +39809,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -40672,9 +39938,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -40777,9 +40041,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -40899,9 +40161,7 @@
             "name": "limit",
             "in": "query",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
+              "type": "number",
               "default": 20,
               "description": "Maximum number of items to return (1–100). Defaults to 20."
             },
@@ -40912,9 +40172,7 @@
             "name": "offset",
             "in": "query",
             "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991,
+              "type": "number",
               "default": 0,
               "description": "Number of items to skip before this page. Defaults to 0."
             },
@@ -40995,7 +40253,6 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "minLength": 1,
               "description": "Only logs for this exact action (e.g. `post.publish`)."
             },
             "allowEmptyValue": true,
@@ -41006,7 +40263,6 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "date-time",
               "description": "Only logs created at or after this ISO-8601 time."
             },
             "allowEmptyValue": true,
@@ -41017,7 +40273,6 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "format": "date-time",
               "description": "Only logs created at or before this ISO-8601 time."
             },
             "allowEmptyValue": true,
@@ -41071,9 +40326,7 @@
                           "status_code": {
                             "anyOf": [
                               {
-                                "type": "integer",
-                                "minimum": -9007199254740991,
-                                "maximum": 9007199254740991
+                                "type": "number"
                               },
                               {
                                 "type": "null"
@@ -41494,9 +40747,7 @@
                           "duration_ms": {
                             "anyOf": [
                               {
-                                "type": "integer",
-                                "minimum": -9007199254740991,
-                                "maximum": 9007199254740991
+                                "type": "number"
                               },
                               {
                                 "type": "null"
@@ -41585,21 +40836,15 @@
                       "description": "The items on this page."
                     },
                     "total": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991,
+                      "type": "number",
                       "description": "Total items matching the query, across all pages."
                     },
                     "limit": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991,
+                      "type": "number",
                       "description": "The limit applied to this page."
                     },
                     "offset": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991,
+                      "type": "number",
                       "description": "The offset applied to this page."
                     },
                     "has_more": {
@@ -41702,9 +40947,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -41833,9 +41076,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -41938,9 +41179,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -42043,9 +41282,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -42148,9 +41385,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -42266,9 +41501,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -42397,9 +41630,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -42560,9 +41791,7 @@
                     "status_code": {
                       "anyOf": [
                         {
-                          "type": "integer",
-                          "minimum": -9007199254740991,
-                          "maximum": 9007199254740991
+                          "type": "number"
                         },
                         {
                           "type": "null"
@@ -42983,9 +42212,7 @@
                     "duration_ms": {
                       "anyOf": [
                         {
-                          "type": "integer",
-                          "minimum": -9007199254740991,
-                          "maximum": 9007199254740991
+                          "type": "number"
                         },
                         {
                           "type": "null"
@@ -43148,9 +42375,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -43279,9 +42504,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -43384,9 +42607,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -43489,9 +42710,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -43594,9 +42813,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -43712,9 +42929,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -43843,9 +43058,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -43966,12 +43179,10 @@
                 "properties": {
                   "url": {
                     "type": "string",
-                    "format": "uri",
                     "description": "HTTPS URL Postrun delivers events to."
                   },
                   "description": {
                     "type": "string",
-                    "maxLength": 255,
                     "description": "Optional label for the endpoint."
                   },
                   "event_types": {
@@ -44086,9 +43297,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -44217,9 +43426,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -44322,9 +43529,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -44427,9 +43632,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -44532,9 +43735,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -44650,9 +43851,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -44781,9 +43980,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -44903,9 +44100,7 @@
             "name": "limit",
             "in": "query",
             "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
+              "type": "number",
               "default": 20,
               "description": "Maximum number of items to return (1–100). Defaults to 20."
             },
@@ -44916,9 +44111,7 @@
             "name": "offset",
             "in": "query",
             "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991,
+              "type": "number",
               "default": 0,
               "description": "Number of items to skip before this page. Defaults to 0."
             },
@@ -44988,21 +44181,15 @@
                       "description": "The items on this page."
                     },
                     "total": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991,
+                      "type": "number",
                       "description": "Total items matching the query, across all pages."
                     },
                     "limit": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991,
+                      "type": "number",
                       "description": "The limit applied to this page."
                     },
                     "offset": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991,
+                      "type": "number",
                       "description": "The offset applied to this page."
                     },
                     "has_more": {
@@ -45060,9 +44247,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -45191,9 +44376,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -45296,9 +44479,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -45401,9 +44582,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -45506,9 +44685,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -45624,9 +44801,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -45755,9 +44930,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -45962,9 +45135,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -46093,9 +45264,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -46198,9 +45367,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -46303,9 +45470,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -46408,9 +45573,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -46526,9 +45689,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -46657,9 +45818,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -46789,12 +45948,10 @@
                 "properties": {
                   "url": {
                     "type": "string",
-                    "format": "uri",
                     "description": "New delivery URL."
                   },
                   "description": {
                     "type": "string",
-                    "maxLength": 255,
                     "description": "New label for the endpoint."
                   },
                   "disabled": {
@@ -46909,9 +46066,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -47040,9 +46195,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -47145,9 +46298,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -47250,9 +46401,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -47355,9 +46504,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -47473,9 +46620,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -47604,9 +46749,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -47780,9 +46923,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -47911,9 +47052,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -48016,9 +47155,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -48121,9 +47258,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -48226,9 +47361,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -48344,9 +47477,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -48475,9 +47606,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -48630,9 +47759,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -48761,9 +47888,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -48866,9 +47991,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -48971,9 +48094,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -49076,9 +48197,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -49194,9 +48313,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -49325,9 +48442,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -49497,9 +48612,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -49628,9 +48741,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -49733,9 +48844,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -49838,9 +48947,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -49943,9 +49050,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -50061,9 +49166,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -50192,9 +49295,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -50315,7 +49416,6 @@
                 "properties": {
                   "message": {
                     "type": "string",
-                    "maxLength": 255,
                     "default": "Hello from Postrun",
                     "description": "Echo message included in the ping event."
                   }
@@ -50365,9 +49465,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -50496,9 +49594,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -50601,9 +49697,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -50706,9 +49800,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -50811,9 +49903,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -50929,9 +50019,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -51060,9 +50148,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -51191,8 +50277,6 @@
                           },
                           "values": {
                             "type": "array",
-                            "minItems": 1,
-                            "maxItems": 100,
                             "items": {
                               "type": "string"
                             }
@@ -51211,12 +50295,8 @@
                           },
                           "values": {
                             "type": "array",
-                            "minItems": 1,
-                            "maxItems": 50,
                             "items": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 255
+                              "type": "string"
                             }
                           }
                         },
@@ -51241,7 +50321,6 @@
                   },
                   "scopes": {
                     "type": "array",
-                    "minItems": 1,
                     "items": {
                       "enum": [
                         "profiles:read",
@@ -51263,9 +50342,7 @@
                     "description": "What the token grants — coarse `resource:read` / `resource:write` / `resource:delete` per business area, plus `posts:approve` (lets the token approve or reject posts). At least one is required (a token with no scopes can do nothing). Money/structural writes are not a scope: those endpoints accept only a secret `pr_` key, so a browser token cannot reach them."
                   },
                   "ttl_seconds": {
-                    "type": "integer",
-                    "minimum": 60,
-                    "maximum": 1800,
+                    "type": "number",
                     "default": 900,
                     "description": "Token lifetime in seconds. Default 900 (15 min), max 1800 (30 min). Short TTL is the revocation model — there is no revocation store."
                   }
@@ -51326,9 +50403,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -51457,9 +50532,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -51562,9 +50635,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -51667,9 +50738,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -51772,9 +50841,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -51890,9 +50957,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
@@ -52034,9 +51099,7 @@
                       "type": "string"
                     },
                     "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991
+                      "type": "number"
                     },
                     "code": {
                       "type": "string",
