@@ -1,0 +1,22 @@
+---
+title: "instagram_trial_reel_limit_reached"
+description: "The Instagram account hit its limit for trial reels."
+---
+
+The Instagram account hit its limit for trial reels.
+
+## When it happens
+
+The post was a trial reel (`settings.trial_params`) and the account has published as many trial reels as Instagram allows for now. Instagram doesn’t publish the limit or when it resets. Nothing was posted. Returned as the variant’s `error`, with Meta’s code and request id in `source`.
+
+## How to resolve
+
+Republish later, or remove `settings.trial_params` to publish it now as a regular reel. Show your user: "You’ve hit Instagram’s limit for trial reels — try again later, or post it as a regular reel."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `instagram_trial_reel_limit_reached` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | Yes — re-sending it unchanged can succeed once the platform recovers or the connection / billing is fixed. |

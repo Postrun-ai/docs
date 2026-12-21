@@ -171,7 +171,10 @@
           "instagram_container_expired",
           "instagram_container_failed",
           "instagram_rate_limited",
+          "instagram_activity_restricted",
           "instagram_daily_limit_reached",
+          "instagram_trial_reel_limit_reached",
+          "instagram_trial_reels_unavailable",
           "instagram_aspect_ratio_unsupported",
           "instagram_media_unsupported",
           "instagram_not_authorized",
@@ -233,7 +236,10 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "examples": [
+              "med_01h455vb4pex5vsknk084sn02q"
+            ]
           },
           "object": {
             "const": "media"
@@ -962,7 +968,10 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "Connection id."
+            "description": "Connection id.",
+            "examples": [
+              "conn_01h455vb4pex5vsknk084sn02q"
+            ]
           },
           "profile_id": {
             "type": "string",
@@ -1173,7 +1182,10 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "Profile id."
+            "description": "Profile id.",
+            "examples": [
+              "prof_01h455vb4pex5vsknk084sn02q"
+            ]
           },
           "name": {
             "type": "string",
@@ -1265,7 +1277,10 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "examples": [
+              "post_01h455vb4pex5vsknk084sn02q"
+            ]
           },
           "object": {
             "const": "post"
@@ -1414,7 +1429,10 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "examples": [
+              "post_01h455vb4pex5vsknk084sn02q"
+            ]
           },
           "object": {
             "const": "post"
@@ -1568,7 +1586,10 @@
                 "$ref": "#/components/schemas/XPostSettings"
               },
               "id": {
-                "type": "string"
+                "type": "string",
+                "examples": [
+                  "pv_01h455vb4pex5vsknk084sn02q"
+                ]
               },
               "object": {
                 "const": "post_variant"
@@ -1682,7 +1703,10 @@
                 "$ref": "#/components/schemas/LinkedInPostSettings"
               },
               "id": {
-                "type": "string"
+                "type": "string",
+                "examples": [
+                  "pv_01h455vb4pex5vsknk084sn02q"
+                ]
               },
               "object": {
                 "const": "post_variant"
@@ -1817,7 +1841,10 @@
                 "$ref": "#/components/schemas/FacebookPagePostSettings"
               },
               "id": {
-                "type": "string"
+                "type": "string",
+                "examples": [
+                  "pv_01h455vb4pex5vsknk084sn02q"
+                ]
               },
               "object": {
                 "const": "post_variant"
@@ -1931,7 +1958,10 @@
                 "$ref": "#/components/schemas/InstagramPostSettings"
               },
               "id": {
-                "type": "string"
+                "type": "string",
+                "examples": [
+                  "pv_01h455vb4pex5vsknk084sn02q"
+                ]
               },
               "object": {
                 "const": "post_variant"
@@ -2062,7 +2092,10 @@
                 "$ref": "#/components/schemas/TikTokPostSettings"
               },
               "id": {
-                "type": "string"
+                "type": "string",
+                "examples": [
+                  "pv_01h455vb4pex5vsknk084sn02q"
+                ]
               },
               "object": {
                 "const": "post_variant"
@@ -2176,7 +2209,10 @@
                 "$ref": "#/components/schemas/YouTubePostSettings"
               },
               "id": {
-                "type": "string"
+                "type": "string",
+                "examples": [
+                  "pv_01h455vb4pex5vsknk084sn02q"
+                ]
               },
               "object": {
                 "const": "post_variant"
@@ -2787,6 +2823,24 @@
           "audio_name": {
             "type": "string",
             "description": "Label for the reel's original audio."
+          },
+          "trial_params": {
+            "type": "object",
+            "properties": {
+              "graduation_strategy": {
+                "enum": [
+                  "MANUAL",
+                  "SS_PERFORMANCE"
+                ],
+                "type": "string",
+                "description": "How the trial reel graduates to the account’s followers. `MANUAL`: the account graduates it in the Instagram app. `SS_PERFORMANCE`: Instagram graduates it automatically if it performs well."
+              }
+            },
+            "required": [
+              "graduation_strategy"
+            ],
+            "additionalProperties": false,
+            "description": "Publish the reel as a trial reel, shown at first only to people who don’t follow the account. Reels only."
           },
           "first_comment": {
             "type": "string",
@@ -4708,7 +4762,10 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "Request log id."
+            "description": "Request log id.",
+            "examples": [
+              "log_01h455vb4pex5vsknk084sn02q"
+            ]
           },
           "source": {
             "enum": [
@@ -5188,7 +5245,10 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "Request log id."
+            "description": "Request log id.",
+            "examples": [
+              "log_01h455vb4pex5vsknk084sn02q"
+            ]
           },
           "source": {
             "enum": [
@@ -6073,7 +6133,7 @@
                 "examples": {
                   "example": {
                     "value": {
-                      "id": "obj_01h455vb4pex5vsknk084sn02q",
+                      "id": "prof_01h455vb4pex5vsknk084sn02q",
                       "name": "Acme Co.",
                       "description": "Q3 product launch.",
                       "external_id": "client_acme",
@@ -7043,7 +7103,7 @@
                       "object": "list",
                       "data": [
                         {
-                          "id": "obj_01h455vb4pex5vsknk084sn02q",
+                          "id": "prof_01h455vb4pex5vsknk084sn02q",
                           "name": "Acme Co.",
                           "description": "Q3 product launch.",
                           "external_id": "client_acme",
@@ -7913,7 +7973,7 @@
                 "examples": {
                   "example": {
                     "value": {
-                      "id": "obj_01h455vb4pex5vsknk084sn02q",
+                      "id": "prof_01h455vb4pex5vsknk084sn02q",
                       "name": "Acme Co.",
                       "description": "Q3 product launch.",
                       "external_id": "client_acme",
@@ -8833,7 +8893,7 @@
                 "examples": {
                   "example": {
                     "value": {
-                      "id": "obj_01h455vb4pex5vsknk084sn02q",
+                      "id": "prof_01h455vb4pex5vsknk084sn02q",
                       "name": "Acme Co.",
                       "description": "Q3 product launch.",
                       "external_id": "client_acme",
@@ -9694,7 +9754,10 @@
                   "properties": {
                     "id": {
                       "type": "string",
-                      "description": "Id of the deleted profile."
+                      "description": "Id of the deleted profile.",
+                      "examples": [
+                        "prof_01h455vb4pex5vsknk084sn02q"
+                      ]
                     },
                     "object": {
                       "const": "profile",
@@ -10593,7 +10656,7 @@
                 "examples": {
                   "example": {
                     "value": {
-                      "id": "obj_01h455vb4pex5vsknk084sn02q",
+                      "id": "prof_01h455vb4pex5vsknk084sn02q",
                       "name": "Acme Co.",
                       "description": "Q3 product launch.",
                       "external_id": "client_acme",
@@ -11549,7 +11612,7 @@
                       "object": "list",
                       "data": [
                         {
-                          "id": "obj_01h455vb4pex5vsknk084sn02q",
+                          "id": "conn_01h455vb4pex5vsknk084sn02q",
                           "profile_id": "prof_01h455vb4pex5vsknk084sn02q",
                           "platform": "x",
                           "status": "active",
@@ -12426,7 +12489,7 @@
                 "examples": {
                   "example": {
                     "value": {
-                      "id": "obj_01h455vb4pex5vsknk084sn02q",
+                      "id": "conn_01h455vb4pex5vsknk084sn02q",
                       "profile_id": "prof_01h455vb4pex5vsknk084sn02q",
                       "platform": "x",
                       "status": "active",
@@ -13318,7 +13381,7 @@
                 "examples": {
                   "example": {
                     "value": {
-                      "id": "obj_01h455vb4pex5vsknk084sn02q",
+                      "id": "conn_01h455vb4pex5vsknk084sn02q",
                       "profile_id": "prof_01h455vb4pex5vsknk084sn02q",
                       "platform": "x",
                       "status": "active",
@@ -14438,7 +14501,10 @@
                   "properties": {
                     "id": {
                       "type": "string",
-                      "description": "Id of the deleted connection."
+                      "description": "Id of the deleted connection.",
+                      "examples": [
+                        "conn_01h455vb4pex5vsknk084sn02q"
+                      ]
                     },
                     "object": {
                       "const": "connection",
@@ -18497,7 +18563,10 @@
                   "type": "object",
                   "properties": {
                     "id": {
-                      "type": "string"
+                      "type": "string",
+                      "examples": [
+                        "med_01h455vb4pex5vsknk084sn02q"
+                      ]
                     },
                     "object": {
                       "const": "media"
@@ -23593,7 +23662,10 @@
                   "type": "object",
                   "properties": {
                     "id": {
-                      "type": "string"
+                      "type": "string",
+                      "examples": [
+                        "med_01h455vb4pex5vsknk084sn02q"
+                      ]
                     },
                     "object": {
                       "const": "media"
@@ -33744,7 +33816,10 @@
                   "type": "object",
                   "properties": {
                     "id": {
-                      "type": "string"
+                      "type": "string",
+                      "examples": [
+                        "post_01h455vb4pex5vsknk084sn02q"
+                      ]
                     },
                     "object": {
                       "const": "post"
@@ -41540,7 +41615,7 @@
                       "object": "list",
                       "data": [
                         {
-                          "id": "obj_01h455vb4pex5vsknk084sn02q",
+                          "id": "log_01h455vb4pex5vsknk084sn02q",
                           "source": "api",
                           "action": "Example action",
                           "status": "pending",
@@ -42452,7 +42527,7 @@
                 "examples": {
                   "example": {
                     "value": {
-                      "id": "obj_01h455vb4pex5vsknk084sn02q",
+                      "id": "log_01h455vb4pex5vsknk084sn02q",
                       "source": "api",
                       "action": "Example action",
                       "status": "pending",
@@ -43395,7 +43470,10 @@
                   "properties": {
                     "id": {
                       "type": "string",
-                      "description": "Endpoint id."
+                      "description": "Endpoint id.",
+                      "examples": [
+                        "ep_2yKkgBsGnFqW1Xv9QzT4mRcLpJd"
+                      ]
                     },
                     "url": {
                       "type": "string",
@@ -43438,7 +43516,7 @@
                 "examples": {
                   "example": {
                     "value": {
-                      "id": "obj_01h455vb4pex5vsknk084sn02q",
+                      "id": "ep_2yKkgBsGnFqW1Xv9QzT4mRcLpJd",
                       "url": "https://example.com/u/jane",
                       "description": "Q3 product launch.",
                       "event_types": [
@@ -44326,7 +44404,10 @@
                         "properties": {
                           "id": {
                             "type": "string",
-                            "description": "Endpoint id."
+                            "description": "Endpoint id.",
+                            "examples": [
+                              "ep_2yKkgBsGnFqW1Xv9QzT4mRcLpJd"
+                            ]
                           },
                           "url": {
                             "type": "string",
@@ -44406,7 +44487,7 @@
                       "object": "list",
                       "data": [
                         {
-                          "id": "obj_01h455vb4pex5vsknk084sn02q",
+                          "id": "ep_2yKkgBsGnFqW1Xv9QzT4mRcLpJd",
                           "url": "https://example.com/u/jane",
                           "description": "Q3 product launch.",
                           "event_types": [
@@ -45271,7 +45352,10 @@
                   "properties": {
                     "id": {
                       "type": "string",
-                      "description": "Endpoint id."
+                      "description": "Endpoint id.",
+                      "examples": [
+                        "ep_2yKkgBsGnFqW1Xv9QzT4mRcLpJd"
+                      ]
                     },
                     "url": {
                       "type": "string",
@@ -45314,7 +45398,7 @@
                 "examples": {
                   "example": {
                     "value": {
-                      "id": "obj_01h455vb4pex5vsknk084sn02q",
+                      "id": "ep_2yKkgBsGnFqW1Xv9QzT4mRcLpJd",
                       "url": "https://example.com/u/jane",
                       "description": "Q3 product launch.",
                       "event_types": [
@@ -46218,7 +46302,10 @@
                   "properties": {
                     "id": {
                       "type": "string",
-                      "description": "Endpoint id."
+                      "description": "Endpoint id.",
+                      "examples": [
+                        "ep_2yKkgBsGnFqW1Xv9QzT4mRcLpJd"
+                      ]
                     },
                     "url": {
                       "type": "string",
@@ -46261,7 +46348,7 @@
                 "examples": {
                   "example": {
                     "value": {
-                      "id": "obj_01h455vb4pex5vsknk084sn02q",
+                      "id": "ep_2yKkgBsGnFqW1Xv9QzT4mRcLpJd",
                       "url": "https://example.com/u/jane",
                       "description": "Q3 product launch.",
                       "event_types": [
@@ -47118,7 +47205,10 @@
                   "properties": {
                     "id": {
                       "type": "string",
-                      "description": "Id of the deleted endpoint."
+                      "description": "Id of the deleted endpoint.",
+                      "examples": [
+                        "ep_2yKkgBsGnFqW1Xv9QzT4mRcLpJd"
+                      ]
                     },
                     "object": {
                       "const": "webhook_endpoint",
@@ -47138,7 +47228,7 @@
                 "examples": {
                   "example": {
                     "value": {
-                      "id": "ep_01h455vb4pex5vsknk084sn02q",
+                      "id": "ep_2yKkgBsGnFqW1Xv9QzT4mRcLpJd",
                       "object": "webhook_endpoint",
                       "deleted": true
                     }
@@ -49715,7 +49805,10 @@
                   "properties": {
                     "id": {
                       "type": "string",
-                      "description": "Svix message id of the emitted ping event."
+                      "description": "Svix message id of the emitted ping event.",
+                      "examples": [
+                        "msg_2yKkgCz8rTnHq3Wv5LpXbM1sDfE"
+                      ]
                     }
                   },
                   "required": [
@@ -49725,7 +49818,7 @@
                 "examples": {
                   "example": {
                     "value": {
-                      "id": "obj_01h455vb4pex5vsknk084sn02q"
+                      "id": "msg_2yKkgCz8rTnHq3Wv5LpXbM1sDfE"
                     }
                   }
                 }
@@ -50668,6 +50761,13 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "The token’s id (`tok_…`). Request logs name every call made with this token by it, as `token_id`.",
+                      "examples": [
+                        "tok_01h455vb4pex5vsknk084sn02q"
+                      ]
+                    },
                     "token": {
                       "type": "string",
                       "description": "The signed frontend token (a JWT). Hand it to your frontend; the secret `pr_` key never touches the browser."
@@ -50678,6 +50778,7 @@
                     }
                   },
                   "required": [
+                    "id",
                     "token",
                     "expires_at"
                   ]
@@ -50685,6 +50786,7 @@
                 "examples": {
                   "example": {
                     "value": {
+                      "id": "tok_01h455vb4pex5vsknk084sn02q",
                       "token": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJwcm9mXzEyMyJ9.sig",
                       "expires_at": "2026-06-16T14:32:08Z"
                     }

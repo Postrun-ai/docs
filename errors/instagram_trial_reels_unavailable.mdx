@@ -1,0 +1,22 @@
+---
+title: "instagram_trial_reels_unavailable"
+description: "The Instagram account can’t post trial reels."
+---
+
+The Instagram account can’t post trial reels.
+
+## When it happens
+
+The post was a trial reel (`settings.trial_params`) and Instagram doesn’t offer trial reels to this account. Nothing was posted. Returned as the variant’s `error`, with Meta’s code and request id in `source`.
+
+## How to resolve
+
+Remove `settings.trial_params` and republish to post it as a regular reel. Sending it again unchanged fails the same way. Show your user: "This Instagram account can’t post trial reels — post it as a regular reel instead."
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `instagram_trial_reels_unavailable` |
+| Channel | Domain verdict — returned inside a 200 response |
+| Retryable | No — it must change before it can succeed, or a re-send could post it twice or harm the account. |
