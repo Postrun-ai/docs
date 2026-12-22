@@ -40849,7 +40849,7 @@
       "post": {
         "operationId": "posts.unpublish",
         "summary": "Unpublish a variant",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:delete`.\n\nDeletes the published post of a variant from its platform. Postrun cannot restore a deleted post. The variant stays `published` and keeps its `result`. Its `platform_status.state` becomes `unpublished`, and Postrun sends `post.platform_status_changed`.\n\nYouTube and Facebook Page variants can be unpublished. On Facebook, Postrun deletes the Page post, photo, album, reel or video. A variant on another platform returns `not_implemented`.\n\nUnpublishing is safe to send again. When the variant is already unpublished, or its `platform_status.state` is `removed`, the response is the post unchanged.",
+        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:delete`.\n\nDeletes the published post of a variant from its platform. Postrun cannot restore a deleted post. The variant stays `published` and keeps its `result`. Its `platform_status.state` becomes `unpublished`, and Postrun sends `post.platform_status_changed`.\n\nX, YouTube and Facebook Page variants can be unpublished. On X, Postrun deletes every tweet of a thread. On Facebook, Postrun deletes the Page post, photo, album, reel or video. A variant on another platform returns `not_implemented`.\n\nUnpublishing is safe to send again. When the variant is already unpublished, or its `platform_status.state` is `removed`, the response is the post unchanged.",
         "tags": [
           "Posts"
         ],

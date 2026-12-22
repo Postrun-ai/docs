@@ -7,11 +7,11 @@ The platform did not delete the published post.
 
 ## When it happens
 
-`POST /v1/posts/{id}/variants/{variant_id}/unpublish` asked the platform to delete the published post, and the platform returned an error that is not about authorization. `detail` has the platform's message, and `source` has the platform and its own error code. The variant is unchanged.
+`POST /v1/posts/{id}/variants/{variant_id}/unpublish` asked the platform to delete the published post, and the platform returned an error that is not about authorization. `detail` has the platform's message, and `source` has the platform and its own error code. The variant is unchanged. On X, some later tweets of a thread can already be deleted.
 
 ## How to resolve
 
-Send the request again after a short wait. If it keeps failing, check the post on the platform, and ask your user to reconnect the platform account.
+Send the request again after a short wait. For an X thread, this deletes the tweets that are left. A thread of more than 50 tweets might never finish, so delete the rest on X. If it keeps failing, check the post on the platform, and ask your user to reconnect the platform account.
 
 ## What your user sees
 
