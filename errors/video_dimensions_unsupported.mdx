@@ -7,11 +7,11 @@ The video's shorter side is below the platform's minimum.
 
 ## When it happens
 
-The video's shorter side has fewer pixels than a platform in its `targets` requires, such as 32 pixels on X or 360 on TikTok. The code is in that platform's `errors`, or in its `warnings` with `raw: true`. A Facebook variant with `video_format: "reel"` also gets it as a `not_publishable` issue when the shorter side is under 540 pixels. `allowed` states the minimum and `got` the dimensions.
+The video's shorter side has fewer pixels than a platform in its `targets` requires, such as 32 pixels on X or 360 on TikTok. The code is in that platform's `errors`, or in its `warnings` with `raw: true`. `allowed` states the minimum and `got` the dimensions.
 
 ## How to resolve
 
-Export the video at a higher resolution, with both sides at least `allowed`, and upload it again. For a Facebook reel, you can also publish it with `video_format: "video"`.
+Export the video at a higher resolution, with both sides at least `allowed`, and upload it again.
 
 ## What your user sees
 

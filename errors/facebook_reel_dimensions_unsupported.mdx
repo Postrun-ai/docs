@@ -1,0 +1,28 @@
+---
+title: "facebook_reel_dimensions_unsupported"
+description: "The video's shorter side is below Facebook's minimum for a reel."
+---
+
+The video's shorter side is below Facebook's minimum for a reel.
+
+## When it happens
+
+A Facebook variant with `settings.video_format: "reel"` uses a video whose shorter side is under 540 pixels, the smallest that Facebook accepts for a reel. Before publishing, the variant gets this code as a `not_publishable` issue, with the minimum in `allowed` and the dimensions in `got`. When Facebook refuses the reel for its resolution, the code is the variant's `error`, and nothing was published.
+
+## How to resolve
+
+Set `settings.video_format` to `"video"` to publish the video as an ordinary Facebook video. Or export the video with both sides at least 540 pixels, upload it again, and use the new media asset in the variant.
+
+## What your user sees
+
+`display_error` is:
+
+> This video is too small for a Facebook reel, which needs at least 540 pixels per side. Use a sharper video or post it as a regular video.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `facebook_reel_dimensions_unsupported` |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

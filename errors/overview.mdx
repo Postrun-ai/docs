@@ -159,6 +159,11 @@ An error arrives in one of two ways. Both use the same codes.
 | [`facebook_publish_rejected`](/errors/facebook_publish_rejected) | 200 | No | Facebook refused the post, and nothing was published. |
 | [`facebook_media_fetch_failed`](/errors/facebook_media_fetch_failed) | 200 | Yes | Facebook could not download the video for a reel, and nothing was published. |
 | [`facebook_comment_failed`](/errors/facebook_comment_failed) | 200 | No | The post published, but its first comment did not. |
+| [`facebook_reel_duration_too_short`](/errors/facebook_reel_duration_too_short) | 200 | No | The video is shorter than Facebook allows for a reel. |
+| [`facebook_reel_duration_exceeds_max`](/errors/facebook_reel_duration_exceeds_max) | 200 | No | The video is longer than Facebook allows for a reel. |
+| [`facebook_reel_duration_unsupported`](/errors/facebook_reel_duration_unsupported) | 200 | No | Facebook refused the reel because of the video's length. |
+| [`facebook_reel_dimensions_unsupported`](/errors/facebook_reel_dimensions_unsupported) | 200 | No | The video's shorter side is below Facebook's minimum for a reel. |
+| [`facebook_reel_aspect_unsupported`](/errors/facebook_reel_aspect_unsupported) | 200 | No | The video's aspect ratio is outside Facebook's range for a reel. |
 | [`tiktok_privacy_not_allowed`](/errors/tiktok_privacy_not_allowed) | 200 | No | The TikTok account does not offer the requested audience for a photo post. |
 | [`tiktok_interaction_not_allowed`](/errors/tiktok_interaction_not_allowed) | 200 | No | The post turns on an interaction that the TikTok account has turned off. |
 | [`tiktok_thumbnail_offset_invalid`](/errors/tiktok_thumbnail_offset_invalid) | 200 | No | The cover frame is past the end of the video. |

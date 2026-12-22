@@ -1,0 +1,28 @@
+---
+title: "facebook_reel_duration_too_short"
+description: "The video is shorter than Facebook allows for a reel."
+---
+
+The video is shorter than Facebook allows for a reel.
+
+## When it happens
+
+A Facebook variant with `settings.video_format: "reel"` uses a video shorter than 3 seconds, the shortest reel that Facebook accepts. The variant gets this code as a `not_publishable` issue, with the minimum in `allowed` and the duration in `got`.
+
+## How to resolve
+
+Set `settings.video_format` to `"video"` to publish the video as an ordinary Facebook video. Or upload a video at least 3 seconds long and use the new media asset in the variant.
+
+## What your user sees
+
+`display_error` is:
+
+> This video is too short for a Facebook reel, which must be at least 3 seconds long. Use a longer video or post it as a regular video.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `facebook_reel_duration_too_short` |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

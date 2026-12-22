@@ -1,0 +1,28 @@
+---
+title: "facebook_reel_duration_unsupported"
+description: "Facebook refused the reel because of the video's length."
+---
+
+Facebook refused the reel because of the video's length.
+
+## When it happens
+
+Facebook refused to publish a variant with `settings.video_format: "reel"` because its video is not 3 to 90 seconds long. Postrun checks the length before publishing when it knows it, and returns `facebook_reel_duration_too_short` or `facebook_reel_duration_exceeds_max` instead. Nothing was published. Returned as the variant's `error`.
+
+## How to resolve
+
+Set `settings.video_format` to `"video"` to publish the video as an ordinary Facebook video. Or upload a video 3 to 90 seconds long, use the new media asset in the variant, and publish the post again.
+
+## What your user sees
+
+`display_error` is:
+
+> This video's length doesn't fit a Facebook reel, which must be 3 to 90 seconds long. Change its length or post it as a regular video.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `facebook_reel_duration_unsupported` |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |
