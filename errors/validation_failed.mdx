@@ -7,7 +7,7 @@ The request body or parameters are not valid.
 
 ## When it happens
 
-The request does not match the endpoint's schema: a field has the wrong type, a required field is missing, or a value is out of range. `errors` lists each problem, with `field` as its dot path, a `code` of `unknown_field`, `invalid_value` or `invalid_field`, and a `detail`. A body that is not valid JSON gets this code with no `errors`. A change to a comment or to a published variant also gets this code when Postrun or the platform refuses the change, such as hiding a comment whose `can_hide` is false. Without `errors`, `detail` gives the reason.
+The request does not match the endpoint's schema: a field has the wrong type, a required field is missing, or a value is out of range. `errors` lists each problem, with `field` as its dot path, a `code` of `unknown_field`, `invalid_value` or `invalid_field`, and a `detail`. A body that is not valid JSON gets this code with no `errors`. A change to a comment or to a published variant also gets this code when Postrun or the platform refuses the change, such as hiding a comment whose `supported_actions` does not have `hide`. Without `errors`, `detail` gives the reason.
 
 ## How to resolve
 

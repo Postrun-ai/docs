@@ -1812,6 +1812,13 @@
                 ],
                 "description": "The platform’s own status for the published post. null when the variant has none."
               },
+              "supported_actions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PostVariantAction"
+                },
+                "description": "What you can ask Postrun to do with the published post of the variant now. An action that is not listed cannot work. The platform can still refuse a listed action, and the request then returns an error. Empty when the platform has no supported action, when the variant is not `published`, when `platform_status.state` is `unpublished` or `removed`, when `result` is null, and when `connection_id` is null. A connection whose `status` is `needs_reauth` removes no action, but the request returns `connection_reauth_required` until your user reconnects it."
+              },
               "media": {
                 "type": "array",
                 "items": {
@@ -1833,6 +1840,7 @@
               "error",
               "warnings",
               "platform_status",
+              "supported_actions",
               "media"
             ]
           },
@@ -1933,6 +1941,13 @@
                 ],
                 "description": "The platform’s own status for the published post. null when the variant has none."
               },
+              "supported_actions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PostVariantAction"
+                },
+                "description": "What you can ask Postrun to do with the published post of the variant now. An action that is not listed cannot work. The platform can still refuse a listed action, and the request then returns an error. Empty when the platform has no supported action, when the variant is not `published`, when `platform_status.state` is `unpublished` or `removed`, when `result` is null, and when `connection_id` is null. A connection whose `status` is `needs_reauth` removes no action, but the request returns `connection_reauth_required` until your user reconnects it."
+              },
               "media": {
                 "type": "array",
                 "items": {
@@ -1974,6 +1989,7 @@
               "error",
               "warnings",
               "platform_status",
+              "supported_actions",
               "media",
               "content_kind"
             ]
@@ -2075,6 +2091,13 @@
                 ],
                 "description": "The platform’s own status for the published post. null when the variant has none."
               },
+              "supported_actions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PostVariantAction"
+                },
+                "description": "What you can ask Postrun to do with the published post of the variant now. An action that is not listed cannot work. The platform can still refuse a listed action, and the request then returns an error. Empty when the platform has no supported action, when the variant is not `published`, when `platform_status.state` is `unpublished` or `removed`, when `result` is null, and when `connection_id` is null. A connection whose `status` is `needs_reauth` removes no action, but the request returns `connection_reauth_required` until your user reconnects it."
+              },
               "media": {
                 "type": "array",
                 "items": {
@@ -2096,6 +2119,7 @@
               "error",
               "warnings",
               "platform_status",
+              "supported_actions",
               "media"
             ]
           },
@@ -2196,6 +2220,13 @@
                 ],
                 "description": "The platform’s own status for the published post. null when the variant has none."
               },
+              "supported_actions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PostVariantAction"
+                },
+                "description": "What you can ask Postrun to do with the published post of the variant now. An action that is not listed cannot work. The platform can still refuse a listed action, and the request then returns an error. Empty when the platform has no supported action, when the variant is not `published`, when `platform_status.state` is `unpublished` or `removed`, when `result` is null, and when `connection_id` is null. A connection whose `status` is `needs_reauth` removes no action, but the request returns `connection_reauth_required` until your user reconnects it."
+              },
               "media": {
                 "type": "array",
                 "items": {
@@ -2233,6 +2264,7 @@
               "error",
               "warnings",
               "platform_status",
+              "supported_actions",
               "media",
               "media_type"
             ]
@@ -2334,6 +2366,13 @@
                 ],
                 "description": "The platform’s own status for the published post. null when the variant has none."
               },
+              "supported_actions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PostVariantAction"
+                },
+                "description": "What you can ask Postrun to do with the published post of the variant now. An action that is not listed cannot work. The platform can still refuse a listed action, and the request then returns an error. Empty when the platform has no supported action, when the variant is not `published`, when `platform_status.state` is `unpublished` or `removed`, when `result` is null, and when `connection_id` is null. A connection whose `status` is `needs_reauth` removes no action, but the request returns `connection_reauth_required` until your user reconnects it."
+              },
               "media": {
                 "type": "array",
                 "items": {
@@ -2355,6 +2394,7 @@
               "error",
               "warnings",
               "platform_status",
+              "supported_actions",
               "media"
             ]
           },
@@ -2455,6 +2495,13 @@
                 ],
                 "description": "The platform’s own status for the published post. null when the variant has none."
               },
+              "supported_actions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PostVariantAction"
+                },
+                "description": "What you can ask Postrun to do with the published post of the variant now. An action that is not listed cannot work. The platform can still refuse a listed action, and the request then returns an error. Empty when the platform has no supported action, when the variant is not `published`, when `platform_status.state` is `unpublished` or `removed`, when `result` is null, and when `connection_id` is null. A connection whose `status` is `needs_reauth` removes no action, but the request returns `connection_reauth_required` until your user reconnects it."
+              },
               "media": {
                 "type": "array",
                 "items": {
@@ -2476,6 +2523,7 @@
               "error",
               "warnings",
               "platform_status",
+              "supported_actions",
               "media"
             ]
           }
@@ -3424,42 +3472,12 @@
             ],
             "description": "Whether the comment is hidden from the public. null when the platform does not report it."
           },
-          "can_reply": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Whether you can reply to the comment. null on Instagram, which does not report it."
-          },
-          "can_edit": {
-            "type": "boolean",
-            "description": "Whether you can change the `text` of the comment. True only for a comment on Facebook that the variant’s own Facebook Page wrote."
-          },
-          "can_hide": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Whether you can hide the comment. null when the platform does not report it."
-          },
-          "can_delete": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Whether you can delete the comment. null when the platform does not report it."
+          "supported_actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommentAction"
+            },
+            "description": "What you can ask Postrun to do with the comment now. An action that is not listed cannot work. The platform can still refuse a listed action, and the request then returns an error. Empty when the comment has no supported action."
           },
           "created_at": {
             "type": "string",
@@ -3476,10 +3494,7 @@
           "like_count",
           "reply_count",
           "hidden",
-          "can_reply",
-          "can_edit",
-          "can_hide",
-          "can_delete",
+          "supported_actions",
           "created_at"
         ],
         "additionalProperties": false,
@@ -3636,42 +3651,12 @@
             ],
             "description": "Whether the comment is hidden from the public. null when the platform does not report it."
           },
-          "can_reply": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Whether you can reply to the comment. null on Instagram, which does not report it."
-          },
-          "can_edit": {
-            "type": "boolean",
-            "description": "Whether you can change the `text` of the comment. True only for a comment on Facebook that the variant’s own Facebook Page wrote."
-          },
-          "can_hide": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Whether you can hide the comment. null when the platform does not report it."
-          },
-          "can_delete": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Whether you can delete the comment. null when the platform does not report it."
+          "supported_actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommentAction"
+            },
+            "description": "What you can ask Postrun to do with the comment now. An action that is not listed cannot work. The platform can still refuse a listed action, and the request then returns an error. Empty when the comment has no supported action."
           },
           "created_at": {
             "type": "string",
@@ -3692,10 +3677,7 @@
           "like_count",
           "reply_count",
           "hidden",
-          "can_reply",
-          "can_edit",
-          "can_hide",
-          "can_delete",
+          "supported_actions",
           "created_at",
           "dry_run"
         ],
@@ -7020,6 +7002,25 @@
         ],
         "type": "string",
         "description": "The status of the variant. `draft`: saved, not scheduled. `scheduled`: waiting to publish at `schedule_at`, or once the post is approved. `publishing`: Postrun is publishing it now. `published`: on its platform. `failed`: not published, and `error` says why."
+      },
+      "PostVariantAction": {
+        "enum": [
+          "edit",
+          "unpublish",
+          "comment"
+        ],
+        "type": "string",
+        "description": "An action on the published post of a variant. `edit`: change the post with `PATCH /v1/posts/{id}/variants/{variant_id}`. `unpublish`: delete the post from its platform with `POST /v1/posts/{id}/variants/{variant_id}/unpublish`. `comment`: list the comments on the post, or write one, with `/v1/posts/{id}/variants/{variant_id}/comments`."
+      },
+      "CommentAction": {
+        "enum": [
+          "reply",
+          "edit",
+          "hide",
+          "delete"
+        ],
+        "type": "string",
+        "description": "An action on a comment. `reply`: reply to the comment, by creating a comment with its ID as `parent_id`. `edit`: change the `text` of the comment. `hide`: hide the comment from the public, by setting `hidden` to true. Showing a hidden comment again is always supported, so it is not an action in this list. `delete`: delete the comment."
       },
       "ConnectionStatus": {
         "enum": [
@@ -33105,6 +33106,7 @@
                           "error": null,
                           "warnings": [],
                           "platform_status": null,
+                          "supported_actions": [],
                           "media": [
                             {
                               "media_id": "med_01h455vb4pex5vsknk084sn02q",
@@ -34635,6 +34637,7 @@
                               "error": null,
                               "warnings": [],
                               "platform_status": null,
+                              "supported_actions": [],
                               "media": [
                                 {
                                   "media_id": "med_01h455vb4pex5vsknk084sn02q",
@@ -35915,6 +35918,7 @@
                           "error": null,
                           "warnings": [],
                           "platform_status": null,
+                          "supported_actions": [],
                           "media": [
                             {
                               "media_id": "med_01h455vb4pex5vsknk084sn02q",
@@ -37283,6 +37287,7 @@
                           "error": null,
                           "warnings": [],
                           "platform_status": null,
+                          "supported_actions": [],
                           "media": [
                             {
                               "media_id": "med_01h455vb4pex5vsknk084sn02q",
@@ -39650,6 +39655,7 @@
                           "error": null,
                           "warnings": [],
                           "platform_status": null,
+                          "supported_actions": [],
                           "media": [
                             {
                               "media_id": "med_01h455vb4pex5vsknk084sn02q",
@@ -40968,6 +40974,7 @@
                           "error": null,
                           "warnings": [],
                           "platform_status": null,
+                          "supported_actions": [],
                           "media": [
                             {
                               "media_id": "med_01h455vb4pex5vsknk084sn02q",
@@ -42640,6 +42647,7 @@
                           "error": null,
                           "warnings": [],
                           "platform_status": null,
+                          "supported_actions": [],
                           "media": [
                             {
                               "media_id": "med_01h455vb4pex5vsknk084sn02q",
@@ -44211,6 +44219,7 @@
                           "error": null,
                           "warnings": [],
                           "platform_status": null,
+                          "supported_actions": [],
                           "media": [
                             {
                               "media_id": "med_01h455vb4pex5vsknk084sn02q",
@@ -45520,6 +45529,7 @@
                           "error": null,
                           "warnings": [],
                           "platform_status": null,
+                          "supported_actions": [],
                           "media": [
                             {
                               "media_id": "med_01h455vb4pex5vsknk084sn02q",
@@ -49126,10 +49136,11 @@
                           "like_count": 3,
                           "reply_count": 1,
                           "hidden": false,
-                          "can_reply": true,
-                          "can_edit": false,
-                          "can_hide": true,
-                          "can_delete": true,
+                          "supported_actions": [
+                            "reply",
+                            "hide",
+                            "delete"
+                          ],
                           "created_at": "2026-10-14T09:30:00.000Z"
                         }
                       ],
@@ -50395,10 +50406,11 @@
                       "like_count": 3,
                       "reply_count": 1,
                       "hidden": false,
-                      "can_reply": true,
-                      "can_edit": false,
-                      "can_hide": true,
-                      "can_delete": true,
+                      "supported_actions": [
+                        "reply",
+                        "hide",
+                        "delete"
+                      ],
                       "created_at": "2026-10-14T09:30:00.000Z",
                       "dry_run": false
                     }
@@ -51595,7 +51607,7 @@
       "patch": {
         "operationId": "posts.updateComment",
         "summary": "Update a comment",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:write`.\n\nChanges the text of a comment, hides it from the public, or shows it again. Send `text`, `hidden` or both.\n\n`text` can change only on a comment on Facebook that the variant’s own Facebook Page wrote. Instagram cannot change the text of a comment. `hidden` works on both platforms. The comment’s `can_edit` and `can_hide` say what the platform allows.\n\nFacebook Page and Instagram variants have comments. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform. Comments do not count as publishes.",
+        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:write`.\n\nChanges the text of a comment, hides it from the public, or shows it again. Send `text`, `hidden` or both.\n\n`text` can change only on a comment on Facebook that the variant’s own Facebook Page wrote. Instagram cannot change the text of a comment. `hidden` works on both platforms. The comment’s `supported_actions` says whether its `text` can change and whether it can be hidden.\n\nFacebook Page and Instagram variants have comments. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform. Comments do not count as publishes.",
         "tags": [
           "Comments"
         ],
@@ -51642,11 +51654,11 @@
                   "text": {
                     "type": "string",
                     "minLength": 1,
-                    "description": "The new text of the comment. Only a comment whose `can_edit` is true accepts it."
+                    "description": "The new text of the comment. Only a comment whose `supported_actions` has `edit` accepts it."
                   },
                   "hidden": {
                     "type": "boolean",
-                    "description": "If true, hides the comment from the public. If false, shows it again. A comment whose `can_hide` is false cannot be hidden."
+                    "description": "If true, hides the comment from the public. If false, shows it again. A comment whose `supported_actions` does not have `hide` cannot be hidden, but it can be shown again."
                   },
                   "dry_run": {
                     "type": "boolean",
@@ -51682,10 +51694,11 @@
                       "like_count": 3,
                       "reply_count": 1,
                       "hidden": false,
-                      "can_reply": true,
-                      "can_edit": false,
-                      "can_hide": true,
-                      "can_delete": true,
+                      "supported_actions": [
+                        "reply",
+                        "hide",
+                        "delete"
+                      ],
                       "created_at": "2026-10-14T09:30:00.000Z",
                       "dry_run": false
                     }
@@ -52880,7 +52893,7 @@
       "delete": {
         "operationId": "posts.deleteComment",
         "summary": "Delete a comment",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:delete`.\n\nDeletes a comment from the published post of a variant. Postrun cannot restore a deleted comment. The comment’s `can_delete` says whether the platform allows it.\n\nFacebook Page and Instagram variants have comments. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform. Comments do not count as publishes.",
+        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:delete`.\n\nDeletes a comment from the published post of a variant. Postrun cannot restore a deleted comment. Only a comment whose `supported_actions` has `delete` can be deleted.\n\nFacebook Page and Instagram variants have comments. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform. Comments do not count as publishes.",
         "tags": [
           "Comments"
         ],
