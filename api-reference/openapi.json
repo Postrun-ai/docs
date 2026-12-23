@@ -39,6 +39,10 @@
       "description": "Information that only TikTok provides, such as the publish options of a TikTok account."
     },
     {
+      "name": "YouTube",
+      "description": "Information that only YouTube provides, such as the playlists of a YouTube channel."
+    },
+    {
       "name": "Webhooks",
       "description": "A webhook endpoint is a URL that you register to receive events, such as `post.published`."
     },
@@ -3136,12 +3140,7 @@
             "description": "The video title. YouTube allows at most 100 characters and no `<` or `>`. A draft can omit `title`. Scheduling or publishing requires it."
           },
           "privacy_status": {
-            "enum": [
-              "public",
-              "unlisted",
-              "private"
-            ],
-            "type": "string",
+            "$ref": "#/components/schemas/YouTubePrivacyStatus",
             "description": "Who can watch the video. `public`: anyone. `unlisted`: anyone with the link. `private`: only the channel owner and the people they choose. A draft can omit `privacy_status`. Scheduling or publishing requires it."
           },
           "self_declared_made_for_kids": {
@@ -3175,11 +3174,7 @@
             "description": "Whether YouTube notifies the channel's subscribers about the video. Omit it to notify them."
           },
           "license": {
-            "enum": [
-              "youtube",
-              "creativeCommon"
-            ],
-            "type": "string",
+            "$ref": "#/components/schemas/YouTubeLicense",
             "description": "The license of the video. `youtube`: the standard YouTube license. `creativeCommon`: a Creative Commons license. Omit it to use `youtube`."
           },
           "embeddable": {
@@ -3223,33 +3218,36 @@
             "minItems": 1,
             "maxItems": 10,
             "items": {
-              "type": "object",
-              "properties": {
-                "media_id": {
-                  "type": "string",
-                  "description": "The ID of the `caption` media asset that holds the track. The media asset must be in the same profile as the post."
-                },
-                "language": {
-                  "type": "string",
-                  "description": "The language of the track, as a BCP 47 tag such as `en` or `pt-BR`."
-                },
-                "name": {
-                  "type": "string",
-                  "description": "The name of the track that viewers see in the YouTube player. YouTube allows at most 150 bytes in UTF-8. Omit `name`, or send an empty string, for a track with no name."
-                }
-              },
-              "required": [
-                "media_id",
-                "language"
-              ],
-              "additionalProperties": false,
-              "description": "A caption track is a file of timed text that YouTube shows over the video in one language."
+              "$ref": "#/components/schemas/YouTubeCaptionTrack"
             },
             "description": "The caption tracks to add to the video right after the video publishes, at most 10. Each pair of `language` and `name` must be unique among the tracks. If YouTube does not add a track, the video stays published, and the variant's `warnings` has an entry with the code `youtube_caption_failed` for that track."
           }
         },
         "additionalProperties": false,
         "description": "The settings for a variant that publishes a video or a Short to YouTube."
+      },
+      "YouTubeCaptionTrack": {
+        "type": "object",
+        "properties": {
+          "media_id": {
+            "type": "string",
+            "description": "The ID of the `caption` media asset that holds the track. The media asset must be in the same profile as the post."
+          },
+          "language": {
+            "type": "string",
+            "description": "The language of the track, as a BCP 47 tag such as `en` or `pt-BR`."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the track that viewers see in the YouTube player. YouTube allows at most 150 bytes in UTF-8. Omit `name`, or send an empty string, for a track with no name."
+          }
+        },
+        "required": [
+          "media_id",
+          "language"
+        ],
+        "additionalProperties": false,
+        "description": "A caption track is a file of timed text that YouTube shows over the video in one language."
       },
       "TikTokCreatorInfo": {
         "type": "object",
@@ -3347,13 +3345,7 @@
             "description": "The title of the playlist."
           },
           "privacy_status": {
-            "enum": [
-              "public",
-              "unlisted",
-              "private"
-            ],
-            "type": "string",
-            "description": "Who can see the playlist. `public`: anyone. `unlisted`: anyone with the link. `private`: only the channel owner and the people they choose."
+            "$ref": "#/components/schemas/YouTubePrivacyStatus"
           }
         },
         "required": [
@@ -6123,7 +6115,7 @@
                 "type": "null"
               }
             ],
-            "description": "The parameters and body of the request, with credentials removed. null when the request had none, and for every request about comments. A value over 64 KiB is replaced by `{ truncated: true, original_bytes, preview }`: `original_bytes` is its size in bytes, and `preview` is its first 64 KiB as JSON text."
+            "description": "The parameters and body of the request, with credentials removed. null when the request had none, and for every request about comments, to a `/youtube` endpoint, or to `GET /v1/connections/{id}/accounts`. A value over 64 KiB is replaced by `{ truncated: true, original_bytes, preview }`: `original_bytes` is its size in bytes, and `preview` is its first 64 KiB as JSON text."
           },
           "response_body": {
             "anyOf": [
@@ -6132,7 +6124,7 @@
                 "type": "null"
               }
             ],
-            "description": "The response body, with credentials removed. null when the request failed, when `source` is `scheduler`, and for every request about comments. A body over 64 KiB is replaced like `request_body`."
+            "description": "The response body, with credentials removed. null when the request failed, when `source` is `scheduler`, and for every request about comments, to a `/youtube` endpoint, or to `GET /v1/connections/{id}/accounts`. A body over 64 KiB is replaced like `request_body`. A body that contains YouTube data becomes null after 6 days."
           },
           "error": {
             "anyOf": [
@@ -6143,7 +6135,7 @@
                 "type": "null"
               }
             ],
-            "description": "Why the action failed. null when `status` is `success`. For a request that failed, the error body the response returned, without `detail` and `errors` when the request is about comments. For a post that is `failed` or `partially_published`, `{ code, message }` with `code` `post_publish_failed` or `post_partially_published`. The reason for each variant is in `outcome.targets[].error`."
+            "description": "Why the action failed. null when `status` is `success`. For a request that failed, the error body the response returned, without `detail` and `errors` when the request is about comments or to a `/youtube` endpoint. After 6 days, an error from YouTube also has no `detail`, `errors` or `source`. For a post that is `failed` or `partially_published`, `{ code, message }` with `code` `post_publish_failed` or `post_partially_published`. The reason for each variant is in `outcome.targets[].error`."
           },
           "outcome": {
             "anyOf": [
@@ -6289,7 +6281,7 @@
                 "type": "null"
               }
             ],
-            "description": "The post’s status and the result of each variant. Set when the action created, updated, retried, approved or rejected a post, and on a publish Postrun ran outside a request. null for every other action, for a dry run and for a request that failed."
+            "description": "The post’s status and the result of each variant. Set when the action created, updated, retried, approved or rejected a post, and on a publish Postrun ran outside a request. The results of YouTube variants are removed after 6 days. null for every other action, for a dry run and for a request that failed."
           },
           "external_id": {
             "anyOf": [
@@ -6641,7 +6633,7 @@
                 "type": "null"
               }
             ],
-            "description": "Why the action failed. null when `status` is `success`. For a request that failed, the error body the response returned, without `detail` and `errors` when the request is about comments. For a post that is `failed` or `partially_published`, `{ code, message }` with `code` `post_publish_failed` or `post_partially_published`. The reason for each variant is in `outcome.targets[].error`."
+            "description": "Why the action failed. null when `status` is `success`. For a request that failed, the error body the response returned, without `detail` and `errors` when the request is about comments or to a `/youtube` endpoint. After 6 days, an error from YouTube also has no `detail`, `errors` or `source`. For a post that is `failed` or `partially_published`, `{ code, message }` with `code` `post_publish_failed` or `post_partially_published`. The reason for each variant is in `outcome.targets[].error`."
           },
           "outcome": {
             "anyOf": [
@@ -6787,7 +6779,7 @@
                 "type": "null"
               }
             ],
-            "description": "The post’s status and the result of each variant. Set when the action created, updated, retried, approved or rejected a post, and on a publish Postrun ran outside a request. null for every other action, for a dry run and for a request that failed."
+            "description": "The post’s status and the result of each variant. Set when the action created, updated, retried, approved or rejected a post, and on a publish Postrun ran outside a request. The results of YouTube variants are removed after 6 days. null for every other action, for a dry run and for a request that failed."
           },
           "external_id": {
             "anyOf": [
@@ -7045,6 +7037,23 @@
         ],
         "type": "string",
         "description": "Who can view a TikTok photo post. `PUBLIC_TO_EVERYONE`: everyone, on or off TikTok. `MUTUAL_FOLLOW_FRIENDS`: the account's friends, the followers it follows back. `FOLLOWER_OF_CREATOR`: the followers of a private account. `SELF_ONLY`: only the account."
+      },
+      "YouTubePrivacyStatus": {
+        "enum": [
+          "public",
+          "unlisted",
+          "private"
+        ],
+        "type": "string",
+        "description": "Who can see a YouTube video or playlist. `public`: anyone. `unlisted`: anyone with the link. `private`: only the channel owner and the people they choose."
+      },
+      "YouTubeLicense": {
+        "enum": [
+          "youtube",
+          "creativeCommon"
+        ],
+        "type": "string",
+        "description": "The license of a YouTube video. `youtube`: the standard YouTube license. `creativeCommon`: a Creative Commons license."
       },
       "PostVariantInput": {
         "anyOf": [
@@ -42470,12 +42479,7 @@
                         "description": "The video title. YouTube allows at most 100 characters and no `<` or `>`."
                       },
                       "privacy_status": {
-                        "enum": [
-                          "public",
-                          "unlisted",
-                          "private"
-                        ],
-                        "type": "string",
+                        "$ref": "#/components/schemas/YouTubePrivacyStatus",
                         "description": "Who can watch the video. `public`: anyone. `unlisted`: anyone with the link. `private`: only the channel owner and the people they choose."
                       },
                       "self_declared_made_for_kids": {
@@ -42505,11 +42509,7 @@
                         "description": "The ID of the image media asset to set as the custom thumbnail. It must be in the same profile as the post. YouTube accepts a custom thumbnail only from a verified YouTube account. If YouTube does not apply the thumbnail, the rest of the edit still applies, and the variant's `warnings` has an entry with the code `youtube_thumbnail_failed`."
                       },
                       "license": {
-                        "enum": [
-                          "youtube",
-                          "creativeCommon"
-                        ],
-                        "type": "string",
+                        "$ref": "#/components/schemas/YouTubeLicense",
                         "description": "The license of the video. `youtube`: the standard YouTube license. `creativeCommon`: a Creative Commons license."
                       },
                       "embeddable": {
@@ -56437,13 +56437,7 @@
                     "description": "The description of the playlist, at most 5,000 characters. YouTube does not allow markup tags such as `<b>`."
                   },
                   "privacy_status": {
-                    "enum": [
-                      "public",
-                      "unlisted",
-                      "private"
-                    ],
-                    "type": "string",
-                    "description": "Who can see the playlist. `public`: anyone. `unlisted`: anyone with the link. `private`: only the channel owner and the people they choose."
+                    "$ref": "#/components/schemas/YouTubePrivacyStatus"
                   }
                 },
                 "required": [
