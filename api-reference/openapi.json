@@ -2578,7 +2578,7 @@
         "properties": {
           "platform_post_id": {
             "type": "string",
-            "description": "The ID of the post on the platform. While TikTok has not provided a post’s ID, and `platform_status.state` is `processing`, this is TikTok’s ID for the upload instead."
+            "description": "The ID of the post on the platform. Until TikTok provides a post’s ID, this is TikTok’s ID for the upload instead."
           },
           "permalink": {
             "anyOf": [
@@ -2653,7 +2653,7 @@
               "unpublished"
             ],
             "type": "string",
-            "description": "The platform’s status for the post. `processing`: the platform accepted the post and is still processing it. A YouTube video is not watchable yet, or a TikTok post is live but TikTok has not provided its ID. `ready`: processed, and visible as its privacy setting allows. `rejected`: the platform rejected the post, for example as a duplicate or for a copyright claim, and the variant is `failed`. `failed`: the platform could not process the post, and the variant is `failed`. `removed`: the post no longer exists on the platform, and Postrun did not remove it. `unpublished`: Postrun deleted the post from the platform when you unpublished the variant. The variant stays `published` and keeps its `result`."
+            "description": "The platform’s status for the post. `processing`: the platform accepted the post and is still processing it. A YouTube video is not watchable yet, or TikTok has not confirmed the post. `ready`: processed, and visible as its privacy setting allows. `rejected`: the platform rejected the post, for example as a duplicate or for a copyright claim, and the variant is `failed`. `failed`: the platform could not process the post, and the variant is `failed`. `removed`: the post no longer exists on the platform, and Postrun did not remove it. `unpublished`: Postrun deleted the post from the platform when you unpublished the variant. The variant stays `published` and keeps its `result`."
           },
           "reason": {
             "anyOf": [
@@ -2669,7 +2669,7 @@
           "updated_at": {
             "type": "string",
             "format": "date-time",
-            "description": "When Postrun last saw `state` change, as an ISO 8601 timestamp."
+            "description": "When Postrun last saw `state` change or TikTok provide the post’s ID, as an ISO 8601 timestamp."
           }
         },
         "required": [
@@ -2677,7 +2677,7 @@
           "reason",
           "updated_at"
         ],
-        "description": "The platform’s own status for a published post, which can change after publishing. Every YouTube video has one. A TikTok post has one when TikTok published it before providing its ID. A variant you unpublished has one."
+        "description": "The platform’s own status for a published post, which can change after publishing. Every YouTube video has one. A TikTok post has one when TikTok confirmed it, or provided its ID, after publishing. A variant you unpublished has one."
       },
       "XPostSettings": {
         "type": "object",
