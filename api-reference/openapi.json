@@ -231,8 +231,10 @@
           "instagram_media_processing",
           "instagram_container_expired",
           "instagram_container_failed",
+          "instagram_media_fetch_failed",
           "instagram_rate_limited",
           "instagram_activity_restricted",
+          "instagram_account_restricted",
           "instagram_daily_limit_reached",
           "instagram_trial_reel_limit_reached",
           "instagram_trial_reels_unavailable",
@@ -247,16 +249,22 @@
           "facebook_rate_limited",
           "facebook_duplicate_content",
           "facebook_temporarily_blocked",
+          "facebook_account_restricted",
+          "facebook_page_role_missing",
           "facebook_not_authorized",
           "facebook_publish_failed",
           "facebook_publish_rejected",
           "facebook_media_fetch_failed",
+          "facebook_media_unsupported",
+          "facebook_cover_fetch_failed",
+          "facebook_cover_unsupported",
           "facebook_comment_failed",
           "facebook_reel_duration_too_short",
           "facebook_reel_duration_exceeds_max",
           "facebook_reel_duration_unsupported",
           "facebook_reel_dimensions_unsupported",
           "facebook_reel_aspect_unsupported",
+          "facebook_reel_frame_rate_unsupported",
           "tiktok_privacy_not_allowed",
           "tiktok_interaction_not_allowed",
           "tiktok_thumbnail_offset_invalid",
@@ -556,7 +564,7 @@
                 "$ref": "#/components/schemas/MediaFacebookPageEntry"
               },
               "instagram": {
-                "$ref": "#/components/schemas/MediaPlatformEntry"
+                "$ref": "#/components/schemas/MediaInstagramEntry"
               },
               "tiktok": {
                 "$ref": "#/components/schemas/MediaPlatformEntry"
@@ -1076,7 +1084,7 @@
           },
           "reel": {
             "$ref": "#/components/schemas/MediaPlatformEntry",
-            "description": "The rendition that a Facebook Reel publishes, for a variant whose `settings.video_format` is `reel`. Present when the video breaks a Reel rule that an ordinary Page video does not have, such as Facebook’s minimum of 24 frames per second for a Reel. Absent when a Reel publishes the same file as a Page video."
+            "description": "The rendition that a Facebook Reel publishes, and that a Facebook story publishes unless it failed. Present when the video breaks a Reel rule that an ordinary Page video does not have, such as Facebook’s minimum of 24 frames per second for a Reel. Absent when a Reel publishes the same file as a Page video. A story publishes the Page file when this copy is absent or failed."
           }
         },
         "required": [
@@ -1088,7 +1096,239 @@
           "warnings",
           "errors"
         ],
-        "description": "The result of preparing a media asset for a Facebook Page. A video can also have a separate rendition for a Reel, in `reel`."
+        "description": "The result of preparing a media asset for a Facebook Page. A video can also have a separate rendition for a Reel or a story, in `reel`."
+      },
+      "MediaInstagramEntry": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": [
+              "processing",
+              "ready",
+              "failed"
+            ],
+            "type": "string",
+            "description": "Whether this platform can publish the media asset. `processing`: Postrun is still preparing the media asset for this platform. `ready`: the platform can publish the media asset. `failed`: the platform cannot publish the media asset, and `errors` says why."
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The public URL of the rendition for this platform. null unless `status` is `ready`."
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The width of the rendition in pixels. null unless `status` is `ready`, for a document or a caption file, and when Postrun could not read the file."
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The height of the rendition in pixels. null unless `status` is `ready`, for a document or a caption file, and when Postrun could not read the file."
+          },
+          "bytes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The size of the rendition, in bytes. null unless `status` is `ready`."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "enum": [
+                    "media_unprobeable",
+                    "media_format_indeterminate",
+                    "media_format_unsupported",
+                    "media_empty",
+                    "media_too_large",
+                    "media_gif_unsupported",
+                    "media_gif_too_many_frames",
+                    "media_animation_unsupported",
+                    "media_resolution_too_high",
+                    "instagram_aspect_ratio_unsupported",
+                    "media_format_recompressed",
+                    "media_resolution_downscaled",
+                    "video_container_unsupported",
+                    "video_codec_unsupported",
+                    "video_audio_codec_unsupported",
+                    "video_too_large",
+                    "video_too_small",
+                    "video_bitrate_too_high",
+                    "video_dimensions_unsupported",
+                    "video_dimensions_too_large",
+                    "video_fps_unsupported",
+                    "video_fps_too_low",
+                    "video_aspect_unsupported",
+                    "video_duration_too_short",
+                    "video_duration_exceeds_max",
+                    "video_transform_failed",
+                    "media_fetch_failed",
+                    "media_upload_abandoned",
+                    "media_processing_failed",
+                    "document_format_unsupported",
+                    "document_too_large",
+                    "document_too_many_pages",
+                    "media_caption_invalid"
+                  ],
+                  "type": "string",
+                  "description": "Which problem Postrun found. Branch on this value. The error reference has a page for each code."
+                },
+                "message": {
+                  "type": "string",
+                  "description": "What is wrong with the file, for a developer. Its text can change, so never parse it."
+                },
+                "hint": {
+                  "type": "string",
+                  "description": "What to change so that the file is accepted."
+                },
+                "allowed": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "What the platform or Postrun accepts, each value with its unit, such as `8 MB`."
+                },
+                "got": {
+                  "type": "string",
+                  "description": "What the file has, with its unit, such as `12.4 MB`."
+                },
+                "display_error": {
+                  "type": "string",
+                  "description": "A short, plain sentence about `code` that you can show your user as it is. For a size or limit code, it names the limit and the value."
+                }
+              },
+              "required": [
+                "code",
+                "message",
+                "display_error"
+              ]
+            },
+            "description": "Findings that do not stop this platform from publishing the media asset, such as a change Postrun made to fit the platform’s rules. When `raw` is true, also each platform rule that the original file breaks."
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "enum": [
+                    "media_unprobeable",
+                    "media_format_indeterminate",
+                    "media_format_unsupported",
+                    "media_empty",
+                    "media_too_large",
+                    "media_gif_unsupported",
+                    "media_gif_too_many_frames",
+                    "media_animation_unsupported",
+                    "media_resolution_too_high",
+                    "instagram_aspect_ratio_unsupported",
+                    "media_format_recompressed",
+                    "media_resolution_downscaled",
+                    "video_container_unsupported",
+                    "video_codec_unsupported",
+                    "video_audio_codec_unsupported",
+                    "video_too_large",
+                    "video_too_small",
+                    "video_bitrate_too_high",
+                    "video_dimensions_unsupported",
+                    "video_dimensions_too_large",
+                    "video_fps_unsupported",
+                    "video_fps_too_low",
+                    "video_aspect_unsupported",
+                    "video_duration_too_short",
+                    "video_duration_exceeds_max",
+                    "video_transform_failed",
+                    "media_fetch_failed",
+                    "media_upload_abandoned",
+                    "media_processing_failed",
+                    "document_format_unsupported",
+                    "document_too_large",
+                    "document_too_many_pages",
+                    "media_caption_invalid"
+                  ],
+                  "type": "string",
+                  "description": "Which problem Postrun found. Branch on this value. The error reference has a page for each code."
+                },
+                "message": {
+                  "type": "string",
+                  "description": "What is wrong with the file, for a developer. Its text can change, so never parse it."
+                },
+                "hint": {
+                  "type": "string",
+                  "description": "What to change so that the file is accepted."
+                },
+                "allowed": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "What the platform or Postrun accepts, each value with its unit, such as `8 MB`."
+                },
+                "got": {
+                  "type": "string",
+                  "description": "What the file has, with its unit, such as `12.4 MB`."
+                },
+                "display_error": {
+                  "type": "string",
+                  "description": "A short, plain sentence about `code` that you can show your user as it is. For a size or limit code, it names the limit and the value."
+                }
+              },
+              "required": [
+                "code",
+                "message",
+                "display_error"
+              ]
+            },
+            "description": "Why this platform cannot publish the media asset. Empty unless `status` is `failed`."
+          },
+          "story": {
+            "$ref": "#/components/schemas/MediaPlatformEntry",
+            "description": "The rendition that an Instagram story publishes. Instagram limits a story video to 100 MB, so `story` is present when Postrun makes a smaller file for the story. Absent when a story publishes the same file as other Instagram posts."
+          }
+        },
+        "required": [
+          "status",
+          "url",
+          "width",
+          "height",
+          "bytes",
+          "warnings",
+          "errors"
+        ],
+        "description": "The result of preparing a media asset for Instagram. A video can also have a separate rendition for a story, in `story`."
       },
       "Connection": {
         "type": "object",
@@ -1826,7 +2066,7 @@
                 "items": {
                   "$ref": "#/components/schemas/PostVariantAction"
                 },
-                "description": "What you can ask Postrun to do with the published post of the variant now. An action that is not listed cannot work. The platform can still refuse a listed action, and the request then returns an error. Empty when the platform has no supported action, when the variant is not `published`, when `platform_status.state` is `unpublished` or `removed`, when `result` is null, and when `connection_id` is null. A connection whose `status` is `needs_reauth` removes no action, but the request returns `connection_reauth_required` until your user reconnects it."
+                "description": "What you can ask Postrun to do with the published post of the variant now. An action that is not listed cannot work. The platform can still refuse a listed action, and the request then returns an error. A story has no `comment`, `edit` or `unpublish`. Empty when the platform has no supported action, when the variant is not `published`, when `platform_status.state` is `unpublished` or `removed`, when `result` is null, and when `connection_id` is null. A connection whose `status` is `needs_reauth` removes no action, but the request returns `connection_reauth_required` until your user reconnects it."
               },
               "media": {
                 "type": "array",
@@ -1955,7 +2195,7 @@
                 "items": {
                   "$ref": "#/components/schemas/PostVariantAction"
                 },
-                "description": "What you can ask Postrun to do with the published post of the variant now. An action that is not listed cannot work. The platform can still refuse a listed action, and the request then returns an error. Empty when the platform has no supported action, when the variant is not `published`, when `platform_status.state` is `unpublished` or `removed`, when `result` is null, and when `connection_id` is null. A connection whose `status` is `needs_reauth` removes no action, but the request returns `connection_reauth_required` until your user reconnects it."
+                "description": "What you can ask Postrun to do with the published post of the variant now. An action that is not listed cannot work. The platform can still refuse a listed action, and the request then returns an error. A story has no `comment`, `edit` or `unpublish`. Empty when the platform has no supported action, when the variant is not `published`, when `platform_status.state` is `unpublished` or `removed`, when `result` is null, and when `connection_id` is null. A connection whose `status` is `needs_reauth` removes no action, but the request returns `connection_reauth_required` until your user reconnects it."
               },
               "media": {
                 "type": "array",
@@ -2105,7 +2345,7 @@
                 "items": {
                   "$ref": "#/components/schemas/PostVariantAction"
                 },
-                "description": "What you can ask Postrun to do with the published post of the variant now. An action that is not listed cannot work. The platform can still refuse a listed action, and the request then returns an error. Empty when the platform has no supported action, when the variant is not `published`, when `platform_status.state` is `unpublished` or `removed`, when `result` is null, and when `connection_id` is null. A connection whose `status` is `needs_reauth` removes no action, but the request returns `connection_reauth_required` until your user reconnects it."
+                "description": "What you can ask Postrun to do with the published post of the variant now. An action that is not listed cannot work. The platform can still refuse a listed action, and the request then returns an error. A story has no `comment`, `edit` or `unpublish`. Empty when the platform has no supported action, when the variant is not `published`, when `platform_status.state` is `unpublished` or `removed`, when `result` is null, and when `connection_id` is null. A connection whose `status` is `needs_reauth` removes no action, but the request returns `connection_reauth_required` until your user reconnects it."
               },
               "media": {
                 "type": "array",
@@ -2234,7 +2474,7 @@
                 "items": {
                   "$ref": "#/components/schemas/PostVariantAction"
                 },
-                "description": "What you can ask Postrun to do with the published post of the variant now. An action that is not listed cannot work. The platform can still refuse a listed action, and the request then returns an error. Empty when the platform has no supported action, when the variant is not `published`, when `platform_status.state` is `unpublished` or `removed`, when `result` is null, and when `connection_id` is null. A connection whose `status` is `needs_reauth` removes no action, but the request returns `connection_reauth_required` until your user reconnects it."
+                "description": "What you can ask Postrun to do with the published post of the variant now. An action that is not listed cannot work. The platform can still refuse a listed action, and the request then returns an error. A story has no `comment`, `edit` or `unpublish`. Empty when the platform has no supported action, when the variant is not `published`, when `platform_status.state` is `unpublished` or `removed`, when `result` is null, and when `connection_id` is null. A connection whose `status` is `needs_reauth` removes no action, but the request returns `connection_reauth_required` until your user reconnects it."
               },
               "media": {
                 "type": "array",
@@ -2249,7 +2489,8 @@
                     "enum": [
                       "IMAGE",
                       "CAROUSEL",
-                      "REELS"
+                      "REELS",
+                      "STORIES"
                     ],
                     "type": "string"
                   },
@@ -2257,7 +2498,7 @@
                     "type": "null"
                   }
                 ],
-                "description": "The Instagram media type, set by Postrun from the media. `IMAGE`: one image. `CAROUSEL`: two or more images or videos. `REELS`: one video, published as a reel. null when `post_type` is null."
+                "description": "The Instagram media type, set by Postrun from the media and `settings.placement`. `IMAGE`: one image. `CAROUSEL`: two or more images or videos. `REELS`: one video, published as a reel. `STORIES`: one image or video, published as a story. null when `post_type` is null."
               }
             },
             "required": [
@@ -2380,7 +2621,7 @@
                 "items": {
                   "$ref": "#/components/schemas/PostVariantAction"
                 },
-                "description": "What you can ask Postrun to do with the published post of the variant now. An action that is not listed cannot work. The platform can still refuse a listed action, and the request then returns an error. Empty when the platform has no supported action, when the variant is not `published`, when `platform_status.state` is `unpublished` or `removed`, when `result` is null, and when `connection_id` is null. A connection whose `status` is `needs_reauth` removes no action, but the request returns `connection_reauth_required` until your user reconnects it."
+                "description": "What you can ask Postrun to do with the published post of the variant now. An action that is not listed cannot work. The platform can still refuse a listed action, and the request then returns an error. A story has no `comment`, `edit` or `unpublish`. Empty when the platform has no supported action, when the variant is not `published`, when `platform_status.state` is `unpublished` or `removed`, when `result` is null, and when `connection_id` is null. A connection whose `status` is `needs_reauth` removes no action, but the request returns `connection_reauth_required` until your user reconnects it."
               },
               "media": {
                 "type": "array",
@@ -2509,7 +2750,7 @@
                 "items": {
                   "$ref": "#/components/schemas/PostVariantAction"
                 },
-                "description": "What you can ask Postrun to do with the published post of the variant now. An action that is not listed cannot work. The platform can still refuse a listed action, and the request then returns an error. Empty when the platform has no supported action, when the variant is not `published`, when `platform_status.state` is `unpublished` or `removed`, when `result` is null, and when `connection_id` is null. A connection whose `status` is `needs_reauth` removes no action, but the request returns `connection_reauth_required` until your user reconnects it."
+                "description": "What you can ask Postrun to do with the published post of the variant now. An action that is not listed cannot work. The platform can still refuse a listed action, and the request then returns an error. A story has no `comment`, `edit` or `unpublish`. Empty when the platform has no supported action, when the variant is not `published`, when `platform_status.state` is `unpublished` or `removed`, when `result` is null, and when `connection_id` is null. A connection whose `status` is `needs_reauth` removes no action, but the request returns `connection_reauth_required` until your user reconnects it."
               },
               "media": {
                 "type": "array",
@@ -2960,6 +3201,9 @@
       "FacebookPagePostSettings": {
         "type": "object",
         "properties": {
+          "placement": {
+            "$ref": "#/components/schemas/PostPlacement"
+          },
           "link": {
             "type": "string",
             "format": "uri",
@@ -2970,13 +3214,27 @@
             "minLength": 1,
             "description": "A comment that Postrun posts on the published post right after it publishes. If the comment fails, the post stays published, and the variant's `warnings` has an entry with the code `facebook_comment_failed`."
           },
+          "is_ai_generated": {
+            "type": "boolean",
+            "description": "If true, Facebook labels the post \"AI info\". On a post without a video, Postrun adds the label right after the post publishes. If Facebook refuses the label, the post stays published without it. A photo story cannot be labelled, so it cannot have `is_ai_generated: true`. A video story can."
+          },
           "video_format": {
             "enum": [
               "reel",
               "video"
             ],
             "type": "string",
-            "description": "How Facebook publishes the video. `reel`: as a Facebook Reel, 3 to 90 seconds long, with an aspect ratio from 9:16 to 16:9 and at least 540 pixels on the short side. `video`: as an ordinary Page video, 1 second to 40 minutes long and at most 2 GB, in any aspect ratio. A draft can omit `video_format`. Scheduling or publishing a post with a video requires it. A post without a video cannot have it."
+            "description": "How Facebook publishes the video. `reel`: as a Facebook Reel, 3 to 90 seconds long, with an aspect ratio from 9:16 to 16:9 and at least 540 pixels on the short side. `video`: as an ordinary Page video, 1 second to 40 minutes long and at most 2 GB, in any aspect ratio. A draft can omit `video_format`. Scheduling or publishing a feed post with a video requires it. A story, and a post without a video, cannot have it."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A headline for the video, separate from the caption in `body`. Facebook shows it with the video, for example in the Page's video tab and in search. Only on a feed post with a video. It cannot change after the post is published."
+          },
+          "cover_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The public HTTPS URL of a JPEG or PNG image, at most 10 MB, to use as the video cover in place of the frame Facebook picks. Postrun downloads the image when the post publishes. If Postrun cannot use it, nothing is published, and the variant fails with `facebook_cover_fetch_failed` or `facebook_cover_unsupported`. Only on a feed post with a video. It cannot change after the post is published."
           }
         },
         "additionalProperties": false,
@@ -2985,6 +3243,9 @@
       "InstagramPostSettings": {
         "type": "object",
         "properties": {
+          "placement": {
+            "$ref": "#/components/schemas/PostPlacement"
+          },
           "location_id": {
             "type": "string",
             "description": "The ID of the Facebook Page for the location to tag the post with."
@@ -3019,7 +3280,7 @@
               ],
               "additionalProperties": false
             },
-            "description": "The Instagram accounts to tag on an image or a reel. On a carousel, Postrun tags them on every image."
+            "description": "The Instagram accounts to tag on an image, a reel or a story. On a carousel, Postrun tags them on every image."
           },
           "collaborators": {
             "type": "array",
@@ -3067,6 +3328,10 @@
             "additionalProperties": false,
             "description": "Publishes the reel as a trial reel, which Instagram shows only to people who do not follow the account until the reel graduates. Only on a reel."
           },
+          "is_ai_generated": {
+            "type": "boolean",
+            "description": "If true, Instagram labels the post \"AI info\"."
+          },
           "first_comment": {
             "type": "string",
             "minLength": 1,
@@ -3074,7 +3339,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "The settings for a variant that publishes to Instagram as an image, a carousel or a reel."
+        "description": "The settings for a variant that publishes to Instagram as an image, a carousel, a reel or a story."
       },
       "TikTokPostSettings": {
         "type": "object",
@@ -3106,6 +3371,12 @@
             "minimum": 0,
             "maximum": 9007199254740991,
             "description": "The position of the cover image in the variant's `media`, counting from 0. It must point at one of the images. Omit it to use the first image. Only on a photo post."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 90,
+            "description": "The title of the photo post, 1 to 90 characters. TikTok counts length in UTF-16 code units, so most emoji count as 2 characters. Omit it to publish without a title. Only on a photo post."
           },
           "auto_add_music": {
             "type": "boolean",
@@ -4017,7 +4288,7 @@
           "body",
           "media"
         ],
-        "description": "Facebook Page limits. `body` counts the characters of the message, at most 63,206. `media` counts photos, at most 10, or one video."
+        "description": "Facebook Page limits. `body` counts the characters of the message, at most 63,206. `media` counts photos, at most 10, or one video. A story takes exactly one photo or video."
       },
       "InstagramPostUsage": {
         "type": "object",
@@ -4041,7 +4312,7 @@
           "mentions",
           "media"
         ],
-        "description": "Instagram limits. `body` counts the characters of the caption, at most 2,200. `hashtags` counts its hashtags, at most 30, and `mentions` its @mentions, at most 20. `media` counts photos and videos, at most 20."
+        "description": "Instagram limits. `body` counts the characters of the caption, at most 2,200. `hashtags` counts its hashtags, at most 30, and `mentions` its @mentions, at most 20. `media` counts photos and videos, at most 20, or exactly one on a story."
       },
       "TikTokPostUsage": {
         "type": "object",
@@ -6972,10 +7243,19 @@
           "video",
           "reel",
           "carousel",
-          "short"
+          "short",
+          "story"
         ],
         "type": "string",
-        "description": "The type of post a variant makes, set by Postrun from the variant's media and `settings`. `text`: no media. `single_image`: one image or GIF, or one LinkedIn document. `multi_image`: two or more images on X, LinkedIn or Facebook. `video`: one video, published as an ordinary video. `reel`: one video, published as an Instagram or Facebook Reel. `carousel`: two or more items on Instagram or TikTok. `short`: one YouTube video that YouTube shows as a Short, because it is square or vertical and at most 3 minutes long."
+        "description": "The type of post a variant makes, set by Postrun from the variant's media and `settings`. `text`: no media. `single_image`: one image or GIF, or one LinkedIn document. `multi_image`: two or more images on X, LinkedIn or Facebook. `video`: one video, published as an ordinary video. `reel`: one video, published as an Instagram or Facebook Reel. `carousel`: two or more items on Instagram or TikTok. `short`: one YouTube video that YouTube shows as a Short, because it is square or vertical and at most 3 minutes long. `story`: one image or video, published as an Instagram or Facebook story because `settings.placement` is `story`."
+      },
+      "PostPlacement": {
+        "enum": [
+          "feed",
+          "story"
+        ],
+        "type": "string",
+        "description": "Where an Instagram or Facebook Page variant publishes. `feed`: as a post in the feed, or as a reel. `story`: as a story, from exactly one image or video, with no `body`, `first_comment` or alt text. Omit `placement` to publish to the feed."
       },
       "PostStatus": {
         "enum": [
@@ -17447,14 +17727,14 @@
                 },
                 "examples": {
                   "not_implemented": {
-                    "summary": "The endpoint does not support the platform of the connection or variant.",
+                    "summary": "The endpoint does not support the platform of the connection or variant, or the type of the variant’s post.",
                     "value": {
                       "type": "https://docs.postrun.ai/errors/not_implemented",
                       "title": "The platform of the connection does not support this request.",
                       "status": 501,
                       "code": "not_implemented",
-                      "display_error": "This isn't available for this platform.",
-                      "detail": "The endpoint does not support the platform of the connection or variant.",
+                      "display_error": "This isn't available for this account or this kind of post.",
+                      "detail": "The endpoint does not support the platform of the connection or variant, or the type of the variant’s post.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   }
@@ -19639,14 +19919,14 @@
                 },
                 "examples": {
                   "not_implemented": {
-                    "summary": "The endpoint does not support the platform of the connection or variant.",
+                    "summary": "The endpoint does not support the platform of the connection or variant, or the type of the variant’s post.",
                     "value": {
                       "type": "https://docs.postrun.ai/errors/not_implemented",
                       "title": "The platform of the connection does not support this request.",
                       "status": 501,
                       "code": "not_implemented",
-                      "display_error": "This isn't available for this platform.",
-                      "detail": "The endpoint does not support the platform of the connection or variant.",
+                      "display_error": "This isn't available for this account or this kind of post.",
+                      "detail": "The endpoint does not support the platform of the connection or variant, or the type of the variant’s post.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   }
@@ -21843,14 +22123,14 @@
                 },
                 "examples": {
                   "not_implemented": {
-                    "summary": "The endpoint does not support the platform of the connection or variant.",
+                    "summary": "The endpoint does not support the platform of the connection or variant, or the type of the variant’s post.",
                     "value": {
                       "type": "https://docs.postrun.ai/errors/not_implemented",
                       "title": "The platform of the connection does not support this request.",
                       "status": 501,
                       "code": "not_implemented",
-                      "display_error": "This isn't available for this platform.",
-                      "detail": "The endpoint does not support the platform of the connection or variant.",
+                      "display_error": "This isn't available for this account or this kind of post.",
+                      "detail": "The endpoint does not support the platform of the connection or variant, or the type of the variant’s post.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   }
@@ -22068,7 +22348,7 @@
                   "raw": {
                     "type": "boolean",
                     "default": false,
-                    "description": "If true, Postrun publishes the original file unchanged. Postrun still checks the file against the rules of each platform in `targets`, and reports each broken rule in that platform’s `warnings`. Every platform is `ready` once the media asset is `ready`, and the platform decides whether to accept the file. If false, Postrun converts the file where a platform requires it."
+                    "description": "If true, Postrun publishes the original file unchanged. Postrun still checks the file against the rules of each platform in `targets`, and reports each broken rule in that platform’s `warnings`. Every platform is `ready` once the media asset is `ready`, and the platform decides whether to accept the file. A rule for one type of post, such as the length of a story or a Facebook reel, still stops a post when it is scheduled or published. If false, Postrun converts the file where a platform requires it."
                   },
                   "alt_text": {
                     "type": "string",
@@ -22370,7 +22650,7 @@
                           "$ref": "#/components/schemas/MediaFacebookPageEntry"
                         },
                         "instagram": {
-                          "$ref": "#/components/schemas/MediaPlatformEntry"
+                          "$ref": "#/components/schemas/MediaInstagramEntry"
                         },
                         "tiktok": {
                           "$ref": "#/components/schemas/MediaPlatformEntry"
@@ -22662,7 +22942,38 @@
                               "got": "Example got",
                               "display_error": "Example display error"
                             }
-                          ]
+                          ],
+                          "story": {
+                            "status": "processing",
+                            "url": "https://example.com/u/jane",
+                            "width": 42,
+                            "height": 42,
+                            "bytes": 248173,
+                            "warnings": [
+                              {
+                                "code": "media_unprobeable",
+                                "message": "Looks good.",
+                                "hint": "Example hint",
+                                "allowed": [
+                                  "Example allowed"
+                                ],
+                                "got": "Example got",
+                                "display_error": "Example display error"
+                              }
+                            ],
+                            "errors": [
+                              {
+                                "code": "media_unprobeable",
+                                "message": "Looks good.",
+                                "hint": "Example hint",
+                                "allowed": [
+                                  "Example allowed"
+                                ],
+                                "got": "Example got",
+                                "display_error": "Example display error"
+                              }
+                            ]
+                          }
                         },
                         "tiktok": {
                           "status": "processing",
@@ -24119,7 +24430,38 @@
                                   "got": "Example got",
                                   "display_error": "Example display error"
                                 }
-                              ]
+                              ],
+                              "story": {
+                                "status": "processing",
+                                "url": "https://example.com/u/jane",
+                                "width": 42,
+                                "height": 42,
+                                "bytes": 248173,
+                                "warnings": [
+                                  {
+                                    "code": "media_unprobeable",
+                                    "message": "Looks good.",
+                                    "hint": "Example hint",
+                                    "allowed": [
+                                      "Example allowed"
+                                    ],
+                                    "got": "Example got",
+                                    "display_error": "Example display error"
+                                  }
+                                ],
+                                "errors": [
+                                  {
+                                    "code": "media_unprobeable",
+                                    "message": "Looks good.",
+                                    "hint": "Example hint",
+                                    "allowed": [
+                                      "Example allowed"
+                                    ],
+                                    "got": "Example got",
+                                    "display_error": "Example display error"
+                                  }
+                                ]
+                              }
                             },
                             "tiktok": {
                               "status": "processing",
@@ -25317,7 +25659,38 @@
                               "got": "Example got",
                               "display_error": "Example display error"
                             }
-                          ]
+                          ],
+                          "story": {
+                            "status": "processing",
+                            "url": "https://example.com/u/jane",
+                            "width": 42,
+                            "height": 42,
+                            "bytes": 248173,
+                            "warnings": [
+                              {
+                                "code": "media_unprobeable",
+                                "message": "Looks good.",
+                                "hint": "Example hint",
+                                "allowed": [
+                                  "Example allowed"
+                                ],
+                                "got": "Example got",
+                                "display_error": "Example display error"
+                              }
+                            ],
+                            "errors": [
+                              {
+                                "code": "media_unprobeable",
+                                "message": "Looks good.",
+                                "hint": "Example hint",
+                                "allowed": [
+                                  "Example allowed"
+                                ],
+                                "got": "Example got",
+                                "display_error": "Example display error"
+                              }
+                            ]
+                          }
                         },
                         "tiktok": {
                           "status": "processing",
@@ -26577,7 +26950,38 @@
                               "got": "Example got",
                               "display_error": "Example display error"
                             }
-                          ]
+                          ],
+                          "story": {
+                            "status": "processing",
+                            "url": "https://example.com/u/jane",
+                            "width": 42,
+                            "height": 42,
+                            "bytes": 248173,
+                            "warnings": [
+                              {
+                                "code": "media_unprobeable",
+                                "message": "Looks good.",
+                                "hint": "Example hint",
+                                "allowed": [
+                                  "Example allowed"
+                                ],
+                                "got": "Example got",
+                                "display_error": "Example display error"
+                              }
+                            ],
+                            "errors": [
+                              {
+                                "code": "media_unprobeable",
+                                "message": "Looks good.",
+                                "hint": "Example hint",
+                                "allowed": [
+                                  "Example allowed"
+                                ],
+                                "got": "Example got",
+                                "display_error": "Example display error"
+                              }
+                            ]
+                          }
                         },
                         "tiktok": {
                           "status": "processing",
@@ -30818,7 +31222,38 @@
                               "got": "Example got",
                               "display_error": "Example display error"
                             }
-                          ]
+                          ],
+                          "story": {
+                            "status": "processing",
+                            "url": "https://example.com/u/jane",
+                            "width": 42,
+                            "height": 42,
+                            "bytes": 248173,
+                            "warnings": [
+                              {
+                                "code": "media_unprobeable",
+                                "message": "Looks good.",
+                                "hint": "Example hint",
+                                "allowed": [
+                                  "Example allowed"
+                                ],
+                                "got": "Example got",
+                                "display_error": "Example display error"
+                              }
+                            ],
+                            "errors": [
+                              {
+                                "code": "media_unprobeable",
+                                "message": "Looks good.",
+                                "hint": "Example hint",
+                                "allowed": [
+                                  "Example allowed"
+                                ],
+                                "got": "Example got",
+                                "display_error": "Example display error"
+                              }
+                            ]
+                          }
                         },
                         "tiktok": {
                           "status": "processing",
@@ -32036,7 +32471,38 @@
                               "got": "Example got",
                               "display_error": "Example display error"
                             }
-                          ]
+                          ],
+                          "story": {
+                            "status": "processing",
+                            "url": "https://example.com/u/jane",
+                            "width": 42,
+                            "height": 42,
+                            "bytes": 248173,
+                            "warnings": [
+                              {
+                                "code": "media_unprobeable",
+                                "message": "Looks good.",
+                                "hint": "Example hint",
+                                "allowed": [
+                                  "Example allowed"
+                                ],
+                                "got": "Example got",
+                                "display_error": "Example display error"
+                              }
+                            ],
+                            "errors": [
+                              {
+                                "code": "media_unprobeable",
+                                "message": "Looks good.",
+                                "hint": "Example hint",
+                                "allowed": [
+                                  "Example allowed"
+                                ],
+                                "got": "Example got",
+                                "display_error": "Example display error"
+                              }
+                            ]
+                          }
                         },
                         "tiktok": {
                           "status": "processing",
@@ -33303,7 +33769,38 @@
                                         "got": "Example got",
                                         "display_error": "Example display error"
                                       }
-                                    ]
+                                    ],
+                                    "story": {
+                                      "status": "processing",
+                                      "url": "https://example.com/u/jane",
+                                      "width": 42,
+                                      "height": 42,
+                                      "bytes": 248173,
+                                      "warnings": [
+                                        {
+                                          "code": "media_unprobeable",
+                                          "message": "Looks good.",
+                                          "hint": "Example hint",
+                                          "allowed": [
+                                            "Example allowed"
+                                          ],
+                                          "got": "Example got",
+                                          "display_error": "Example display error"
+                                        }
+                                      ],
+                                      "errors": [
+                                        {
+                                          "code": "media_unprobeable",
+                                          "message": "Looks good.",
+                                          "hint": "Example hint",
+                                          "allowed": [
+                                            "Example allowed"
+                                          ],
+                                          "got": "Example got",
+                                          "display_error": "Example display error"
+                                        }
+                                      ]
+                                    }
                                   },
                                   "tiktok": {
                                     "status": "processing",
@@ -34834,7 +35331,38 @@
                                             "got": "Example got",
                                             "display_error": "Example display error"
                                           }
-                                        ]
+                                        ],
+                                        "story": {
+                                          "status": "processing",
+                                          "url": "https://example.com/u/jane",
+                                          "width": 42,
+                                          "height": 42,
+                                          "bytes": 248173,
+                                          "warnings": [
+                                            {
+                                              "code": "media_unprobeable",
+                                              "message": "Looks good.",
+                                              "hint": "Example hint",
+                                              "allowed": [
+                                                "Example allowed"
+                                              ],
+                                              "got": "Example got",
+                                              "display_error": "Example display error"
+                                            }
+                                          ],
+                                          "errors": [
+                                            {
+                                              "code": "media_unprobeable",
+                                              "message": "Looks good.",
+                                              "hint": "Example hint",
+                                              "allowed": [
+                                                "Example allowed"
+                                              ],
+                                              "got": "Example got",
+                                              "display_error": "Example display error"
+                                            }
+                                          ]
+                                        }
                                       },
                                       "tiktok": {
                                         "status": "processing",
@@ -36115,7 +36643,38 @@
                                         "got": "Example got",
                                         "display_error": "Example display error"
                                       }
-                                    ]
+                                    ],
+                                    "story": {
+                                      "status": "processing",
+                                      "url": "https://example.com/u/jane",
+                                      "width": 42,
+                                      "height": 42,
+                                      "bytes": 248173,
+                                      "warnings": [
+                                        {
+                                          "code": "media_unprobeable",
+                                          "message": "Looks good.",
+                                          "hint": "Example hint",
+                                          "allowed": [
+                                            "Example allowed"
+                                          ],
+                                          "got": "Example got",
+                                          "display_error": "Example display error"
+                                        }
+                                      ],
+                                      "errors": [
+                                        {
+                                          "code": "media_unprobeable",
+                                          "message": "Looks good.",
+                                          "hint": "Example hint",
+                                          "allowed": [
+                                            "Example allowed"
+                                          ],
+                                          "got": "Example got",
+                                          "display_error": "Example display error"
+                                        }
+                                      ]
+                                    }
                                   },
                                   "tiktok": {
                                     "status": "processing",
@@ -37484,7 +38043,38 @@
                                         "got": "Example got",
                                         "display_error": "Example display error"
                                       }
-                                    ]
+                                    ],
+                                    "story": {
+                                      "status": "processing",
+                                      "url": "https://example.com/u/jane",
+                                      "width": 42,
+                                      "height": 42,
+                                      "bytes": 248173,
+                                      "warnings": [
+                                        {
+                                          "code": "media_unprobeable",
+                                          "message": "Looks good.",
+                                          "hint": "Example hint",
+                                          "allowed": [
+                                            "Example allowed"
+                                          ],
+                                          "got": "Example got",
+                                          "display_error": "Example display error"
+                                        }
+                                      ],
+                                      "errors": [
+                                        {
+                                          "code": "media_unprobeable",
+                                          "message": "Looks good.",
+                                          "hint": "Example hint",
+                                          "allowed": [
+                                            "Example allowed"
+                                          ],
+                                          "got": "Example got",
+                                          "display_error": "Example display error"
+                                        }
+                                      ]
+                                    }
                                   },
                                   "tiktok": {
                                     "status": "processing",
@@ -39852,7 +40442,38 @@
                                         "got": "Example got",
                                         "display_error": "Example display error"
                                       }
-                                    ]
+                                    ],
+                                    "story": {
+                                      "status": "processing",
+                                      "url": "https://example.com/u/jane",
+                                      "width": 42,
+                                      "height": 42,
+                                      "bytes": 248173,
+                                      "warnings": [
+                                        {
+                                          "code": "media_unprobeable",
+                                          "message": "Looks good.",
+                                          "hint": "Example hint",
+                                          "allowed": [
+                                            "Example allowed"
+                                          ],
+                                          "got": "Example got",
+                                          "display_error": "Example display error"
+                                        }
+                                      ],
+                                      "errors": [
+                                        {
+                                          "code": "media_unprobeable",
+                                          "message": "Looks good.",
+                                          "hint": "Example hint",
+                                          "allowed": [
+                                            "Example allowed"
+                                          ],
+                                          "got": "Example got",
+                                          "display_error": "Example display error"
+                                        }
+                                      ]
+                                    }
                                   },
                                   "tiktok": {
                                     "status": "processing",
@@ -40863,7 +41484,7 @@
       "post": {
         "operationId": "posts.unpublish",
         "summary": "Unpublish a variant",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:delete`.\n\nDeletes the published post of a variant from its platform. Postrun cannot restore a deleted post. The variant stays `published` and keeps its `result`. Its `platform_status.state` becomes `unpublished`, and Postrun sends `post.platform_status_changed`.\n\nX, YouTube and Facebook Page variants can be unpublished. On X, Postrun deletes every tweet of a thread. On Facebook, Postrun deletes the Page post, photo, album, reel or video. A variant on another platform returns `not_implemented`.\n\nUnpublishing is safe to send again. When the variant is already unpublished, or its `platform_status.state` is `removed`, the response is the post unchanged.",
+        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:delete`.\n\nDeletes the published post of a variant from its platform. Postrun cannot restore a deleted post. The variant stays `published` and keeps its `result`. Its `platform_status.state` becomes `unpublished`, and Postrun sends `post.platform_status_changed`.\n\nX, YouTube and Facebook Page variants can be unpublished. On X, Postrun deletes every tweet of a thread. On Facebook, Postrun deletes the Page post, photo, album, reel or video. A story, and a variant on another platform, return `not_implemented`.\n\nUnpublishing is safe to send again. When the variant is already unpublished, or its `platform_status.state` is `removed`, the response is the post unchanged.",
         "tags": [
           "Posts"
         ],
@@ -41171,7 +41792,38 @@
                                         "got": "Example got",
                                         "display_error": "Example display error"
                                       }
-                                    ]
+                                    ],
+                                    "story": {
+                                      "status": "processing",
+                                      "url": "https://example.com/u/jane",
+                                      "width": 42,
+                                      "height": 42,
+                                      "bytes": 248173,
+                                      "warnings": [
+                                        {
+                                          "code": "media_unprobeable",
+                                          "message": "Looks good.",
+                                          "hint": "Example hint",
+                                          "allowed": [
+                                            "Example allowed"
+                                          ],
+                                          "got": "Example got",
+                                          "display_error": "Example display error"
+                                        }
+                                      ],
+                                      "errors": [
+                                        {
+                                          "code": "media_unprobeable",
+                                          "message": "Looks good.",
+                                          "hint": "Example hint",
+                                          "allowed": [
+                                            "Example allowed"
+                                          ],
+                                          "got": "Example got",
+                                          "display_error": "Example display error"
+                                        }
+                                      ]
+                                    }
                                   },
                                   "tiktok": {
                                     "status": "processing",
@@ -42276,14 +42928,14 @@
                 },
                 "examples": {
                   "not_implemented": {
-                    "summary": "The endpoint does not support the platform of the connection or variant.",
+                    "summary": "The endpoint does not support the platform of the connection or variant, or the type of the variant’s post.",
                     "value": {
                       "type": "https://docs.postrun.ai/errors/not_implemented",
                       "title": "The platform of the connection does not support this request.",
                       "status": 501,
                       "code": "not_implemented",
-                      "display_error": "This isn't available for this platform.",
-                      "detail": "The endpoint does not support the platform of the connection or variant.",
+                      "display_error": "This isn't available for this account or this kind of post.",
+                      "detail": "The endpoint does not support the platform of the connection or variant, or the type of the variant’s post.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   }
@@ -42431,7 +43083,7 @@
       "patch": {
         "operationId": "posts.editVariant",
         "summary": "Edit a published variant",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:write`.\n\nChanges the published post of a variant on its platform. Send only the fields to change, and at least one. A field you omit keeps its current value on the platform, including a change made outside Postrun. The post keeps its ID on the platform.\n\nYouTube and Facebook Page variants can be edited. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform.\n\nOn YouTube, `body` and most `settings` can change. On Facebook, only `body` can change. The variant’s `media` cannot change on either platform.\n\nEach field you send must meet the same rules as in `POST /v1/posts`. The `errors` of a `validation_failed` error list each problem.\n\nThe variant’s `body` and `settings` take the values you send. If YouTube does not set a new thumbnail, the rest of the edit still applies, and the variant’s `warnings` has an entry with the code `youtube_thumbnail_failed`.\n\nA variant runs one edit at a time. An edit sent while another edit of the variant runs returns `conflict`. An edit sends no event.",
+        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:write`.\n\nChanges the published post of a variant on its platform. Send only the fields to change, and at least one. A field you omit keeps its current value on the platform, including a change made outside Postrun. The post keeps its ID on the platform.\n\nYouTube and Facebook Page variants can be edited. A story, and a variant on another platform, return `not_implemented`. The variant must be `published`, and its post must still be on the platform.\n\nOn YouTube, `body` and most `settings` can change. On Facebook, only `body` can change. The variant’s `media` cannot change on either platform.\n\nEach field you send must meet the same rules as in `POST /v1/posts`. The `errors` of a `validation_failed` error list each problem.\n\nThe variant’s `body` and `settings` take the values you send. If YouTube does not set a new thumbnail, the rest of the edit still applies, and the variant’s `warnings` has an entry with the code `youtube_thumbnail_failed`.\n\nA variant runs one edit at a time. An edit sent while another edit of the variant runs returns `conflict`. An edit sends no event.",
         "tags": [
           "Posts"
         ],
@@ -42554,6 +43206,10 @@
                         "description": "Cannot change after the post is published."
                       },
                       "video_format": {
+                        "not": {},
+                        "description": "Cannot change after the post is published."
+                      },
+                      "cover_url": {
                         "not": {},
                         "description": "Cannot change after the post is published."
                       }
@@ -42835,7 +43491,38 @@
                                         "got": "Example got",
                                         "display_error": "Example display error"
                                       }
-                                    ]
+                                    ],
+                                    "story": {
+                                      "status": "processing",
+                                      "url": "https://example.com/u/jane",
+                                      "width": 42,
+                                      "height": 42,
+                                      "bytes": 248173,
+                                      "warnings": [
+                                        {
+                                          "code": "media_unprobeable",
+                                          "message": "Looks good.",
+                                          "hint": "Example hint",
+                                          "allowed": [
+                                            "Example allowed"
+                                          ],
+                                          "got": "Example got",
+                                          "display_error": "Example display error"
+                                        }
+                                      ],
+                                      "errors": [
+                                        {
+                                          "code": "media_unprobeable",
+                                          "message": "Looks good.",
+                                          "hint": "Example hint",
+                                          "allowed": [
+                                            "Example allowed"
+                                          ],
+                                          "got": "Example got",
+                                          "display_error": "Example display error"
+                                        }
+                                      ]
+                                    }
                                   },
                                   "tiktok": {
                                     "status": "processing",
@@ -43953,14 +44640,14 @@
                 },
                 "examples": {
                   "not_implemented": {
-                    "summary": "The endpoint does not support the platform of the connection or variant.",
+                    "summary": "The endpoint does not support the platform of the connection or variant, or the type of the variant’s post.",
                     "value": {
                       "type": "https://docs.postrun.ai/errors/not_implemented",
                       "title": "The platform of the connection does not support this request.",
                       "status": 501,
                       "code": "not_implemented",
-                      "display_error": "This isn't available for this platform.",
-                      "detail": "The endpoint does not support the platform of the connection or variant.",
+                      "display_error": "This isn't available for this account or this kind of post.",
+                      "detail": "The endpoint does not support the platform of the connection or variant, or the type of the variant’s post.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   }
@@ -44407,7 +45094,38 @@
                                         "got": "Example got",
                                         "display_error": "Example display error"
                                       }
-                                    ]
+                                    ],
+                                    "story": {
+                                      "status": "processing",
+                                      "url": "https://example.com/u/jane",
+                                      "width": 42,
+                                      "height": 42,
+                                      "bytes": 248173,
+                                      "warnings": [
+                                        {
+                                          "code": "media_unprobeable",
+                                          "message": "Looks good.",
+                                          "hint": "Example hint",
+                                          "allowed": [
+                                            "Example allowed"
+                                          ],
+                                          "got": "Example got",
+                                          "display_error": "Example display error"
+                                        }
+                                      ],
+                                      "errors": [
+                                        {
+                                          "code": "media_unprobeable",
+                                          "message": "Looks good.",
+                                          "hint": "Example hint",
+                                          "allowed": [
+                                            "Example allowed"
+                                          ],
+                                          "got": "Example got",
+                                          "display_error": "Example display error"
+                                        }
+                                      ]
+                                    }
                                   },
                                   "tiktok": {
                                     "status": "processing",
@@ -45717,7 +46435,38 @@
                                         "got": "Example got",
                                         "display_error": "Example display error"
                                       }
-                                    ]
+                                    ],
+                                    "story": {
+                                      "status": "processing",
+                                      "url": "https://example.com/u/jane",
+                                      "width": 42,
+                                      "height": 42,
+                                      "bytes": 248173,
+                                      "warnings": [
+                                        {
+                                          "code": "media_unprobeable",
+                                          "message": "Looks good.",
+                                          "hint": "Example hint",
+                                          "allowed": [
+                                            "Example allowed"
+                                          ],
+                                          "got": "Example got",
+                                          "display_error": "Example display error"
+                                        }
+                                      ],
+                                      "errors": [
+                                        {
+                                          "code": "media_unprobeable",
+                                          "message": "Looks good.",
+                                          "hint": "Example hint",
+                                          "allowed": [
+                                            "Example allowed"
+                                          ],
+                                          "got": "Example got",
+                                          "display_error": "Example display error"
+                                        }
+                                      ]
+                                    }
                                   },
                                   "tiktok": {
                                     "status": "processing",
@@ -47893,7 +48642,7 @@
       "get": {
         "operationId": "posts.getAnalytics",
         "summary": "Retrieve post analytics",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:read`.\n\nReturns the lifetime metrics of each variant of a post. TikTok, Instagram, Facebook Page and YouTube variants have metrics.\n\nA variant without metrics has an `error`. `analytics_not_supported`: the variant’s platform has no post metrics, or the variant is a Facebook Page video that is not a Reel.\n\n`analytics_no_data`: the variant is not published, its connection was deleted, or the post was deleted or made private on the platform. It is also returned when the TikTok account has not turned on analytics in the TikTok app, or the platform has not reported the post yet.\n\nTikTok updates metrics 24 to 48 hours after the activity. Meta can take up to 48 hours to report a new post. YouTube returns the live counts of a video at once. YouTube Analytics finishes a day 48 to 72 hours after it ends, so the YouTube Analytics totals of a video are null until its first day is finished.\n\nIf the connection of any variant must be reconnected, the request fails with `connection_reauth_required`.",
+        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:read`.\n\nReturns the lifetime metrics of each variant of a post. TikTok, Instagram, Facebook Page and YouTube variants have metrics.\n\nA variant without metrics has an `error`. `analytics_not_supported`: the variant’s platform has no post metrics, the variant is a Facebook Page video that is not a Reel, or the variant is a story.\n\n`analytics_no_data`: the variant is not published, its connection was deleted, or the post was deleted or made private on the platform. It is also returned when the TikTok account has not turned on analytics in the TikTok app, or the platform has not reported the post yet.\n\nTikTok updates metrics 24 to 48 hours after the activity. Meta can take up to 48 hours to report a new post. YouTube returns the live counts of a video at once. YouTube Analytics finishes a day 48 to 72 hours after it ends, so the YouTube Analytics totals of a video are null until its first day is finished.\n\nIf the connection of any variant must be reconnected, the request fails with `connection_reauth_required`.",
         "tags": [
           "Analytics"
         ],
@@ -50177,14 +50926,14 @@
                 },
                 "examples": {
                   "not_implemented": {
-                    "summary": "The endpoint does not support the platform of the connection or variant.",
+                    "summary": "The endpoint does not support the platform of the connection or variant, or the type of the variant’s post.",
                     "value": {
                       "type": "https://docs.postrun.ai/errors/not_implemented",
                       "title": "The platform of the connection does not support this request.",
                       "status": 501,
                       "code": "not_implemented",
-                      "display_error": "This isn't available for this platform.",
-                      "detail": "The endpoint does not support the platform of the connection or variant.",
+                      "display_error": "This isn't available for this account or this kind of post.",
+                      "detail": "The endpoint does not support the platform of the connection or variant, or the type of the variant’s post.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   }
@@ -51444,14 +52193,14 @@
                 },
                 "examples": {
                   "not_implemented": {
-                    "summary": "The endpoint does not support the platform of the connection or variant.",
+                    "summary": "The endpoint does not support the platform of the connection or variant, or the type of the variant’s post.",
                     "value": {
                       "type": "https://docs.postrun.ai/errors/not_implemented",
                       "title": "The platform of the connection does not support this request.",
                       "status": 501,
                       "code": "not_implemented",
-                      "display_error": "This isn't available for this platform.",
-                      "detail": "The endpoint does not support the platform of the connection or variant.",
+                      "display_error": "This isn't available for this account or this kind of post.",
+                      "detail": "The endpoint does not support the platform of the connection or variant, or the type of the variant’s post.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   }
@@ -52732,14 +53481,14 @@
                 },
                 "examples": {
                   "not_implemented": {
-                    "summary": "The endpoint does not support the platform of the connection or variant.",
+                    "summary": "The endpoint does not support the platform of the connection or variant, or the type of the variant’s post.",
                     "value": {
                       "type": "https://docs.postrun.ai/errors/not_implemented",
                       "title": "The platform of the connection does not support this request.",
                       "status": 501,
                       "code": "not_implemented",
-                      "display_error": "This isn't available for this platform.",
-                      "detail": "The endpoint does not support the platform of the connection or variant.",
+                      "display_error": "This isn't available for this account or this kind of post.",
+                      "detail": "The endpoint does not support the platform of the connection or variant, or the type of the variant’s post.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   }
@@ -53987,14 +54736,14 @@
                 },
                 "examples": {
                   "not_implemented": {
-                    "summary": "The endpoint does not support the platform of the connection or variant.",
+                    "summary": "The endpoint does not support the platform of the connection or variant, or the type of the variant’s post.",
                     "value": {
                       "type": "https://docs.postrun.ai/errors/not_implemented",
                       "title": "The platform of the connection does not support this request.",
                       "status": 501,
                       "code": "not_implemented",
-                      "display_error": "This isn't available for this platform.",
-                      "detail": "The endpoint does not support the platform of the connection or variant.",
+                      "display_error": "This isn't available for this account or this kind of post.",
+                      "detail": "The endpoint does not support the platform of the connection or variant, or the type of the variant’s post.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   }

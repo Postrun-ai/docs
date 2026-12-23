@@ -7,7 +7,7 @@ The variant has more media than its post type allows.
 
 ## When it happens
 
-A variant's `media` has more items than its platform allows for the post type. X takes at most 20 images or 1 GIF, LinkedIn at most 20 images, Facebook at most 10, Instagram at most 20, and TikTok at most 35 photos. A video post takes exactly 1 video. An X thread tweet takes at most 20 images. `allowed` states the limit and `got` the number attached. Reported in `not_publishable` errors and `POST /v1/posts/validate` issues.
+A variant's `media` has more items than its platform allows for the post type. X takes at most 20 images or 1 GIF, LinkedIn at most 20 images, Facebook at most 10, Instagram at most 20, and TikTok at most 35 photos. A video post takes exactly 1 video, and an Instagram or Facebook story exactly 1 photo or video. An X thread tweet takes at most 20 images. `allowed` states the limit and `got` the number attached. Reported in `not_publishable` errors and `POST /v1/posts/validate` issues.
 
 ## How to resolve
 

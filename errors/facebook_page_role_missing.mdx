@@ -1,0 +1,28 @@
+---
+title: "facebook_page_role_missing"
+description: "The Facebook account that connected the Page no longer has a role on the Page."
+---
+
+The Facebook account that connected the Page no longer has a role on the Page.
+
+## When it happens
+
+Facebook refused the post because the Facebook account that connected the Page no longer has a role on the Page. Nothing was published. `source` carries Meta's code. Returned as the variant's `error`.
+
+## How to resolve
+
+Ask a Page admin to give that Facebook account a role on the Page again, or reconnect the Page with an account that has a role on it. Then retry the post with `POST /v1/posts/{id}/retry`.
+
+## What your user sees
+
+`display_error` is:
+
+> Your Facebook account no longer has access to this Page. Ask a Page admin to restore it, then try again.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `facebook_page_role_missing` |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | Yes. The same request can succeed later without changes. |

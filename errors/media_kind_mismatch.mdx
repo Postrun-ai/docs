@@ -7,7 +7,7 @@ A media asset is the wrong kind of file for where the variant uses it.
 
 ## When it happens
 
-A variant uses a media asset of the wrong kind. A YouTube variant has an image instead of a video. A TikTok photo post has a GIF. A caption file is in `media`. A thumbnail is not an image: a LinkedIn thumbnail can be an image or a GIF, and a YouTube thumbnail must be an image. `allowed` lists the accepted kinds and `got` the asset's kind. Reported in `not_publishable` errors and `POST /v1/posts/validate` issues.
+A variant uses a media asset of the wrong kind. A YouTube variant has an image instead of a video. A TikTok photo post has a GIF. An Instagram or Facebook story has a GIF or a document. A caption file is in `media`. A thumbnail is not an image: a LinkedIn thumbnail can be an image or a GIF, and a YouTube thumbnail must be an image. `allowed` lists the accepted kinds and `got` the asset's kind. Reported in `not_publishable` errors and `POST /v1/posts/validate` issues.
 
 ## How to resolve
 

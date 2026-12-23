@@ -7,11 +7,11 @@ Facebook could not upload, process or publish the video.
 
 ## When it happens
 
-Facebook reported the video, a reel or an ordinary Page video, as failed or expired during upload, processing or publishing. `message` gives Facebook's reason when it sends one. Returned as the variant's `error`.
+Facebook reported the video, a reel, a story or an ordinary Page video, as failed or expired during upload, processing or publishing. `message` gives Facebook's reason when it sends one. Returned as the variant's `error`.
 
 ## How to resolve
 
-Check the video against Facebook's requirements for its `video_format`, and upload a corrected file as a new media asset. Then publish the post again with `PATCH /v1/posts/{id}`, or create a new post.
+Check the video against Facebook's requirements for its `video_format`, or for a story, and upload a corrected file as a new media asset. Then publish the post again with `PATCH /v1/posts/{id}`, or create a new post.
 
 ## What your user sees
 

@@ -1,13 +1,13 @@
 ---
 title: "not_implemented"
-description: "The endpoint does not support the platform of the connection or variant."
+description: "The endpoint does not support the platform of the connection or variant, or the type of the variant’s post."
 ---
 
-The endpoint does not support the platform of the connection or variant.
+The endpoint does not support the platform of the connection or variant, or the type of the variant’s post.
 
 ## When it happens
 
-The endpoint does not support the platform of the connection or variant. `GET /v1/connections/{id}/analytics` supports TikTok, Instagram, Facebook Page and YouTube connections. `PATCH /v1/posts/{id}/variants/{variant_id}` supports YouTube and Facebook Page variants. `POST /v1/posts/{id}/variants/{variant_id}/unpublish` supports X, YouTube and Facebook Page variants. The endpoints under `/v1/posts/{id}/variants/{variant_id}/comments` support Facebook Page and Instagram variants. `GET /v1/connections/{id}/accounts` and `PATCH /v1/connections/{id}` return it for a platform that has no account list.
+The endpoint does not support the platform of the connection or variant, or the variant’s `post_type`. `GET /v1/connections/{id}/analytics` supports TikTok, Instagram, Facebook Page and YouTube connections. `PATCH /v1/posts/{id}/variants/{variant_id}` supports YouTube and Facebook Page variants. `POST /v1/posts/{id}/variants/{variant_id}/unpublish` supports X, YouTube and Facebook Page variants. The endpoints under `/v1/posts/{id}/variants/{variant_id}/comments` support Facebook Page and Instagram variants. None of these three supports a variant whose `post_type` is `story`. `GET /v1/connections/{id}/accounts` and `PATCH /v1/connections/{id}` return it for a platform that has no account list.
 
 ## How to resolve
 
@@ -17,7 +17,7 @@ Do not send the request again for this connection. Check which platforms the end
 
 `display_error` is:
 
-> This isn't available for this platform.
+> This isn't available for this account or this kind of post.
 
 ## Reference
 

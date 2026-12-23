@@ -7,11 +7,11 @@ A reel-only setting is set on an Instagram post that is not a reel.
 
 ## When it happens
 
-An Instagram variant that is not a reel sets a setting that applies only to reels: `share_to_feed`, `thumb_offset`, `cover_url`, `audio_name` or `trial_params`. An Instagram variant with a single video publishes as a reel. Reported in `not_publishable` errors and `POST /v1/posts/validate` issues.
+An Instagram variant that is not a reel sets a setting that applies only to reels: `share_to_feed`, `thumb_offset`, `cover_url`, `audio_name` or `trial_params`. An Instagram variant with a single video publishes as a reel, unless its `settings.placement` is `story`. A story is not a reel. Reported in `not_publishable` errors and `POST /v1/posts/validate` issues.
 
 ## How to resolve
 
-Remove the setting the issue names, or attach a single video to publish a reel. Then send the request again.
+Remove the setting the issue names, or publish a single video to the feed as a reel. Then send the request again.
 
 ## What your user sees
 

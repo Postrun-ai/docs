@@ -32,7 +32,7 @@ An error arrives in one of two ways. Both use the same codes.
 | [`account_not_available`](/errors/account_not_available) | 422 | No | The platform account cannot be selected on this connection. |
 | [`connection_reauth_required`](/errors/connection_reauth_required) | 409 | Yes | The connection must be reconnected. |
 | [`connection_not_pending`](/errors/connection_not_pending) | 409 | No | The connection already has a platform account selected. |
-| [`not_implemented`](/errors/not_implemented) | 501 | No | The endpoint does not support the platform of the connection or variant. |
+| [`not_implemented`](/errors/not_implemented) | 501 | No | The endpoint does not support the platform of the connection or variant, or the type of the variant’s post. |
 | [`connection_discovery_failed`](/errors/connection_discovery_failed) | 502 | Yes | The platform did not return the connection's accounts. |
 | [`tiktok_creator_info_unavailable`](/errors/tiktok_creator_info_unavailable) | 502 | Yes | TikTok did not return the account's creator info. |
 | [`tiktok_analytics_unavailable`](/errors/tiktok_analytics_unavailable) | 502 | Yes | TikTok did not return the requested analytics. |
@@ -110,7 +110,7 @@ An error arrives in one of two ways. Both use the same codes.
 | [`media_photos_and_video`](/errors/media_photos_and_video) | 200 | No | The variant combines photos and a video. |
 | [`tag_limit_exceeded`](/errors/tag_limit_exceeded) | 200 | No | The variant has more hashtags, mentions or tags than its platform allows. |
 | [`reel_field_on_non_reel`](/errors/reel_field_on_non_reel) | 200 | No | A reel-only setting is set on an Instagram post that is not a reel. |
-| [`field_placement_invalid`](/errors/field_placement_invalid) | 200 | No | A setting does not apply to the variant's kind of post. |
+| [`field_placement_invalid`](/errors/field_placement_invalid) | 200 | No | A field does not apply to the variant's kind of post. |
 | [`title_too_long`](/errors/title_too_long) | 200 | No | The variant's title is longer than its platform allows. |
 | [`characters_not_allowed`](/errors/characters_not_allowed) | 200 | No | The variant's text contains a character its platform does not accept. |
 | [`media_not_ready`](/errors/media_not_ready) | 200 | Yes | A media asset in the variant is not ready yet. |
@@ -138,8 +138,10 @@ An error arrives in one of two ways. Both use the same codes.
 | [`instagram_media_processing`](/errors/instagram_media_processing) | 200 | Yes | Instagram had not finished processing the media. |
 | [`instagram_container_expired`](/errors/instagram_container_expired) | 200 | Yes | Instagram expired the prepared media before it was published. |
 | [`instagram_container_failed`](/errors/instagram_container_failed) | 200 | No | Instagram could not process the media. |
+| [`instagram_media_fetch_failed`](/errors/instagram_media_fetch_failed) | 200 | Yes | Instagram could not download the file, and nothing was published. |
 | [`instagram_rate_limited`](/errors/instagram_rate_limited) | 200 | Yes | Instagram rate-limited the request. |
 | [`instagram_activity_restricted`](/errors/instagram_activity_restricted) | 200 | No | Instagram restricted the account's activity as suspected spam. |
+| [`instagram_account_restricted`](/errors/instagram_account_restricted) | 200 | Yes | Instagram restricted the account, so it cannot publish. |
 | [`instagram_daily_limit_reached`](/errors/instagram_daily_limit_reached) | 200 | Yes | The Instagram account reached its daily publishing limit. |
 | [`instagram_trial_reel_limit_reached`](/errors/instagram_trial_reel_limit_reached) | 200 | Yes | The Instagram account reached its limit for trial reels. |
 | [`instagram_trial_reels_unavailable`](/errors/instagram_trial_reels_unavailable) | 200 | No | The Instagram account cannot publish trial reels. |
@@ -154,16 +156,22 @@ An error arrives in one of two ways. Both use the same codes.
 | [`facebook_rate_limited`](/errors/facebook_rate_limited) | 200 | Yes | Facebook rate-limited the request. |
 | [`facebook_duplicate_content`](/errors/facebook_duplicate_content) | 200 | No | Facebook refused the post as a duplicate. |
 | [`facebook_temporarily_blocked`](/errors/facebook_temporarily_blocked) | 200 | No | Facebook temporarily blocked the post. |
+| [`facebook_account_restricted`](/errors/facebook_account_restricted) | 200 | Yes | Facebook restricted the account, so it cannot publish. |
+| [`facebook_page_role_missing`](/errors/facebook_page_role_missing) | 200 | Yes | The Facebook account that connected the Page no longer has a role on the Page. |
 | [`facebook_not_authorized`](/errors/facebook_not_authorized) | 200 | Yes | The Facebook Page authorization is invalid or lacks a permission. |
 | [`facebook_publish_failed`](/errors/facebook_publish_failed) | 200 | No | The publish to Facebook failed, and the post may be live. |
 | [`facebook_publish_rejected`](/errors/facebook_publish_rejected) | 200 | No | Facebook refused the post, and nothing was published. |
-| [`facebook_media_fetch_failed`](/errors/facebook_media_fetch_failed) | 200 | Yes | Facebook could not download the video for a reel, and nothing was published. |
+| [`facebook_media_fetch_failed`](/errors/facebook_media_fetch_failed) | 200 | Yes | Facebook could not download or upload the video, and nothing was published. |
+| [`facebook_media_unsupported`](/errors/facebook_media_unsupported) | 200 | No | Facebook refused the photo or video file, and nothing was published. |
+| [`facebook_cover_fetch_failed`](/errors/facebook_cover_fetch_failed) | 200 | Yes | Postrun could not download the cover image, and nothing was published. |
+| [`facebook_cover_unsupported`](/errors/facebook_cover_unsupported) | 200 | No | The cover image is not a JPEG or PNG of at most 10 MB, and nothing was published. |
 | [`facebook_comment_failed`](/errors/facebook_comment_failed) | 200 | No | The post published, but its first comment did not. |
 | [`facebook_reel_duration_too_short`](/errors/facebook_reel_duration_too_short) | 200 | No | The video is shorter than Facebook allows for a reel. |
 | [`facebook_reel_duration_exceeds_max`](/errors/facebook_reel_duration_exceeds_max) | 200 | No | The video is longer than Facebook allows for a reel. |
 | [`facebook_reel_duration_unsupported`](/errors/facebook_reel_duration_unsupported) | 200 | No | Facebook refused the reel because of the video's length. |
 | [`facebook_reel_dimensions_unsupported`](/errors/facebook_reel_dimensions_unsupported) | 200 | No | The video's shorter side is below Facebook's minimum for a reel. |
 | [`facebook_reel_aspect_unsupported`](/errors/facebook_reel_aspect_unsupported) | 200 | No | The video's aspect ratio is outside Facebook's range for a reel. |
+| [`facebook_reel_frame_rate_unsupported`](/errors/facebook_reel_frame_rate_unsupported) | 200 | No | Facebook refused the reel because of the video's frame rate. |
 | [`tiktok_privacy_not_allowed`](/errors/tiktok_privacy_not_allowed) | 200 | No | The TikTok account does not offer the requested audience for a photo post. |
 | [`tiktok_interaction_not_allowed`](/errors/tiktok_interaction_not_allowed) | 200 | No | The post turns on an interaction that the TikTok account has turned off. |
 | [`tiktok_thumbnail_offset_invalid`](/errors/tiktok_thumbnail_offset_invalid) | 200 | No | The cover frame is past the end of the video. |

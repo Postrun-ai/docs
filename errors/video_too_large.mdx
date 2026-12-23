@@ -7,7 +7,7 @@ The video file is larger than the platform allows.
 
 ## When it happens
 
-The video file is larger than a platform in its `targets` allows. Postrun compresses the video to fit, so the code appears in that platform's `errors` only when the compressed video is still too large. With `raw: true`, it is in that platform's `warnings`. `allowed` states the limit and `got` the size.
+The video file is larger than a platform in its `targets` allows. Postrun compresses the video to fit, so the code appears in that platform's `errors` only when the compressed video is still too large. For an Instagram story, which Instagram limits to 100 MB, it is in `per_platform.instagram.story`. With `raw: true`, it is in that platform's `warnings`. Scheduling or publishing an Instagram story whose video is over 100 MB returns this code as a `not_publishable` issue. `allowed` states the limit and `got` the size.
 
 ## How to resolve
 

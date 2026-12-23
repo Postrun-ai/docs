@@ -1,0 +1,28 @@
+---
+title: "facebook_cover_fetch_failed"
+description: "Postrun could not download the cover image, and nothing was published."
+---
+
+Postrun could not download the cover image, and nothing was published.
+
+## When it happens
+
+Postrun could not download the image at `settings.cover_url` when a Facebook video or Reel published, so nothing went live. The URL could not be reached, or it did not return the image. Returned as the variant's `error`.
+
+## How to resolve
+
+Check that `settings.cover_url` is a public HTTPS URL that returns the image, then retry the post with `POST /v1/posts/{id}/retry`. Or set a new `settings.cover_url` and publish the post again with `PATCH /v1/posts/{id}`.
+
+## What your user sees
+
+`display_error` is:
+
+> We couldn't download the cover image, so nothing was published. Please check the image link and try again.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `facebook_cover_fetch_failed` |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | Yes. The same request can succeed later without changes. |

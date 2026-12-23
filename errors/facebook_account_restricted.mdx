@@ -1,0 +1,28 @@
+---
+title: "facebook_account_restricted"
+description: "Facebook restricted the account, so it cannot publish."
+---
+
+Facebook restricted the account, so it cannot publish.
+
+## When it happens
+
+Facebook refused the post because it wants the owner of the Facebook account that connected the Page to complete a security check or confirm their identity, or because it limited that account for a while. Nothing was published. `source` carries Meta's code. Returned as the variant's `error`.
+
+## How to resolve
+
+Ask your user to log in to Facebook and complete every step it asks for. Then retry the post with `POST /v1/posts/{id}/retry`.
+
+## What your user sees
+
+`display_error` is:
+
+> Facebook has restricted this account. Log in to Facebook to fix it, then try again.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `facebook_account_restricted` |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | Yes. The same request can succeed later without changes. |

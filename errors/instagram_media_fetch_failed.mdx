@@ -1,0 +1,28 @@
+---
+title: "instagram_media_fetch_failed"
+description: "Instagram could not download the file, and nothing was published."
+---
+
+Instagram could not download the file, and nothing was published.
+
+## When it happens
+
+Instagram could not download the image or video file for the post, or took too long to download it, so nothing went live. The post itself is valid. `message` is Instagram's reason, and `source` carries Meta's code. Returned as the variant's `error`.
+
+## How to resolve
+
+Retry the post later with `POST /v1/posts/{id}/retry`. If it keeps failing, contact support with `message`.
+
+## What your user sees
+
+`display_error` is:
+
+> Instagram couldn't download this file, so nothing was published. Please try again later.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `instagram_media_fetch_failed` |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | Yes. The same request can succeed later without changes. |

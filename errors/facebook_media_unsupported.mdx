@@ -1,0 +1,28 @@
+---
+title: "facebook_media_unsupported"
+description: "Facebook refused the photo or video file, and nothing was published."
+---
+
+Facebook refused the photo or video file, and nothing was published.
+
+## When it happens
+
+Facebook refused the photo or video because of the file itself, such as its format, its size, or the length of a video. Nothing was published. `message` is Facebook's reason, and `source` carries Meta's code. Returned as the variant's `error`.
+
+## How to resolve
+
+Upload a different file as a new media asset, such as a JPEG photo or an MP4 video, and use the new media asset in the variant. Then publish the post again with `PATCH /v1/posts/{id}`, or create a new post.
+
+## What your user sees
+
+`display_error` is:
+
+> Facebook couldn't accept this file, so nothing was published. Please use a different photo or video.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `facebook_media_unsupported` |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

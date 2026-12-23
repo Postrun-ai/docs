@@ -7,7 +7,7 @@ Postrun does not report metrics for this variant.
 
 ## When it happens
 
-A variant's `error` on `GET /v1/posts/{id}/analytics`: Postrun reports no metrics for it. Postrun reports metrics for TikTok, Instagram and Facebook variants. A Facebook Page video with `post_type: "video"` and a variant with no post type have none. Facebook reels and feed posts do.
+A variant's `error` on `GET /v1/posts/{id}/analytics`: Postrun reports no metrics for it. Postrun reports metrics for TikTok, Instagram and Facebook variants. A Facebook Page video with `post_type: "video"`, a story with `post_type: "story"`, and a variant with no post type have none. Facebook reels and feed posts do.
 
 ## How to resolve
 
@@ -17,7 +17,7 @@ Do not request metrics for this variant again.
 
 `display_error` is:
 
-> Analytics aren't available for this platform.
+> Analytics aren't available for this kind of post.
 
 ## Reference
 

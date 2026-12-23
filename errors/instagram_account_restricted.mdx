@@ -1,0 +1,28 @@
+---
+title: "instagram_account_restricted"
+description: "Instagram restricted the account, so it cannot publish."
+---
+
+Instagram restricted the account, so it cannot publish.
+
+## When it happens
+
+Instagram refused the post because the account is inactive or restricted, or Instagram is waiting for its owner to confirm something in the Instagram app. Nothing was posted. `source` carries Meta's code. Returned as the variant's `error`.
+
+## How to resolve
+
+Ask your user to sign in to the Instagram app and complete every step it asks for. Then retry the post with `POST /v1/posts/{id}/retry`.
+
+## What your user sees
+
+`display_error` is:
+
+> Instagram has restricted this account. Open the Instagram app to fix it, then try again.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `instagram_account_restricted` |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | Yes. The same request can succeed later without changes. |
