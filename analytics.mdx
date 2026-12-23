@@ -8,13 +8,14 @@ Postrun has two analytics endpoints:
 - **Post analytics** (`GET /v1/posts/{id}/analytics`) returns lifetime metrics for each variant of a post.
 - **Account analytics** (`GET /v1/connections/{id}/analytics`) returns a connected account's totals and its day-by-day activity.
 
-Analytics are available for TikTok, Instagram and Facebook Pages:
+Analytics are available for TikTok, Instagram, Facebook Pages and YouTube:
 
 | Platform | Post analytics | Account analytics |
 | --- | --- | --- |
 | TikTok | Every post | Totals, plus the last 60 days |
 | Instagram | Single image, carousel and Reel posts | Totals, the last 30 days, plus daily reach |
 | Facebook Page | Text, photo and album posts, and Reels | Followers, plus the last 90 days |
+| YouTube | Every video and Short | Live counts, plus the last 90 days in total and per content type |
 | X, LinkedIn | Not supported yet | Not supported yet |
 
 Both endpoints accept a [frontend token](/authentication), so you can call them from the browser. Post analytics need `posts:read`, and account analytics need `connections:read`, scoped to the profile that owns the post or connection.
@@ -35,6 +36,8 @@ for (const variant of data.variants) {
     console.log(variant.platform, variant.error.display_error);
   } else if (variant.metrics?.platform === "tiktok") {
     console.log("TikTok views", variant.metrics.video_views);
+  } else if (variant.metrics?.platform === "youtube") {
+    console.log("YouTube views", variant.metrics.statistics.view_count);
   }
 }
 ```
@@ -91,8 +94,8 @@ The response has one entry per variant, in the post's variant order:
       "metrics": null,
       "error": {
         "code": "analytics_not_supported",
-        "message": "Analytics are not yet available for x variants.",
-        "display_error": "Analytics aren’t available for this network yet."
+        "message": "Postrun does not provide analytics for X posts.",
+        "display_error": "Analytics aren't available for this platform."
       }
     }
   ]
@@ -112,7 +115,11 @@ const { data } = await connectionsGetAnalytics({
   path: { id: "conn_01kv3tda7ke48bang86hxw5tsz" },
 });
 
-console.log(data.metrics.followers_count);
+if (data.metrics.platform === "youtube") {
+  console.log(data.metrics.statistics.subscriber_count);
+} else {
+  console.log(data.metrics.followers_count);
+}
 ```
 
 ```tsx @postrun/react
@@ -160,7 +167,7 @@ curl https://api.postrun.ai/v1/connections/conn_01kv3tda7ke48bang86hxw5tsz/analy
 }
 ```
 
-`daily` is ordered oldest first, with at most one row per day. A day the platform has no data for has no row, and an account younger than the window has fewer rows.
+`daily` is ordered oldest first, with at most one row per day. A day the platform has no data for has no row, and an account younger than the window has fewer rows. A YouTube channel also returns `daily_by_content_type`, with one row per day and content type.
 
 An X or LinkedIn connection returns `501` [`not_implemented`](/errors/not_implemented).
 
@@ -170,7 +177,7 @@ A missing number can mean three different things. Tell them apart before you sho
 
 | What you see | What it means | What to do |
 | --- | --- | --- |
-| A metric is `null` | The platform didn't report that metric for this post or account. Most often the metric doesn't apply: Reel-only fields are `null` on a photo post, for example. Some metrics are reported only for certain account types, such as TikTok's `profile_views`. | Show it as "not reported", never as `0`. |
+| A metric is `null` | The platform didn't report that metric for this post or account. Most often the metric doesn't apply: Reel-only fields are `null` on a photo post, for example. Some metrics are reported only for certain account types, such as TikTok's `profile_views`. On YouTube, the whole `analytics` object is `null` until YouTube has finished the video's first day. `statistics` already has the live counts. | Show it as "not reported", never as `0`. |
 | `error.code` is [`analytics_no_data`](/errors/analytics_no_data) | There's nothing to read for this variant right now. It isn't published yet, its connection was removed, the post was deleted or made private on the platform, or the platform hasn't reported it yet. A TikTok post also has no data while the account hasn't turned on analytics in the TikTok app. | Show `error.display_error`. Check again later if the post is new. |
 | `error.code` is [`analytics_not_supported`](/errors/analytics_not_supported) | Postrun doesn't return analytics for this kind of variant: X and LinkedIn variants, and ordinary (non-Reel) Facebook Page videos. | Hide analytics for this variant. Asking again won't change the answer. |
 
@@ -186,7 +193,8 @@ Each response is as current as the platform's own reporting. `fetched_at` is the
 
 - **TikTok** updates post metrics 24 to 48 hours after the activity, and stops updating a post 365 days after it was published. It finalizes each day 24 to 48 hours after the day ends, so the newest `daily` rows can still change.
 - **Instagram and Facebook** can take up to 48 hours to report a new post. Facebook updates Page insights about once a day.
-- **Day boundaries.** TikTok days are UTC. Instagram and Facebook days are Pacific time.
+- **YouTube** returns a video's live counts in `statistics` at once. YouTube Analytics finishes a day 48 to 72 hours after it ends, so a video's `analytics` totals trail `statistics`, and a channel's newest days are missing until then.
+- **Day boundaries.** TikTok days are UTC. Instagram, Facebook and YouTube days are Pacific time.
 
 Post metrics are lifetime totals, not deltas: read them again to see the latest totals.
 
@@ -202,14 +210,14 @@ If metrics can't be retrieved for any variant, the whole request fails, so you o
 | `404` | [`not_found`](/errors/not_found) | No post or connection with this ID exists in your account. | Check the ID. |
 | `409` | [`connection_reauth_required`](/errors/connection_reauth_required) | The account's authorization expired or was revoked, or it was connected without the permission analytics need. | Have your user [reconnect the account](/connections/managing#re-auth), then retry. |
 | `501` | [`not_implemented`](/errors/not_implemented) | Account analytics for an X or LinkedIn connection. | Hide account analytics for that connection. |
-| `502` | [`tiktok_analytics_unavailable`](/errors/tiktok_analytics_unavailable), [`instagram_analytics_unavailable`](/errors/instagram_analytics_unavailable), [`facebook_analytics_unavailable`](/errors/facebook_analytics_unavailable) | The platform failed or throttled the request. | Retry after a short wait. If it keeps failing, reconnect the account. |
+| `502` | [`tiktok_analytics_unavailable`](/errors/tiktok_analytics_unavailable), [`instagram_analytics_unavailable`](/errors/instagram_analytics_unavailable), [`facebook_analytics_unavailable`](/errors/facebook_analytics_unavailable), [`youtube_analytics_unavailable`](/errors/youtube_analytics_unavailable) | The platform failed or throttled the request. | Retry after a short wait. If it keeps failing, reconnect the account. |
 | `429` | [`rate_limited`](/errors/rate_limited) | You exceeded your account's read limit. | Wait for `Retry-After`. See [Rate limits](/rate-limits). |
 
 Every error carries a `display_error` you can show your user as is.
 
 ## Metric reference
 
-Metric names are each platform's own, so they match the platform's documentation and its native analytics screens. Counts are whole numbers. Watch out for units: TikTok reports watch time in **seconds**, Meta in **milliseconds**, and the two rates use different scales (noted below).
+Metric names are each platform's own, so they match the platform's documentation and its native analytics screens. Counts are whole numbers. Watch out for units: TikTok reports watch time in **seconds** and Meta in **milliseconds**. YouTube reports total watch time in **minutes** and average watch time in **seconds**. The rates use different scales (noted below).
 
 <Tip>
   `postMetricRows`, `accountMetricRows` and `formatMetric` in `@postrun/js` pick the metrics that apply to a post's type, give each a label, and format its unit, so you don't have to keep these tables in your code.
@@ -272,6 +280,35 @@ Text, photo and album posts report different metrics from Reels. A field that do
 | `post_video_view_time` | Total watch time across all plays, including replays, in milliseconds. | Reels |
 | `post_video_followers` | Followers gained from the Reel. | Reels |
 | `post_video_likes_by_reaction_type` | Reactions by type, keyed by Meta's reaction type. | Reels |
+
+### YouTube video
+
+Videos and Shorts report the same metrics, in two objects. `statistics` holds the live counts, current when Postrun read them. `analytics` holds the lifetime totals from YouTube Analytics, through the last day YouTube has finished, so they trail `statistics`. `analytics` is `null` until YouTube has finished the video's first day. A metric YouTube didn't report is `null`.
+
+`statistics` fields:
+
+| Field | Meaning |
+| --- | --- |
+| `view_count` | Views right now. YouTube counts a view the moment the video starts to play, autoplay included. |
+| `like_count` | Likes right now. |
+| `comment_count` | Comments right now. |
+
+`analytics` fields:
+
+| Field | Meaning |
+| --- | --- |
+| `views` | Views, as YouTube Analytics counts them. |
+| `engaged_views` | Views that played past the first frame, or that a viewer clicked or tapped to start. |
+| `estimated_minutes_watched` | Minutes watched, estimated by YouTube. |
+| `average_view_duration` | Average length of a playback, in seconds. |
+| `average_view_percentage` | Average share of the video watched per playback, in percent. |
+| `likes` | Likes. |
+| `dislikes` | Dislikes. |
+| `comments` | Comments. |
+| `shares` | Shares through YouTube's Share button. |
+| `subscribers_gained` | Subscriptions to the channel from this video. |
+| `subscribers_lost` | Unsubscriptions from the channel on this video. |
+| `videos_added_to_playlists` | Times the video was added to a playlist. |
 
 ### TikTok account
 
@@ -345,3 +382,37 @@ Each `daily` row has `date` (`YYYY-MM-DD`) and:
 | `page_views_total` | Views of the Page's profile. |
 | `page_video_views` | Times the Page's videos played for at least 3 seconds. |
 | `page_total_actions` | Clicks on the Page's contact info and call-to-action button. |
+
+### YouTube channel
+
+| Field | Meaning |
+| --- | --- |
+| `statistics` | The channel's live counts, current when Postrun read them (below). |
+| `daily[]` | Up to one row per Pacific-time day for the last 90 days, oldest first (below). |
+| `daily_by_content_type[]` | The same days, with one row per day and content type, so Shorts, long-form videos and live streams read apart. |
+
+YouTube Analytics finishes a day 48 to 72 hours after it ends, so the newest days are missing from `daily` and `daily_by_content_type` until then. A metric YouTube didn't report is `null`.
+
+`statistics` fields:
+
+| Field | Meaning |
+| --- | --- |
+| `subscriber_count` | Subscribers right now, rounded down by YouTube to three significant figures. |
+| `view_count` | Views across all of the channel's videos right now, counted from the moment a video starts to play. |
+| `video_count` | Public videos on the channel. Private and unlisted videos aren't counted. |
+
+Each `daily` and `daily_by_content_type` row has `date` (`YYYY-MM-DD`) and:
+
+| Field | Meaning |
+| --- | --- |
+| `views` | Views, as YouTube Analytics counts them. |
+| `engaged_views` | Views that played past the first frame, or that a viewer clicked or tapped to start. |
+| `estimated_minutes_watched` | Minutes watched, estimated by YouTube. |
+| `average_view_duration` | Average length of a playback, in seconds. |
+| `likes` | Likes. |
+| `comments` | Comments. |
+| `shares` | Shares through YouTube's Share button. |
+| `subscribers_gained` | Subscriptions to the channel. |
+| `subscribers_lost` | Unsubscriptions from the channel. |
+
+A `daily_by_content_type` row also has `content_type`, YouTube's name for the type of content: `SHORTS`, `VIDEO_ON_DEMAND` (long-form videos), `LIVE_STREAM`, `STORY` or `UNSPECIFIED`. YouTube may add values, so handle a value you don't know.
