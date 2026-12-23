@@ -7,11 +7,11 @@ The platform account cannot be selected on this connection.
 
 ## When it happens
 
-A `PATCH /v1/connections/{id}` chose an `external_account_id` that is not among the platform accounts the connection can reach. The authorization may not include the account, or another connection of the profile already uses it.
+A `PATCH /v1/connections/{id}` chose an `external_account_id` that is not among the platform accounts the connection can reach. The authorization may not include the account, or another connection of the profile already uses it. It is also the `reason` the hosted connect page returns after `POST /v1/connections/{id}/reconnect` when your user did not authorize the platform account of the connection.
 
 ## How to resolve
 
-Choose a platform account from `GET /v1/connections/{id}/accounts`. If the account your user expects is not listed, ask them to reconnect and grant access to it.
+Choose a platform account from `GET /v1/connections/{id}/accounts`. If the account your user expects is not listed, ask them to reconnect and grant access to it. After a reconnect, ask your user to sign in to the platform as the platform account of the connection, then start the reconnect again.
 
 ## What your user sees
 

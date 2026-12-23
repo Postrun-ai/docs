@@ -7,7 +7,7 @@ Some variants of the post published and others failed.
 
 ## When it happens
 
-A publish to several platform accounts ended with some variants `published` and others `failed`, so the post's `status` is `partially_published`. This code is the top-level `error` of the request log, whose `status` is `error`. Each failed variant's code is in `outcome.targets[].error.code`, and each published variant has its `permalink` and `platform_post_id`.
+A publish to several platform accounts ended with some variants `published` and others `failed`, so the post's `status` is `partially_published`. This code is the top-level `error` of the request log, whose `status` is `error`. Each failed variant's code is in `outcome.variants[].error.code`, and each published variant has its `permalink` and `platform_post_id`.
 
 ## How to resolve
 

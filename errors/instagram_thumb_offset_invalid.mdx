@@ -1,0 +1,28 @@
+---
+title: "instagram_thumb_offset_invalid"
+description: "The cover frame is not inside the reel video."
+---
+
+The cover frame is not inside the reel video.
+
+## When it happens
+
+An Instagram reel sets `settings.thumb_offset`, the time of the cover frame in milliseconds, at or past the end of the video, and sets no `settings.cover_media_id`. Instagram needs the cover frame before the end of the video. Postrun checks this only when it knows the video's duration: when you create, update or validate the post, where the issue has the duration in `allowed` and the offset in `got`. If Instagram refuses the offset when it publishes, the code is the variant's `error`.
+
+## How to resolve
+
+Set `settings.thumb_offset` to a time before the end of the video, or leave it out to use the first frame.
+
+## What your user sees
+
+`display_error` is:
+
+> The cover frame is past the end of this video.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `instagram_thumb_offset_invalid` |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

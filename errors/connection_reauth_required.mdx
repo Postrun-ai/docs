@@ -11,7 +11,7 @@ The connection's `status` is `needs_reauth`, or the platform refused its authori
 
 ## How to resolve
 
-Ask your user to reconnect the platform account and grant every permission it asks for. Then send the request again.
+Start a reconnect with `POST /v1/connections/{id}/reconnect` and open the `hosted_connect_url` it returns for your user. Ask them to authorize the same platform account and grant every permission it asks for. The connection keeps its ID. Then send the request again.
 
 ## What your user sees
 

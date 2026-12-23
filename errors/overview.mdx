@@ -30,6 +30,7 @@ An error arrives in one of two ways. Both use the same codes.
 | [`idempotency_key_reused`](/errors/idempotency_key_reused) | 422 | No | The `Idempotency-Key` was already used for a different request. |
 | [`idempotency_request_in_progress`](/errors/idempotency_request_in_progress) | 409 | Yes | A request with this `Idempotency-Key` has not finished yet. |
 | [`account_not_available`](/errors/account_not_available) | 422 | No | The platform account cannot be selected on this connection. |
+| [`facebook_page_content_access_missing`](/errors/facebook_page_content_access_missing) | 422 | Yes | The Facebook account that your user connected cannot create content on the Facebook Page. |
 | [`connection_reauth_required`](/errors/connection_reauth_required) | 409 | Yes | The connection must be reconnected. |
 | [`connection_not_pending`](/errors/connection_not_pending) | 409 | No | The connection already has a platform account selected. |
 | [`not_implemented`](/errors/not_implemented) | 501 | No | The endpoint does not support the platform of the connection or variant, or the type of the variant’s post. |
@@ -146,6 +147,7 @@ An error arrives in one of two ways. Both use the same codes.
 | [`instagram_trial_reel_limit_reached`](/errors/instagram_trial_reel_limit_reached) | 200 | Yes | The Instagram account reached its limit for trial reels. |
 | [`instagram_trial_reels_unavailable`](/errors/instagram_trial_reels_unavailable) | 200 | No | The Instagram account cannot publish trial reels. |
 | [`instagram_aspect_ratio_unsupported`](/errors/instagram_aspect_ratio_unsupported) | 200 | No | The image's aspect ratio is outside Instagram's range for a single photo. |
+| [`instagram_thumb_offset_invalid`](/errors/instagram_thumb_offset_invalid) | 200 | No | The cover frame is not inside the reel video. |
 | [`instagram_media_unsupported`](/errors/instagram_media_unsupported) | 200 | No | Instagram refused the file. |
 | [`instagram_not_authorized`](/errors/instagram_not_authorized) | 200 | Yes | The Instagram authorization is invalid or lacks a permission. |
 | [`instagram_publish_failed`](/errors/instagram_publish_failed) | 200 | No | The publish to Instagram failed, and the post may be live. |
@@ -163,7 +165,7 @@ An error arrives in one of two ways. Both use the same codes.
 | [`facebook_publish_rejected`](/errors/facebook_publish_rejected) | 200 | No | Facebook refused the post, and nothing was published. |
 | [`facebook_media_fetch_failed`](/errors/facebook_media_fetch_failed) | 200 | Yes | Facebook could not download or upload the video, and nothing was published. |
 | [`facebook_media_unsupported`](/errors/facebook_media_unsupported) | 200 | No | Facebook refused the photo or video file, and nothing was published. |
-| [`facebook_cover_fetch_failed`](/errors/facebook_cover_fetch_failed) | 200 | Yes | Postrun could not download the cover image, and nothing was published. |
+| [`facebook_cover_fetch_failed`](/errors/facebook_cover_fetch_failed) | 200 | Yes | Postrun could not load the cover image, and nothing was published. |
 | [`facebook_cover_unsupported`](/errors/facebook_cover_unsupported) | 200 | No | The cover image is not a JPEG or PNG of at most 10 MB, and nothing was published. |
 | [`facebook_comment_failed`](/errors/facebook_comment_failed) | 200 | No | The post published, but its first comment did not. |
 | [`facebook_reel_duration_too_short`](/errors/facebook_reel_duration_too_short) | 200 | No | The video is shorter than Facebook allows for a reel. |
@@ -187,6 +189,7 @@ An error arrives in one of two ways. Both use the same codes.
 | [`tiktok_media_pull_failed`](/errors/tiktok_media_pull_failed) | 200 | Yes | TikTok could not download the media. |
 | [`tiktok_server_error`](/errors/tiktok_server_error) | 200 | Yes | TikTok reported a temporary error while it processed the post. |
 | [`tiktok_publish_failed`](/errors/tiktok_publish_failed) | 200 | No | The publish to TikTok failed, and the post may be live. |
+| [`tiktok_publish_rejected`](/errors/tiktok_publish_rejected) | 200 | No | TikTok refused the post, and nothing was published. |
 | [`youtube_long_upload_not_allowed`](/errors/youtube_long_upload_not_allowed) | 200 | Yes | The YouTube channel cannot upload videos longer than 15 minutes. |
 | [`youtube_playlist_not_found`](/errors/youtube_playlist_not_found) | 200 | No | A playlist that the variant names is not on the YouTube channel. |
 | [`youtube_category_not_found`](/errors/youtube_category_not_found) | 200 | No | The category that the variant names is not one YouTube lets a video use. |

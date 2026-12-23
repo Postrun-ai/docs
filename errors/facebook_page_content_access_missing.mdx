@@ -1,0 +1,28 @@
+---
+title: "facebook_page_content_access_missing"
+description: "The Facebook account that your user connected cannot create content on the Facebook Page."
+---
+
+The Facebook account that your user connected cannot create content on the Facebook Page.
+
+## When it happens
+
+A `PATCH /v1/connections/{id}` chose a Facebook Page, and Facebook reports that the Facebook account your user connected cannot create content on it. `GET /v1/connections/{id}/accounts` lists such a Page with `selection.status` set to `not_selectable` when Facebook says so in advance.
+
+## How to resolve
+
+Ask a Page admin to give the Facebook account a role on the Page that can create content. A Live Contributor role cannot. Then send the request again.
+
+## What your user sees
+
+`display_error` is:
+
+> Your Facebook account can't post to this Page. Ask a Page admin for a role that can create content, then try again.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `facebook_page_content_access_missing` |
+| Channel | Problem response, HTTP 422 |
+| Retryable | Yes. The same request can succeed later without changes. |

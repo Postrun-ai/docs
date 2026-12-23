@@ -7,7 +7,7 @@ The upload ended before YouTube created a video.
 
 ## When it happens
 
-The upload did not finish, and YouTube created no video. YouTube refused it for a reason other than the video's details, or the upload could not be completed. `message` describes the failure, and `source.platform_code` is YouTube's reason when YouTube gave one. A refusal of the title, description, tags, category, recording date, privacy setting or license returns `youtube_invalid_metadata` instead. Returned as the variant's `error`.
+The upload did not finish, and YouTube created no video. YouTube refused it for a reason other than the video's details, or the upload could not be completed. `message` describes the failure, and `source.platform_code` is YouTube's reason when YouTube gave one. A refusal of the title, description, tags, category, recording date, privacy setting or license returns `youtube_invalid_metadata` instead. A `youtube_upload_unconfirmed` error also becomes this code when YouTube later reports that it holds only part of the video. Returned as the variant's `error`.
 
 ## How to resolve
 

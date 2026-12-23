@@ -7,11 +7,11 @@ Facebook rate-limited the request.
 
 ## When it happens
 
-Facebook refused the request because too many requests were made for the app, the account or the Page. `source` carries Meta's code. Returned as the variant's `error`.
+Facebook refused the request because too many requests were made for the app, the account or the Page. `source` carries Meta's code. When Facebook reports when the limit lifts, `retry_at` carries it. Returned as the variant's `error`.
 
 ## How to resolve
 
-Retry the post later with `POST /v1/posts/{id}/retry`, and spread your Facebook posts out over time.
+Retry the post with `POST /v1/posts/{id}/retry` after `retry_at`, or later when `retry_at` is absent, and spread your Facebook posts out over time.
 
 ## What your user sees
 

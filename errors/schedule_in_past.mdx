@@ -7,7 +7,7 @@ The `schedule_at` is less than 1 minute in the future.
 
 ## When it happens
 
-A `POST /v1/posts` or `PATCH /v1/posts/{id}` scheduled the post for a `schedule_at` in the past or less than 1 minute from now. A post cannot change in the minute before it publishes, so a schedule needs at least 1 minute. Nothing is saved or scheduled.
+A `POST /v1/posts` or `PATCH /v1/posts/{id}` scheduled the post for a `schedule_at` in the past or less than 1 minute from now. A post cannot change in the minute before it publishes, so a schedule needs at least 1 minute. Nothing is saved or scheduled. `errors` holds one entry whose `field` is `schedule_at`, the same entry that `POST /v1/posts/validate` reports in `issues`.
 
 ## How to resolve
 

@@ -7,11 +7,11 @@ Every variant of the post failed to publish.
 
 ## When it happens
 
-A publish ended with every variant `failed`. This code is the top-level `error` of the request log, whose `status` is `error`. Each variant's own code is in `outcome.targets[].error.code`. A variant whose code says the post may be live can be on its platform.
+A publish ended with every variant `failed`. This code is the top-level `error` of the request log, whose `status` is `error`. Each variant's own code is in `outcome.variants[].error.code`. A variant whose code says the post may be live can be on its platform.
 
 ## How to resolve
 
-Read each `outcome.targets[].error.code` and fix what it names. For a code that says the post may be live, check that platform account before you publish again.
+Read each `outcome.variants[].error.code` and fix what it names. For a code that says the post may be live, check that platform account before you publish again.
 
 ## What your user sees
 

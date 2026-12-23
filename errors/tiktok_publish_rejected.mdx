@@ -1,0 +1,28 @@
+---
+title: "tiktok_publish_rejected"
+description: "TikTok refused the post, and nothing was published."
+---
+
+TikTok refused the post, and nothing was published.
+
+## When it happens
+
+TikTok reported the post as failed, with a reason that matches no more specific code or with no reason. Nothing was posted. `message` is TikTok's reason. Returned as the variant's `error`.
+
+## How to resolve
+
+Read `message`, and fix the cause in the post or its media. Then publish the post again with `PATCH /v1/posts/{id}`, or create a new post. If the failure repeats, contact support with `message`.
+
+## What your user sees
+
+`display_error` is:
+
+> TikTok didn't accept this post, so nothing was published. Please edit it and post it again.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `tiktok_publish_rejected` |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

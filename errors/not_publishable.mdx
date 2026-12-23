@@ -7,7 +7,7 @@ One or more variants are not ready to publish.
 
 ## When it happens
 
-A create or update that publishes or schedules the post, keeps it scheduled, or is a dry run found a variant that is not ready. `errors` lists each problem, with `field` as its path, such as `variants.0.body`, and a specific `code`. `POST /v1/posts/validate` returns the same problems in `issues` instead.
+A create or update that publishes or schedules the post, keeps it scheduled, or is a dry run found a variant that is not ready. `errors` lists each problem, with `field` as its path, such as `variants.0.body`, and a specific `code`. `POST /v1/posts/validate` returns the same problems, with the same fields, in `issues` instead.
 
 ## How to resolve
 

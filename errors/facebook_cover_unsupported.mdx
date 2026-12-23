@@ -7,11 +7,11 @@ The cover image is not a JPEG or PNG of at most 10 MB, and nothing was published
 
 ## When it happens
 
-The file at `settings.cover_url` of a Facebook video or Reel is larger than 10 MB, or it is not a JPEG or PNG image. Facebook accepts only those for a video cover. Postrun checks the image when the post publishes, so nothing went live. Returned as the variant's `error`.
+The image of `settings.cover_media_id` on a Facebook video or Reel is larger than 10 MB, or it is not a JPEG or PNG image. Facebook accepts only those for a video cover. Postrun checks the image when the post publishes, so nothing went live. Returned as the variant's `error`.
 
 ## How to resolve
 
-Save the cover as a JPEG or PNG of at most 10 MB at a public HTTPS URL, and set `settings.cover_url` to it. Then publish the post again with `PATCH /v1/posts/{id}`, or create a new post.
+Upload the cover as a JPEG or PNG of at most 10 MB, and set `settings.cover_media_id` to its ID. Then publish the post again with `PATCH /v1/posts/{id}`, or create a new post.
 
 ## What your user sees
 
