@@ -27200,7 +27200,7 @@
       "post": {
         "operationId": "media.abort",
         "summary": "Abort an upload",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the media asset and grants `media:write`.\n\nAborts the upload of a media asset and discards the parts already uploaded. The media asset becomes `failed`, and `error.code` is `media_upload_abandoned`.\n\nIf the media asset has no upload in progress, the response is the media asset, unchanged.",
+        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the media asset and grants `media:write`.\n\nAborts the upload of a media asset and discards the parts already uploaded. The media asset becomes `failed`, and `error.code` is `media_upload_abandoned`.\n\nAborting an upload again returns the `failed` media asset. If the upload is already complete, or the file came from `source_url`, the request fails with `409` and `code` `conflict`, and the media asset is unchanged.",
         "tags": [
           "Media"
         ],
