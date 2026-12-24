@@ -7,11 +7,11 @@ Your account sent more requests than its rate limit allows.
 
 ## When it happens
 
-Your account sent more requests in the last minute than its limit allows. Reads, writes and `POST /v1/posts/validate` each have their own limit, shared by every secret key and frontend token of your account. Every response carries `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`, and this one also carries `Retry-After`.
+Your account sent more requests in one minute than its limit allows. Reads, writes and `POST /v1/posts/validate` each have their own limit, shared by every secret key and frontend token of your account. Every response carries `X-RateLimit-Limit`, and this one also carries `Retry-After`.
 
 ## How to resolve
 
-Wait the number of seconds in `Retry-After`, then send the request again. Spread bursts out, and slow down as `X-RateLimit-Remaining` nears 0.
+Wait the number of seconds in `Retry-After`, then send the request again. Spread bursts out across the minute.
 
 ## What your user sees
 
