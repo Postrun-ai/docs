@@ -4410,10 +4410,15 @@
                   "code": {
                     "enum": [
                       "analytics_not_supported",
-                      "analytics_no_data"
+                      "analytics_no_data",
+                      "connection_reauth_required",
+                      "tiktok_analytics_unavailable",
+                      "instagram_analytics_unavailable",
+                      "facebook_analytics_unavailable",
+                      "youtube_analytics_unavailable"
                     ],
                     "type": "string",
-                    "description": "Why the variant has no metrics. `analytics_not_supported`: the platform has no metrics for this variant. `analytics_no_data`: the variant is not published, or the platform has no metrics to report for it."
+                    "description": "Why the variant has no metrics. `analytics_not_supported`: the platform has no metrics for this variant. `analytics_no_data`: the variant is not published, or the platform has no metrics to report for it. `connection_reauth_required`: the variant’s connection must be reconnected. `tiktok_analytics_unavailable`, `instagram_analytics_unavailable`, `facebook_analytics_unavailable` and `youtube_analytics_unavailable`: the platform did not return the metrics, so read them again later."
                   },
                   "message": {
                     "type": "string",
@@ -6317,6 +6322,45 @@
         ],
         "description": "A connect session lets your user authorize a platform account for a profile. Open `hosted_connect_url` to use Postrun's hosted connect page, or pass the session to the embedded connect flow in `@postrun/react`."
       },
+      "WebhookEventTypeList": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "const": "list",
+            "description": "Always the string `list`."
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The event type, as it appears in an event’s `type`."
+                },
+                "group": {
+                  "type": "string",
+                  "description": "The group the event type belongs to, for display."
+                },
+                "description": {
+                  "type": "string",
+                  "description": "When Postrun sends the event, what the payload holds and what to do next."
+                }
+              },
+              "required": [
+                "name",
+                "group",
+                "description"
+              ]
+            },
+            "description": "Every event type a webhook endpoint can receive."
+          }
+        },
+        "required": [
+          "object",
+          "data"
+        ]
+      },
       "RequestLog": {
         "type": "object",
         "properties": {
@@ -7686,6 +7730,35 @@
         ],
         "additionalProperties": false,
         "description": "The post to create: its profile, its variants, and what to do with it."
+      },
+      "MetadataPatch": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description": "Changes to the stored metadata. A key you send is set to its value, a key you send with null is removed, and a key you leave out is kept. An empty object changes nothing. A value is a string of at most 500 characters, a number, a boolean or null, and a key is at most 40 characters. After the change, the metadata must have at most 50 keys and be at most 16 KiB as JSON. Do not base permissions on metadata: a frontend token with a write scope can change it."
       },
       "PostMetricSummary": {
         "type": "object",
@@ -10882,32 +10955,20 @@
                     "description": "The new note about the profile. Send null to clear the note."
                   },
                   "external_id": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 255,
-                    "description": "Your new ID for the profile, unique in your account. It can be changed but not cleared. Only a secret key, or a frontend token whose `profile_scope` is `all`, can set it."
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Your new ID for the profile, unique in your account. Send null to clear it. Only a secret key, or a frontend token whose `profile_scope` is `all`, can set or clear it."
                   },
                   "metadata": {
-                    "type": "object",
-                    "propertyNames": {
-                      "type": "string",
-                      "maxLength": 40
-                    },
-                    "additionalProperties": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "maxLength": 500
-                        },
-                        {
-                          "type": "number"
-                        },
-                        {
-                          "type": "boolean"
-                        }
-                      ]
-                    },
-                    "description": "Your own key-value pairs, stored with the resource and returned on every read. At most 50 keys, each at most 40 characters. A value is a string of at most 500 characters, a number or a boolean. Arrays and nested objects are not accepted. The whole object is at most 16 KiB as JSON. Give a key the same value type on every resource, because the `metadata` filter matches the type exactly. Do not base permissions on metadata: a frontend token with a write scope can change it. Replaces the stored metadata, so a key you leave out is removed."
+                    "$ref": "#/components/schemas/MetadataPatch"
                   }
                 },
                 "additionalProperties": false
@@ -22890,7 +22951,7 @@
       "patch": {
         "operationId": "media.update",
         "summary": "Update a media asset",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the media asset and grants `media:write`.\n\nUpdates a media asset. Send only the fields to change, and at least one field. A field you omit keeps its value.\n\n`metadata` replaces the stored metadata, so a key you leave out is removed.\n\nIf Postrun refuses the new `targets`, nothing in the request is saved.",
+        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the media asset and grants `media:write`.\n\nUpdates a media asset. Send only the fields to change, and at least one field. A field you omit keeps its value.\n\n`metadata` changes only the keys you send. A key sent as null is removed.\n\nIf Postrun refuses the new `targets`, nothing in the request is saved.",
         "tags": [
           "Media"
         ],
@@ -22941,26 +23002,7 @@
                     "description": "Your own ID for the media asset, unique within its profile. Send null to remove it."
                   },
                   "metadata": {
-                    "type": "object",
-                    "propertyNames": {
-                      "type": "string",
-                      "maxLength": 40
-                    },
-                    "additionalProperties": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "maxLength": 500
-                        },
-                        {
-                          "type": "number"
-                        },
-                        {
-                          "type": "boolean"
-                        }
-                      ]
-                    },
-                    "description": "Your own key-value pairs, stored with the resource and returned on every read. At most 50 keys, each at most 40 characters. A value is a string of at most 500 characters, a number or a boolean. Arrays and nested objects are not accepted. The whole object is at most 16 KiB as JSON. Give a key the same value type on every resource, because the `metadata` filter matches the type exactly. Do not base permissions on metadata: a frontend token with a write scope can change it."
+                    "$ref": "#/components/schemas/MetadataPatch"
                   },
                   "targets": {
                     "type": "array",
@@ -28118,7 +28160,7 @@
       "post": {
         "operationId": "posts.create",
         "summary": "Create a post",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile and grants `posts:write`.\n\nCreates a post and its variants. `publish` decides whether the post publishes now, publishes at `schedule_at`, or is saved as a draft.\n\nEach variant’s connection and media assets must belong to the post’s profile, drafts included. When `publish` is `now` or `schedule`, Postrun also checks that the post is ready to publish. The `not_publishable` error lists each problem in `errors`. A draft is saved even when it is not ready.\n\nIn a profile that requires approval, the post starts with `approval_status` `pending` and publishes only once it is approved.\n\nWhen the post has a YouTube variant, the response returns before publishing finishes, so its variants can still be `publishing`. Follow the `post.*` events or retrieve the post for the result.",
+        "description": "**Authentication.** A secret key, or a frontend token that covers the profile and grants `posts:write`.\n\nCreates a post and its variants. `publish` decides whether the post publishes now, publishes at `schedule_at`, or is saved as a draft.\n\nEach variant’s connection and media assets must belong to the post’s profile, drafts included. When `publish` is `now` or `schedule`, Postrun also checks that the post is ready to publish. The `not_publishable` error lists each problem in `errors`. A draft is saved even when it is not ready.\n\nA `schedule_at` less than 1 minute away is one of those problems. When it is the only one, the error is `schedule_in_past`.\n\nIn a profile that requires approval, the post starts with `approval_status` `pending` and publishes only once it is approved.\n\nWhen the post has a YouTube variant, the response returns before publishing finishes, so its variants can still be `publishing`. Follow the `post.*` events or retrieve the post for the result.",
         "tags": [
           "Posts"
         ],
@@ -29100,14 +29142,14 @@
                     }
                   },
                   "not_publishable": {
-                    "summary": "One or more variants are not ready to publish.",
+                    "summary": "The post is not ready to publish.",
                     "value": {
                       "type": "https://docs.postrun.ai/errors/not_publishable",
-                      "title": "One or more variants are not ready to publish.",
+                      "title": "The post is not ready to publish.",
                       "status": 422,
                       "code": "not_publishable",
                       "display_error": "This post isn't ready yet. Please review the highlighted items.",
-                      "detail": "One or more variants are not ready to publish.",
+                      "detail": "The post is not ready to publish.",
                       "request_id": "req_8x2k4m9q1z",
                       "errors": [
                         {
@@ -29257,7 +29299,7 @@
       "get": {
         "operationId": "posts.list",
         "summary": "List posts",
-        "description": "**Authentication.** A secret key, or a frontend token that grants `posts:read`. A frontend token gets results only from the profiles it covers.\n\nReturns the posts in your account, newest first. A post must match every filter you send.",
+        "description": "**Authentication.** A secret key, or a frontend token that grants `posts:read`. A frontend token gets results only from the profiles it covers.\n\nReturns the posts in your account, newest first unless you send `sort`. A post must match every filter you send.",
         "tags": [
           "Posts"
         ],
@@ -29384,6 +29426,87 @@
             },
             "style": "form",
             "explode": true,
+            "allowEmptyValue": true,
+            "allowReserved": true
+          },
+          {
+            "name": "approval_status",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/PostApprovalStatus"
+              },
+              "description": "Returns only the posts whose `approval_status` is one of these values. A post whose `approval_status` is null never matches. Repeat the parameter to send more than one, for example `?approval_status=pending&approval_status=rejected`."
+            },
+            "style": "form",
+            "explode": true,
+            "allowEmptyValue": true,
+            "allowReserved": true
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/PostPlatform"
+              },
+              "description": "Returns only the posts that have at least one variant on one of these platforms. Repeat the parameter to send more than one, for example `?platform=x&platform=linkedin`."
+            },
+            "style": "form",
+            "explode": true,
+            "allowEmptyValue": true,
+            "allowReserved": true
+          },
+          {
+            "name": "connection_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Returns only the posts that have at least one variant that publishes through this connection."
+            },
+            "allowEmptyValue": true,
+            "allowReserved": true
+          },
+          {
+            "name": "tag",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Returns only the posts whose `tags` contain this exact value. The match is case-sensitive."
+            },
+            "allowEmptyValue": true,
+            "allowReserved": true
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "enum": [
+                "created_at",
+                "schedule_at",
+                "updated_at"
+              ],
+              "type": "string",
+              "default": "created_at",
+              "description": "The field to sort by. `created_at`: when the post was created. `schedule_at`: when the post is scheduled to publish. A post with no `schedule_at` comes last in either order. `updated_at`: when the post or any of its variants last changed, which is the time that `updated_after` filters on. That time can be later than the post’s `updated_at`."
+            },
+            "allowEmptyValue": true,
+            "allowReserved": true
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string",
+              "default": "desc",
+              "description": "The sort direction. `asc`: oldest first. `desc`: newest first."
+            },
             "allowEmptyValue": true,
             "allowReserved": true
           }
@@ -31499,7 +31622,7 @@
       "patch": {
         "operationId": "posts.update",
         "summary": "Update a post",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:write`.\n\nUpdates a post. Send only the fields to change, and at least one field besides `dry_run`. A field you omit keeps its value.\n\nA post can be updated while every variant is `draft`, `scheduled` or `failed`. A post with a `publishing` or `published` variant cannot be updated. A scheduled post cannot be updated in the last minute before its `schedule_at`.\n\n`publish` moves the post to a new state. The move applies to every variant except a failed variant whose `error.retryable` is `false`, which stays `failed`. To publish that variant, send corrected `variants`.\n\nPostrun checks that the post is ready to publish when the update schedules or publishes it, and on every update to a scheduled post. The `not_publishable` error lists each problem in `errors`.\n\nSending `variants` resets `approval_status`: to `pending` in a profile that requires approval, and to null in a profile that does not. Other fields leave `approval_status` unchanged.\n\nThe update is saved in full or not at all. If the post changed after your request read it, nothing is saved. Retrieve the post and send the update again.\n\nWhen the post has a YouTube variant, the response returns before publishing finishes, so its variants can still be `publishing`. Follow the `post.*` events or retrieve the post for the result.",
+        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:write`.\n\nUpdates a post. Send only the fields to change, and at least one field besides `dry_run`. A field you omit keeps its value.\n\nA post can be updated while every variant is `draft`, `scheduled` or `failed`. A post with a `publishing` or `published` variant cannot be updated. A scheduled post cannot be updated in the last minute before its `schedule_at`.\n\n`publish` moves the post to a new state. The move applies to every variant except a failed variant whose `error.retryable` is `false`, which stays `failed`. To publish that variant, send corrected `variants`.\n\nPostrun checks that the post is ready to publish when the update schedules or publishes it, and on every update to a scheduled post. The `not_publishable` error lists each problem in `errors`. A `schedule_at` less than 1 minute away is one of those problems. When it is the only one, the error is `schedule_in_past`.\n\nSending `variants` resets `approval_status`: to `pending` in a profile that requires approval, and to null in a profile that does not. Other fields leave `approval_status` unchanged.\n\nThe update is saved in full or not at all. If the post changed after your request read it, nothing is saved. Retrieve the post and send the update again.\n\nWhen the post has a YouTube variant, the response returns before publishing finishes, so its variants can still be `publishing`. Follow the `post.*` events or retrieve the post for the result.",
         "tags": [
           "Posts"
         ],
@@ -31552,26 +31675,7 @@
                     "description": "Your own ID for the post, unique within the profile. Send null to clear it."
                   },
                   "metadata": {
-                    "type": "object",
-                    "propertyNames": {
-                      "type": "string",
-                      "maxLength": 40
-                    },
-                    "additionalProperties": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "maxLength": 500
-                        },
-                        {
-                          "type": "number"
-                        },
-                        {
-                          "type": "boolean"
-                        }
-                      ]
-                    },
-                    "description": "Your own key-value pairs, stored with the resource and returned on every read. At most 50 keys, each at most 40 characters. A value is a string of at most 500 characters, a number or a boolean. Arrays and nested objects are not accepted. The whole object is at most 16 KiB as JSON. Give a key the same value type on every resource, because the `metadata` filter matches the type exactly. Do not base permissions on metadata: a frontend token with a write scope can change it. Replaces the stored metadata, so a key you leave out is removed."
+                    "$ref": "#/components/schemas/MetadataPatch"
                   },
                   "tags": {
                     "type": "array",
@@ -32591,14 +32695,14 @@
                     }
                   },
                   "not_publishable": {
-                    "summary": "One or more variants are not ready to publish.",
+                    "summary": "The post is not ready to publish.",
                     "value": {
                       "type": "https://docs.postrun.ai/errors/not_publishable",
-                      "title": "One or more variants are not ready to publish.",
+                      "title": "The post is not ready to publish.",
                       "status": 422,
                       "code": "not_publishable",
                       "display_error": "This post isn't ready yet. Please review the highlighted items.",
-                      "detail": "One or more variants are not ready to publish.",
+                      "detail": "The post is not ready to publish.",
                       "request_id": "req_8x2k4m9q1z",
                       "errors": [
                         {
@@ -39264,7 +39368,7 @@
       "post": {
         "operationId": "posts.validate",
         "summary": "Validate a post",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile and grants `posts:read`.\n\nChecks whether a post is ready to publish, without creating it. The checks are the ones `POST /v1/posts` runs with the same `publish` and `schedule_at`. Nothing is saved.\n\nThe response lists each problem in `issues`. An entry has the same fields as an entry in the `errors` of a `not_publishable` error, so one handler reads both. `variants` reports how much of each platform limit every variant uses, for a composer to show.\n\nThe request fails, instead of returning `issues`, when a variant’s connection or media asset is not in the profile, when its connection is on another platform, or when two variants use the same connection.",
+        "description": "**Authentication.** A secret key, or a frontend token that covers the profile and grants `posts:read`.\n\nChecks whether a post is ready to publish, without creating it. The checks are the ones `POST /v1/posts` runs with the same `publish` and `schedule_at`, in the same order. Nothing is saved.\n\nYou can send the body of a `POST /v1/posts` request unchanged. `external_id`, `metadata`, `tags`, `notes` and `dry_run` are checked as `POST /v1/posts` checks them, then ignored. Any other field the endpoint does not know is refused with `unknown_field`.\n\nThe response lists each problem in `issues`. An entry has the same fields as an entry in the `errors` of a `not_publishable` error, so one handler reads both. `variants` reports how much of each platform limit every variant uses, for a composer to show.\n\nThe request fails, instead of returning `issues`, when a variant’s connection or media asset is not in the profile, when its connection is on another platform, or when two variants use the same connection.",
         "tags": [
           "Posts"
         ],
@@ -39279,14 +39383,6 @@
                     "type": "string",
                     "description": "The ID of the profile the post would belong to."
                   },
-                  "variants": {
-                    "type": "array",
-                    "minItems": 1,
-                    "items": {
-                      "$ref": "#/components/schemas/PostVariantInput"
-                    },
-                    "description": "The variants to check, one for each platform account to publish to."
-                  },
                   "publish": {
                     "enum": [
                       "now",
@@ -39300,6 +39396,58 @@
                     "type": "string",
                     "format": "date-time",
                     "description": "When the post would publish, as an ISO 8601 timestamp with `Z` or a UTC offset. Required when `publish` is `schedule`, and not accepted when `publish` is `now`. A time less than 1 minute in the future adds a `schedule_in_past` entry to `issues`."
+                  },
+                  "external_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255,
+                    "description": "Accepted so that a `POST /v1/posts` body can be sent unchanged, checked as `POST /v1/posts` checks it, and then ignored."
+                  },
+                  "metadata": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    "additionalProperties": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ]
+                    },
+                    "description": "Your own key-value pairs, stored with the resource and returned on every read. At most 50 keys, each at most 40 characters. A value is a string of at most 500 characters, a number or a boolean. Arrays and nested objects are not accepted. The whole object is at most 16 KiB as JSON. Give a key the same value type on every resource, because the `metadata` filter matches the type exactly. Do not base permissions on metadata: a frontend token with a write scope can change it."
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Accepted so that a `POST /v1/posts` body can be sent unchanged, checked as `POST /v1/posts` checks it, and then ignored."
+                  },
+                  "notes": {
+                    "type": "string",
+                    "description": "Accepted so that a `POST /v1/posts` body can be sent unchanged, checked as `POST /v1/posts` checks it, and then ignored."
+                  },
+                  "dry_run": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Accepted so that a `POST /v1/posts` body can be sent unchanged, checked as `POST /v1/posts` checks it, and then ignored."
+                  },
+                  "variants": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/components/schemas/PostVariantInput"
+                    },
+                    "description": "The variants to check, one for each platform account to publish to."
                   }
                 },
                 "required": [
@@ -40089,7 +40237,7 @@
       "get": {
         "operationId": "posts.getAnalytics",
         "summary": "Retrieve post analytics",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:read`.\n\nReturns the lifetime metrics of each variant of a post. TikTok, Instagram, Facebook Page and YouTube variants have metrics.\n\nA variant without metrics has an `error`. `analytics_not_supported`: the variant’s platform has no post metrics, the variant is a Facebook Page video that is not a Reel, or the variant is a story.\n\n`analytics_no_data`: the variant is not published, its connection was deleted, or the post was deleted or made private on the platform. It is also returned when the TikTok account has not turned on analytics in the TikTok app, or the platform has not reported the post yet.\n\nTikTok updates metrics 24 to 48 hours after the activity. Meta can take up to 48 hours to report a new post. YouTube returns the live counts of a video at once. YouTube Analytics finishes a day 48 to 72 hours after it ends, so the YouTube Analytics totals of a video are null until its first day is finished.\n\nIf the connection of any variant must be reconnected, the request fails with `connection_reauth_required`.",
+        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:read`.\n\nReturns the lifetime metrics of each variant of a post. TikTok, Instagram, Facebook Page and YouTube variants have metrics.\n\nA variant without metrics has an `error`, and the other variants still return theirs. `analytics_not_supported`: the variant’s platform has no post metrics, the variant is a Facebook Page video that is not a Reel, or the variant is a story.\n\n`analytics_no_data`: the variant is not published, its connection was deleted, or the post was deleted or made private on the platform. It is also returned when the TikTok account has not turned on analytics in the TikTok app, or the platform has not reported the post yet.\n\n`connection_reauth_required`: the variant’s connection must be reconnected. `tiktok_analytics_unavailable`, `instagram_analytics_unavailable`, `facebook_analytics_unavailable` and `youtube_analytics_unavailable`: the platform did not return the variant’s metrics, so read them again later.\n\nTikTok updates metrics 24 to 48 hours after the activity. Meta can take up to 48 hours to report a new post. YouTube returns the live counts of a video at once. YouTube Analytics finishes a day 48 to 72 hours after it ends, so the YouTube Analytics totals of a video are null until its first day is finished.",
         "tags": [
           "Analytics"
         ],
@@ -40540,8 +40688,7 @@
                       "type": "string",
                       "enum": [
                         "conflict",
-                        "idempotency_request_in_progress",
-                        "connection_reauth_required"
+                        "idempotency_request_in_progress"
                       ],
                       "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
                       "examples": [
@@ -40602,18 +40749,6 @@
                       "code": "idempotency_request_in_progress",
                       "display_error": "We're still working on this. Please wait a moment.",
                       "detail": "A request with this `Idempotency-Key` has not finished yet.",
-                      "request_id": "req_8x2k4m9q1z"
-                    }
-                  },
-                  "connection_reauth_required": {
-                    "summary": "The connection must be reconnected.",
-                    "value": {
-                      "type": "https://docs.postrun.ai/errors/connection_reauth_required",
-                      "title": "The connection must be reconnected.",
-                      "status": 409,
-                      "code": "connection_reauth_required",
-                      "display_error": "Please reconnect your account to continue.",
-                      "detail": "The connection must be reconnected.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   }
@@ -40800,125 +40935,6 @@
                       "code": "rate_limited",
                       "display_error": "Too many requests. Please try again shortly.",
                       "detail": "Your account sent more requests than its rate limit allows.",
-                      "request_id": "req_8x2k4m9q1z"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "The platform did not complete the request that Postrun sent it.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "type": {
-                      "type": "string",
-                      "description": "The URL of the reference page for `code`."
-                    },
-                    "title": {
-                      "type": "string",
-                      "description": "A short summary of the error. It is the same for every error with this `code`."
-                    },
-                    "status": {
-                      "type": "integer",
-                      "minimum": -9007199254740991,
-                      "maximum": 9007199254740991,
-                      "description": "The HTTP status code of the response."
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "tiktok_analytics_unavailable",
-                        "instagram_analytics_unavailable",
-                        "facebook_analytics_unavailable",
-                        "youtube_analytics_unavailable"
-                      ],
-                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
-                      "examples": [
-                        "tiktok_analytics_unavailable"
-                      ]
-                    },
-                    "display_error": {
-                      "type": "string",
-                      "description": "A short sentence that you can show your user as it is."
-                    },
-                    "detail": {
-                      "type": "string",
-                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
-                    },
-                    "request_id": {
-                      "type": "string",
-                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
-                    },
-                    "source": {
-                      "$ref": "#/components/schemas/ErrorSource"
-                    },
-                    "errors": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/FieldError"
-                      },
-                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
-                    }
-                  },
-                  "required": [
-                    "type",
-                    "title",
-                    "status",
-                    "code",
-                    "display_error"
-                  ],
-                  "description": "An error response in the RFC 9457 problem format."
-                },
-                "examples": {
-                  "tiktok_analytics_unavailable": {
-                    "summary": "TikTok did not return the requested analytics.",
-                    "value": {
-                      "type": "https://docs.postrun.ai/errors/tiktok_analytics_unavailable",
-                      "title": "TikTok did not return the analytics.",
-                      "status": 502,
-                      "code": "tiktok_analytics_unavailable",
-                      "display_error": "We couldn't load TikTok analytics. Please try again.",
-                      "detail": "TikTok did not return the requested analytics.",
-                      "request_id": "req_8x2k4m9q1z"
-                    }
-                  },
-                  "instagram_analytics_unavailable": {
-                    "summary": "Instagram did not return the requested analytics.",
-                    "value": {
-                      "type": "https://docs.postrun.ai/errors/instagram_analytics_unavailable",
-                      "title": "Instagram did not return the analytics.",
-                      "status": 502,
-                      "code": "instagram_analytics_unavailable",
-                      "display_error": "We couldn't load Instagram analytics. Please try again.",
-                      "detail": "Instagram did not return the requested analytics.",
-                      "request_id": "req_8x2k4m9q1z"
-                    }
-                  },
-                  "facebook_analytics_unavailable": {
-                    "summary": "Facebook did not return the requested analytics.",
-                    "value": {
-                      "type": "https://docs.postrun.ai/errors/facebook_analytics_unavailable",
-                      "title": "Facebook did not return the analytics.",
-                      "status": 502,
-                      "code": "facebook_analytics_unavailable",
-                      "display_error": "We couldn't load Facebook analytics. Please try again.",
-                      "detail": "Facebook did not return the requested analytics.",
-                      "request_id": "req_8x2k4m9q1z"
-                    }
-                  },
-                  "youtube_analytics_unavailable": {
-                    "summary": "YouTube did not return the requested analytics.",
-                    "value": {
-                      "type": "https://docs.postrun.ai/errors/youtube_analytics_unavailable",
-                      "title": "YouTube did not return the analytics.",
-                      "status": 502,
-                      "code": "youtube_analytics_unavailable",
-                      "display_error": "We couldn't load YouTube analytics. Please try again.",
-                      "detail": "YouTube did not return the requested analytics.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   }
@@ -48043,6 +48059,16 @@
             "allowReserved": true
           },
           {
+            "name": "post_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Returns only request logs whose `post_id` equals this value."
+            },
+            "allowEmptyValue": true,
+            "allowReserved": true
+          },
+          {
             "name": "platform",
             "in": "query",
             "schema": {
@@ -54089,43 +54115,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "object": {
-                      "const": "list",
-                      "description": "Always the string `list`."
-                    },
-                    "data": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "name": {
-                            "type": "string",
-                            "description": "The event type, as it appears in an event’s `type`."
-                          },
-                          "group": {
-                            "type": "string",
-                            "description": "The group the event type belongs to, for display."
-                          },
-                          "description": {
-                            "type": "string",
-                            "description": "When Postrun sends the event, what the payload holds and what to do next."
-                          }
-                        },
-                        "required": [
-                          "name",
-                          "group",
-                          "description"
-                        ]
-                      },
-                      "description": "Every event type a webhook endpoint can receive."
-                    }
-                  },
-                  "required": [
-                    "object",
-                    "data"
-                  ]
+                  "$ref": "#/components/schemas/WebhookEventTypeList"
                 },
                 "examples": {
                   "example": {

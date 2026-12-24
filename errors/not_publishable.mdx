@@ -1,13 +1,13 @@
 ---
 title: "not_publishable"
-description: "One or more variants are not ready to publish."
+description: "The post is not ready to publish."
 ---
 
-One or more variants are not ready to publish.
+The post is not ready to publish.
 
 ## When it happens
 
-A create or update that publishes or schedules the post, keeps it scheduled, or is a dry run found a variant that is not ready. `errors` lists each problem, with `field` as its path, such as `variants.0.body`, and a specific `code`. `POST /v1/posts/validate` returns the same problems, with the same fields, in `issues` instead.
+A create or update that publishes or schedules the post, keeps it scheduled, or is a dry run found a variant that is not ready, or found a `schedule_at` less than 1 minute away along with another problem. `errors` lists each problem, with `field` as its path, such as `variants.0.body`, and a specific `code`. `POST /v1/posts/validate` returns the same problems, with the same fields, in `issues` instead.
 
 ## How to resolve
 

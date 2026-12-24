@@ -50,7 +50,7 @@ An error arrives in one of two ways. Both use the same codes.
 | [`media_upload_init_failed`](/errors/media_upload_init_failed) | 503 | Yes | Postrun could not start the upload. |
 | [`media_upload_incomplete`](/errors/media_upload_incomplete) | 409 | Yes | The upload has no file to complete. |
 | [`media_upload_invalid_parts`](/errors/media_upload_invalid_parts) | 422 | No | The uploaded parts do not form a complete file. |
-| [`not_publishable`](/errors/not_publishable) | 422 | No | One or more variants are not ready to publish. |
+| [`not_publishable`](/errors/not_publishable) | 422 | No | The post is not ready to publish. |
 | [`post_not_retryable`](/errors/post_not_retryable) | 409 | No | The post has no failed variant that can be sent again unchanged. |
 | [`variant_not_published`](/errors/variant_not_published) | 409 | No | The variant has no published post on its platform. |
 | [`unpublish_failed`](/errors/unpublish_failed) | 502 | Yes | The platform did not delete the published post. |

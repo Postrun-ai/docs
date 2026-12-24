@@ -7,7 +7,7 @@ The connection must be reconnected.
 
 ## When it happens
 
-The connection's `status` is `needs_reauth`, or the platform refused its authorization. It is returned when you select a platform account, list the accounts, read TikTok creator info, read analytics, use the comments of a variant, or edit or unpublish a variant. When you select a platform account, it is also returned if the authorization your user gave expired before the selection.
+The connection's `status` is `needs_reauth`, or the platform refused its authorization. It is returned when you select a platform account, list the accounts, read TikTok creator info, read a connection's analytics, use the comments of a variant, or edit or unpublish a variant. In `GET /v1/posts/{id}/analytics`, it is the `error` of each variant whose connection must be reconnected, and the other variants keep their metrics. When you select a platform account, it is also returned if the authorization your user gave expired before the selection.
 
 ## How to resolve
 
