@@ -35,6 +35,9 @@ An error arrives in one of two ways. Both use the same codes.
 | [`connection_not_pending`](/errors/connection_not_pending) | 409 | No | The connection already has a platform account selected. |
 | [`not_implemented`](/errors/not_implemented) | 501 | No | The endpoint does not support the platform of the connection or variant, or the type of the variant’s post. |
 | [`connection_discovery_failed`](/errors/connection_discovery_failed) | 502 | Yes | The platform did not return the connection's accounts. |
+| [`connect_link_expired`](/errors/connect_link_expired) | 410 | No | The connect link has expired. |
+| [`connect_link_used`](/errors/connect_link_used) | 409 | No | The connect link was already used. |
+| [`connect_session_unavailable`](/errors/connect_session_unavailable) | 502 | Yes | Postrun could not start the sign-in session. |
 | [`tiktok_creator_info_unavailable`](/errors/tiktok_creator_info_unavailable) | 502 | Yes | TikTok did not return the account's creator info. |
 | [`tiktok_analytics_unavailable`](/errors/tiktok_analytics_unavailable) | 502 | Yes | TikTok did not return the requested analytics. |
 | [`instagram_analytics_unavailable`](/errors/instagram_analytics_unavailable) | 502 | Yes | Instagram did not return the requested analytics. |

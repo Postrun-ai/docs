@@ -137,6 +137,9 @@
           "connection_not_pending",
           "not_implemented",
           "connection_discovery_failed",
+          "connect_link_expired",
+          "connect_link_used",
+          "connect_session_unavailable",
           "tiktok_creator_info_unavailable",
           "tiktok_analytics_unavailable",
           "instagram_analytics_unavailable",
@@ -6770,44 +6773,126 @@
         ],
         "description": "Whether you can choose the platform account. `selectable`: send its `external_account_id` to `PATCH /v1/connections/{id}`. `not_selectable`: `PATCH /v1/connections/{id}` refuses it with the error code in `reason`. Show the platform account to your user as unavailable."
       },
-      "ConnectSession": {
+      "ConnectLink": {
         "type": "object",
         "properties": {
           "hosted_connect_url": {
             "type": "string",
-            "description": "The URL of Postrun's hosted connect page for this session. Open it in a popup or a new tab. It works once, within 10 minutes of the request. Treat it as a secret and never log it."
+            "description": "The URL of Postrun's hosted connect page for this link. Open it in a popup or a new tab, or send it to your user. It works until `expires_at`, in the first browser that continues from it. Treat it as a secret and never log it.",
+            "examples": [
+              "https://postrun.ai/connect?connect_code=Zk3lQm0pT2vXbYc8RrN1sA4dE6fG7hJ9kL0mN2oP3qR"
+            ]
           },
-          "connect_token": {
+          "connect_code": {
             "type": "string",
-            "description": "A frontend token for this profile with the `connections:read` and `connections:write` scopes, valid for 30 minutes. The hosted connect page uses it to list and choose platform accounts. Keep it in memory and never log it."
-          },
-          "connect_session_token": {
-            "type": "string",
-            "description": "The session token for the embedded connect flow that `@postrun/react` runs in your page. It expires at `expires_at`. Keep it in memory and never log it."
-          },
-          "provider_config_key": {
-            "type": "string",
-            "description": "The platform key that the embedded connect flow needs. `@postrun/react` passes it for you."
-          },
-          "connect_host": {
-            "type": "string",
-            "description": "The URL of the server that runs the embedded connect flow. `@postrun/react` passes it for you."
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "description": "The one-time code of a connect link, 43 base64url characters. It is also the `connect_code` query parameter of `hosted_connect_url`. To run the sign-in in your own page, redeem it with `POST /v1/connect/redeem`. `@postrun/react` does this for you. Treat it as a secret and never log it.",
+            "examples": [
+              "Zk3lQm0pT2vXbYc8RrN1sA4dE6fG7hJ9kL0mN2oP3qR"
+            ]
           },
           "expires_at": {
             "type": "string",
             "format": "date-time",
-            "description": "When `connect_session_token` expires, as an ISO 8601 timestamp."
+            "description": "When the link stops working if nobody has continued from it, as an ISO 8601 timestamp."
           }
         },
         "required": [
           "hosted_connect_url",
-          "connect_token",
-          "connect_session_token",
-          "provider_config_key",
-          "connect_host",
+          "connect_code",
           "expires_at"
         ],
-        "description": "A connect session lets your user authorize a platform account for a profile. Open `hosted_connect_url` to use Postrun's hosted connect page, or pass the session to the embedded connect flow in `@postrun/react`."
+        "description": "A connect link lets your user authorize a platform account for a profile. Open `hosted_connect_url` to use Postrun's hosted connect page, or redeem `connect_code` with `POST /v1/connect/redeem` to run the sign-in in your own page."
+      },
+      "ConnectSession": {
+        "type": "object",
+        "properties": {
+          "connect_session_token": {
+            "type": "string",
+            "description": "The session token for the sign-in that `@postrun/react` runs in your page. It expires at `session_expires_at`. Keep it in memory and never log it.",
+            "examples": [
+              "nango_connect_session_4603dbca8a588315ba69b5bfddde52e7"
+            ]
+          },
+          "connect_host": {
+            "type": "string",
+            "description": "The URL of the server that runs the sign-in. `@postrun/react` passes it for you."
+          },
+          "provider_config_key": {
+            "type": "string",
+            "description": "The platform key that the sign-in needs. `@postrun/react` passes it for you.",
+            "examples": [
+              "linkedin"
+            ]
+          },
+          "session_expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When `connect_session_token` and `connect_token` expire, as an ISO 8601 timestamp."
+          },
+          "connect_token": {
+            "type": "string",
+            "description": "A frontend token for the profile with the `connections:read` and `connections:write` scopes. It expires at `session_expires_at`. Use it to list and choose platform accounts. Keep it in memory and never log it."
+          },
+          "profile_id": {
+            "type": "string",
+            "description": "The ID of the profile that the connection will belong to.",
+            "examples": [
+              "prof_01h455vb4pex5vsknk084sn02q"
+            ]
+          },
+          "platform": {
+            "enum": [
+              "x",
+              "linkedin",
+              "facebook_page",
+              "instagram",
+              "tiktok",
+              "youtube"
+            ],
+            "type": "string",
+            "description": "The platform to connect. `x`: an X account. `linkedin`: a LinkedIn personal profile or Company Page, chosen after your user signs in. `facebook_page`: a Facebook Page. `instagram`: an Instagram professional account, connected through an Instagram login. `tiktok`: a TikTok account. `youtube`: a YouTube channel."
+          },
+          "connection_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "examples": [
+                  "conn_01h455vb4pex5vsknk084sn02q"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ID of the connection that the link reconnects, or null when the link connects a new platform account."
+          },
+          "return_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048,
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The `return_url` sent when the link was created, or null when none was sent."
+          }
+        },
+        "required": [
+          "connect_session_token",
+          "connect_host",
+          "provider_config_key",
+          "session_expires_at",
+          "connect_token",
+          "profile_id",
+          "platform",
+          "connection_id",
+          "return_url"
+        ],
+        "description": "The sign-in session of a redeemed connect link. Pass it to the sign-in that `@postrun/react` runs in your page."
       },
       "WebhookEventTypeList": {
         "type": "object",
@@ -8250,6 +8335,103 @@
           ]
         },
         "description": "Changes to the stored metadata. A key you send is set to its value, a key you send with null is removed, and a key you leave out is kept. An empty object changes nothing. A value is a string of at most 500 characters, a number, a boolean or null, and a key is at most 40 characters. After the change, the metadata must have at most 50 keys and be at most 16 KiB as JSON. Do not base permissions on metadata: a frontend token with a write scope can change it."
+      },
+      "ConnectBranding": {
+        "type": "object",
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "description": "Your app's name, as the page shows it to your user, 1 to 60 characters. Without it, the page uses neutral wording."
+          },
+          "logo_url": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri",
+            "description": "The URL of your wide logo, shown at the top of the page. An https URL, at most 2,048 characters."
+          },
+          "icon_url": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri",
+            "description": "The URL of your square icon, shown next to the platform logo. An https URL, at most 2,048 characters."
+          },
+          "appearance": {
+            "enum": [
+              "auto",
+              "light",
+              "dark"
+            ],
+            "type": "string",
+            "default": "auto",
+            "description": "Whether the page is light or dark. `auto`: follows your user's device setting. `light`: always light. `dark`: always dark."
+          },
+          "colors": {
+            "$ref": "#/components/schemas/ConnectBrandingColors",
+            "description": "The page's colours in light appearance. A colour you leave out uses Postrun's neutral theme."
+          },
+          "dark_colors": {
+            "$ref": "#/components/schemas/ConnectBrandingColors",
+            "description": "The page's colours in dark appearance. A colour you leave out uses Postrun's neutral dark theme, not your light colours."
+          },
+          "radius": {
+            "enum": [
+              "none",
+              "small",
+              "medium",
+              "large",
+              "pill"
+            ],
+            "type": "string",
+            "default": "medium",
+            "description": "How rounded the corners of buttons and cards are. `none`: square corners. `small`: slightly rounded. `medium`: rounded. `large`: very rounded. `pill`: fully rounded buttons."
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "terms_url": {
+                "type": "string",
+                "maxLength": 2048,
+                "format": "uri",
+                "description": "The URL of your terms of service."
+              },
+              "privacy_url": {
+                "type": "string",
+                "maxLength": 2048,
+                "format": "uri",
+                "description": "The URL of your privacy policy."
+              },
+              "support_url": {
+                "type": "string",
+                "maxLength": 2048,
+                "format": "uri",
+                "description": "The URL where your user can get help."
+              }
+            },
+            "additionalProperties": false,
+            "description": "Links shown in the footer of the page. Each is an https URL, at most 2,048 characters."
+          }
+        },
+        "additionalProperties": false,
+        "description": "How the hosted connect page looks. Every field is optional, and a field you leave out uses Postrun's neutral theme. The page and its expired-link message both use it."
+      },
+      "ConnectBrandingColors": {
+        "type": "object",
+        "properties": {
+          "background": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "description": "The page background, as a 6-digit hex colour such as `#F5F5F4`. Postrun picks white or black text, whichever is easier to read on it."
+          },
+          "button": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$",
+            "description": "The main button, as a 6-digit hex colour such as `#171717`. Postrun picks white or black text, whichever is easier to read on it."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Colours for the hosted connect page."
       },
       "PostMetricSummary": {
         "type": "object",
@@ -17570,7 +17752,7 @@
       "post": {
         "operationId": "connections.connect",
         "summary": "Connect a platform account",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile and grants `connections:write`.\n\nStarts connecting a platform account to a profile. Returns a connect session: open `hosted_connect_url`, or pass the session to the embedded connect flow in `@postrun/react`.\n\nPostrun creates the connection once your user authorizes the platform. The connection starts `active` when Postrun can tell which platform account to use. Otherwise it starts `pending`: list its platform accounts with `GET /v1/connections/{id}/accounts`, then choose one with `PATCH /v1/connections/{id}`.\n\nConnecting a platform account that the profile already has creates no second connection. When Postrun can tell which platform account your user authorized, the existing connection takes the new authorization and keeps its ID, and the hosted connect page returns that ID.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile and grants `connections:write`. The `connect_token` from `POST /v1/connect/redeem` cannot call it.\n\nStarts connecting a platform account to a profile. Returns a connect link: open `hosted_connect_url`, or send it to your user. To run the sign-in in your own page, redeem `connect_code` with `POST /v1/connect/redeem`. `@postrun/react` does this for you.\n\nThe link works until `expires_at`, in the first browser that continues from it. It connects at most one platform account.\n\nPostrun creates the connection once your user authorizes the platform. The connection starts `active` when Postrun can tell which platform account to use. Otherwise it starts `pending`: list its platform accounts with `GET /v1/connections/{id}/accounts`, then choose one with `PATCH /v1/connections/{id}`.\n\nConnecting a platform account that the profile already has creates no second connection. When Postrun can tell which platform account your user authorized, the existing connection takes the new authorization and keeps its ID, and the hosted connect page returns that ID.",
         "tags": [
           "Connections"
         ],
@@ -17583,9 +17765,6 @@
               "type": "string",
               "description": "The ID of the profile."
             }
-          },
-          {
-            "$ref": "#/components/parameters/IdempotencyKey"
           }
         ],
         "requestBody": {
@@ -17612,6 +17791,22 @@
                     "maxLength": 2048,
                     "format": "uri",
                     "description": "Where the hosted connect page sends your user when the flow ends: an https URL, or an http://localhost URL for local testing. When the page runs in its own tab, it opens this URL with the result added as query parameters. `status` is `connected_active`, `connected_pending`, `cancelled` or `error`. `connection_id` is present when the connection is known. `reason` is present when `status` is `error`. The URL's other query parameters and its fragment are kept. When the page runs in a popup, it sends the same fields, with `source` set to `postrun:connect`, as a browser message to this URL's origin. Treat `connection_id` as a hint: retrieve the connection with `GET /v1/connections/{id}` before you rely on it."
+                  },
+                  "ttl_seconds": {
+                    "type": "integer",
+                    "minimum": 60,
+                    "maximum": 604800,
+                    "default": 600,
+                    "description": "How long `hosted_connect_url` works if nobody continues from it, in seconds, from 60 to 604,800 (7 days). Once your user continues, the link works only in their browser, for 30 minutes."
+                  },
+                  "locale": {
+                    "type": "string",
+                    "maxLength": 35,
+                    "default": "auto",
+                    "description": "The language of the hosted connect page: `auto`, or a BCP 47 language tag such as `fr-CA`. `auto` follows your user's browser. The page shows English when it does not support the language."
+                  },
+                  "branding": {
+                    "$ref": "#/components/schemas/ConnectBranding"
                   }
                 },
                 "required": [
@@ -17628,16 +17823,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConnectSession"
+                  "$ref": "#/components/schemas/ConnectLink"
                 },
                 "examples": {
                   "example": {
                     "value": {
-                      "hosted_connect_url": "https://example.com/u/jane",
-                      "connect_token": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJwcm9mXzEyMyJ9.sig",
-                      "connect_session_token": "Example connect session token",
-                      "provider_config_key": "Example provider config key",
-                      "connect_host": "https://auth.postrun.ai",
+                      "hosted_connect_url": "https://postrun.ai/connect?connect_code=Zk3lQm0pT2vXbYc8RrN1sA4dE6fG7hJ9kL0mN2oP3qR",
+                      "connect_code": "Zk3lQm0pT2vXbYc8RrN1sA4dE6fG7hJ9kL0mN2oP3qR",
                       "expires_at": "2026-06-16T14:32:08Z"
                     }
                   }
@@ -18292,7 +18484,7 @@
       "post": {
         "operationId": "connections.reconnect",
         "summary": "Reconnect a connection",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the connection and grants `connections:write`.\n\nStarts reconnecting a connection, so your user can authorize its platform account again. Returns a connect session, as `POST /v1/profiles/{id}/connect` does: open `hosted_connect_url`, or pass the session to the embedded connect flow in `@postrun/react`.\n\nUse it when the `status` of a connection is `needs_reauth`. It works on a connection in any `status`. The connection keeps its ID, its scheduled variants and its results.\n\nYour user must authorize the same platform account. Then the `status` leaves `needs_reauth`, and Postrun sends `connection.restored`. If your user authorizes a different platform account, the connection does not change, and the hosted connect page returns `status` `error` with `reason` `account_not_available`.\n\nA `pending` connection takes the new authorization and stays `pending`. The hosted connect page then asks your user to choose its platform account.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the connection and grants `connections:write`. The `connect_token` from `POST /v1/connect/redeem` cannot call it.\n\nStarts reconnecting a connection, so your user can authorize its platform account again. Returns a connect link, as `POST /v1/profiles/{id}/connect` does: open `hosted_connect_url`, or redeem `connect_code` with `POST /v1/connect/redeem` to run the sign-in in your own page.\n\nUse it when the `status` of a connection is `needs_reauth`. It works on a connection in any `status`. The connection keeps its ID, its scheduled variants and its results.\n\nYour user must authorize the same platform account. Then the `status` leaves `needs_reauth`, and Postrun sends `connection.restored`. If your user authorizes a different platform account, the connection does not change, and the hosted connect page returns `status` `error` with `reason` `account_not_available`.\n\nA `pending` connection takes the new authorization and stays `pending`. The hosted connect page then asks your user to choose its platform account.",
         "tags": [
           "Connections"
         ],
@@ -18305,9 +18497,6 @@
               "type": "string",
               "description": "The ID of the connection."
             }
-          },
-          {
-            "$ref": "#/components/parameters/IdempotencyKey"
           }
         ],
         "requestBody": {
@@ -18322,6 +18511,22 @@
                     "maxLength": 2048,
                     "format": "uri",
                     "description": "Where the hosted connect page sends your user when the flow ends: an https URL, or an http://localhost URL for local testing. When the page runs in its own tab, it opens this URL with the result added as query parameters. `status` is `connected_active`, `connected_pending`, `cancelled` or `error`. `connection_id` is present when the connection is known. `reason` is present when `status` is `error`. The URL's other query parameters and its fragment are kept. When the page runs in a popup, it sends the same fields, with `source` set to `postrun:connect`, as a browser message to this URL's origin. Treat `connection_id` as a hint: retrieve the connection with `GET /v1/connections/{id}` before you rely on it."
+                  },
+                  "ttl_seconds": {
+                    "type": "integer",
+                    "minimum": 60,
+                    "maximum": 604800,
+                    "default": 600,
+                    "description": "How long `hosted_connect_url` works if nobody continues from it, in seconds, from 60 to 604,800 (7 days). Once your user continues, the link works only in their browser, for 30 minutes."
+                  },
+                  "locale": {
+                    "type": "string",
+                    "maxLength": 35,
+                    "default": "auto",
+                    "description": "The language of the hosted connect page: `auto`, or a BCP 47 language tag such as `fr-CA`. `auto` follows your user's browser. The page shows English when it does not support the language."
+                  },
+                  "branding": {
+                    "$ref": "#/components/schemas/ConnectBranding"
                   }
                 },
                 "additionalProperties": false
@@ -18335,16 +18540,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConnectSession"
+                  "$ref": "#/components/schemas/ConnectLink"
                 },
                 "examples": {
                   "example": {
                     "value": {
-                      "hosted_connect_url": "https://example.com/u/jane",
-                      "connect_token": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJwcm9mXzEyMyJ9.sig",
-                      "connect_session_token": "Example connect session token",
-                      "provider_config_key": "Example provider config key",
-                      "connect_host": "https://auth.postrun.ai",
+                      "hosted_connect_url": "https://postrun.ai/connect?connect_code=Zk3lQm0pT2vXbYc8RrN1sA4dE6fG7hJ9kL0mN2oP3qR",
+                      "connect_code": "Zk3lQm0pT2vXbYc8RrN1sA4dE6fG7hJ9kL0mN2oP3qR",
                       "expires_at": "2026-06-16T14:32:08Z"
                     }
                   }
@@ -18991,6 +19193,498 @@
             "lang": "javascript",
             "label": "@postrun/js",
             "source": "import { createPostrunClient, connectionsReconnect } from '@postrun/js';\n\nconst client = createPostrunClient({ getToken });\n\nconst { data } = await connectionsReconnect({\n  client,\n  path: { id: '…' },\n  body: { /* … */ },\n});"
+          }
+        ]
+      }
+    },
+    "/connect/redeem": {
+      "post": {
+        "operationId": "connections.redeem",
+        "summary": "Redeem a connect link",
+        "description": "**Authentication.** None. Call it from your user's browser. The connect code in the body is the credential.\n\nStarts the sign-in of a connect link and returns its session. Call it from your user's browser when they continue, then pass the session to the sign-in that `@postrun/react` runs in your page. `@postrun/react` calls it for you.\n\nThe first redeem stores `claim`. A later redeem with the same `claim` returns the same session, so a retry or a page refresh is safe. A redeem with another `claim` returns `connect_link_used`.\n\nA link can be redeemed until its `expires_at`. Its session then lasts 30 minutes, whatever the link's `ttl_seconds` was.",
+        "tags": [
+          "Connections"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "connect_code": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{43}$",
+                    "description": "The one-time code of a connect link, 43 base64url characters. It is also the `connect_code` query parameter of `hosted_connect_url`. To run the sign-in in your own page, redeem it with `POST /v1/connect/redeem`. `@postrun/react` does this for you. Treat it as a secret and never log it.",
+                    "examples": [
+                      "Zk3lQm0pT2vXbYc8RrN1sA4dE6fG7hJ9kL0mN2oP3qR"
+                    ]
+                  },
+                  "claim": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{43}$",
+                    "description": "A random value that your page makes once and keeps for this link: 32 random bytes, as 43 base64url characters. The first redeem stores it. Later redeems must send the same value, and they return the same session.",
+                    "examples": [
+                      "p0Q9rS8tU7vW6xY5zA4bC3dE2fG1hI0jK9lM8nO7pQ6"
+                    ]
+                  }
+                },
+                "required": [
+                  "connect_code",
+                  "claim"
+                ],
+                "additionalProperties": false,
+                "description": "The code of a connect link and the claim of the browser that continues from it."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectSession"
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "connect_session_token": "nango_connect_session_4603dbca8a588315ba69b5bfddde52e7",
+                      "connect_host": "https://auth.postrun.ai",
+                      "provider_config_key": "linkedin",
+                      "session_expires_at": "2026-06-16T14:32:08Z",
+                      "connect_token": "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJwcm9mXzEyMyJ9.sig",
+                      "profile_id": "prof_01h455vb4pex5vsknk084sn02q",
+                      "platform": "x",
+                      "connection_id": "conn_01h455vb4pex5vsknk084sn02q",
+                      "return_url": "https://example.com/u/jane"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No resource that the credential can access matches the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "not_found"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "not_found"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem, at most 20. When the request has more problems, `detail` gives the total and `errors` lists the first 20. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "not_found": {
+                    "summary": "The resource does not exist in your account.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/not_found",
+                      "title": "The resource was not found.",
+                      "status": 404,
+                      "code": "not_found",
+                      "display_error": "We couldn't find that item.",
+                      "detail": "The resource does not exist in your account.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "connect_link_used"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "connect_link_used"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem, at most 20. When the request has more problems, `detail` gives the total and `errors` lists the first 20. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "connect_link_used": {
+                    "summary": "The connect link was already used.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/connect_link_used",
+                      "title": "The connect link was already used.",
+                      "status": 409,
+                      "code": "connect_link_used",
+                      "display_error": "This link was already used. Ask for a new one.",
+                      "detail": "The connect link was already used.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The resource is no longer available.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "connect_link_expired"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "connect_link_expired"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem, at most 20. When the request has more problems, `detail` gives the total and `errors` lists the first 20. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "connect_link_expired": {
+                    "summary": "The connect link has expired.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/connect_link_expired",
+                      "title": "The connect link has expired.",
+                      "status": 410,
+                      "code": "connect_link_expired",
+                      "display_error": "This link has expired. Ask for a new one.",
+                      "detail": "The connect link has expired.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A value in the request is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "validation_failed"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "validation_failed"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem, at most 20. When the request has more problems, `detail` gives the total and `errors` lists the first 20. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "validation_failed": {
+                    "summary": "The request body or parameters are not valid.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/validation_failed",
+                      "title": "The request is not valid.",
+                      "status": 422,
+                      "code": "validation_failed",
+                      "display_error": "Some details aren't right. Please check them and try again.",
+                      "detail": "The request body or parameters are not valid.",
+                      "request_id": "req_8x2k4m9q1z",
+                      "errors": [
+                        {
+                          "field": "variants.0.settings.privacy_status",
+                          "code": "invalid_value",
+                          "detail": "Expected one of: public, unlisted, private.",
+                          "display_error": "Please choose one of: public, unlisted, private.",
+                          "allowed": [
+                            "public",
+                            "unlisted",
+                            "private"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The platform did not complete the request that Postrun sent it.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "connect_session_unavailable"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "connect_session_unavailable"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem, at most 20. When the request has more problems, `detail` gives the total and `errors` lists the first 20. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "connect_session_unavailable": {
+                    "summary": "Postrun could not start the sign-in session.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/connect_session_unavailable",
+                      "title": "Postrun could not start the sign-in session.",
+                      "status": 502,
+                      "code": "connect_session_unavailable",
+                      "display_error": "We couldn't start the sign-in. Please try again.",
+                      "detail": "Postrun could not start the sign-in session.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "x-codeSamples": [
+          {
+            "lang": "javascript",
+            "label": "@postrun/js",
+            "source": "import { createPostrunClient, connectionsRedeem } from '@postrun/js';\n\nconst client = createPostrunClient({ getToken });\n\nconst { data } = await connectionsRedeem({\n  client,\n  body: { /* … */ },\n});"
           }
         ]
       }

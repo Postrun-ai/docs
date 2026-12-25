@@ -1,0 +1,28 @@
+---
+title: "connect_link_used"
+description: "The connect link was already used."
+---
+
+The connect link was already used.
+
+## When it happens
+
+A `POST /v1/connect/redeem` sent a `claim` that differs from the one the first redeem of the link stored, so another browser continued from the link. Or the link already connected a platform account.
+
+## How to resolve
+
+Send the `claim` that your page stored for the link. If your user opened the link somewhere else, or already connected their account, create a new link.
+
+## What your user sees
+
+`display_error` is:
+
+> This link was already used. Ask for a new one.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `connect_link_used` |
+| Channel | Problem response, HTTP 409 |
+| Retryable | No. Change the request or its content before you send it again. |

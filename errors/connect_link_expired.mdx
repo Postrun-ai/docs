@@ -1,0 +1,28 @@
+---
+title: "connect_link_expired"
+description: "The connect link has expired."
+---
+
+The connect link has expired.
+
+## When it happens
+
+A `POST /v1/connect/redeem` sent the code of a connect link that nobody continued from before its `expires_at`, or whose 30-minute sign-in session has ended.
+
+## How to resolve
+
+Create a new link with `POST /v1/profiles/{id}/connect` or `POST /v1/connections/{id}/reconnect`, and give it to your user.
+
+## What your user sees
+
+`display_error` is:
+
+> This link has expired. Ask for a new one.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `connect_link_expired` |
+| Channel | Problem response, HTTP 410 |
+| Retryable | No. Change the request or its content before you send it again. |

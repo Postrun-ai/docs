@@ -1,0 +1,28 @@
+---
+title: "connect_session_unavailable"
+description: "Postrun could not start the sign-in session."
+---
+
+Postrun could not start the sign-in session.
+
+## When it happens
+
+A `POST /v1/connect/redeem` could not start the sign-in session of the link. The link is unchanged.
+
+## How to resolve
+
+Send the same request again after a short wait.
+
+## What your user sees
+
+`display_error` is:
+
+> We couldn't start the sign-in. Please try again.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `connect_session_unavailable` |
+| Channel | Problem response, HTTP 502 |
+| Retryable | Yes. The same request can succeed later without changes. |
