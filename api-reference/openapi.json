@@ -6260,12 +6260,115 @@
               }
             ],
             "description": "The lifetime totals of the video from YouTube Analytics. null until YouTube has finished the first day of the video."
+          },
+          "audience_ages": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Share of signed-in viewers in each age group over the life of the video, from 0 to 1, keyed by YouTube’s age group: `age13-17`, `age18-24`, `age25-34`, `age35-44`, `age45-54`, `age55-64` or `age65-`. YouTube counts only viewers who were signed in, and withholds the breakdown when too few watched, so it is null for a video or channel with little traffic."
+          },
+          "audience_genders": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Share of signed-in viewers of each gender over the life of the video, from 0 to 1, keyed by `female`, `male` or `user_specified`. YouTube counts only viewers who were signed in, and withholds the breakdown when too few watched, so it is null for a video or channel with little traffic."
+          },
+          "views_by_country": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Views over the life of the video from each country, keyed by ISO 3166-1 alpha-2 code, for example `US`. `ZZ` holds the views YouTube could not place. YouTube leaves out countries with too few views, and the breakdown is null when it reports none."
+          },
+          "video_view_retention": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "elapsed_video_time_ratio": {
+                      "type": "number",
+                      "description": "How far into the video this point is, as a share of its length from 0.01 to 1. It marks the end of a stretch of one hundredth of the video."
+                    },
+                    "audience_watch_ratio": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Times this stretch was watched, divided by the views of the video. Above 1 when viewers rewind or replay it, as is common on Shorts. null when YouTube did not report it for this point."
+                    },
+                    "relative_retention_performance": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "How well the video holds viewers at this point against YouTube videos of similar length, from 0 (worse than all of them) to 1 (better than all of them). 0.5 is the median. null when YouTube did not report it for this point."
+                    }
+                  },
+                  "required": [
+                    "elapsed_video_time_ratio",
+                    "audience_watch_ratio",
+                    "relative_retention_performance"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The audience retention curve of the video over its life: up to 100 points, ordered by `elapsed_video_time_ratio`. YouTube leaves out stretches it has no data for. null when YouTube has no curve, as on a video with very few views."
           }
         },
         "required": [
           "platform",
           "statistics",
-          "analytics"
+          "analytics",
+          "audience_ages",
+          "audience_genders",
+          "views_by_country",
+          "video_view_retention"
         ],
         "additionalProperties": false,
         "description": "The metrics of one YouTube video or Short, as YouTube reports them under its own names. `statistics` holds the live counts, and `analytics` the lifetime totals. YouTube Analytics finishes a day 48 to 72 hours after it ends."
@@ -6478,6 +6581,57 @@
           "statistics": {
             "$ref": "#/components/schemas/YouTubeChannelStatistics"
           },
+          "audience_ages": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Share of signed-in viewers in each age group of the channel’s videos in the last 90 Pacific days, from 0 to 1, keyed by YouTube’s age group: `age13-17`, `age18-24`, `age25-34`, `age35-44`, `age45-54`, `age55-64` or `age65-`. YouTube counts only viewers who were signed in, and withholds the breakdown when too few watched, so it is null for a video or channel with little traffic."
+          },
+          "audience_genders": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Share of signed-in viewers of each gender of the channel’s videos in the last 90 Pacific days, from 0 to 1, keyed by `female`, `male` or `user_specified`. YouTube counts only viewers who were signed in, and withholds the breakdown when too few watched, so it is null for a video or channel with little traffic."
+          },
+          "views_by_country": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Views of the channel’s videos in the last 90 Pacific days from each country, keyed by ISO 3166-1 alpha-2 code, for example `US`. `ZZ` holds the views YouTube could not place. YouTube leaves out countries with too few views, and the breakdown is null when it reports none."
+          },
           "daily": {
             "type": "array",
             "items": {
@@ -6496,6 +6650,9 @@
         "required": [
           "platform",
           "statistics",
+          "audience_ages",
+          "audience_genders",
+          "views_by_country",
           "daily",
           "daily_by_content_type"
         ],
