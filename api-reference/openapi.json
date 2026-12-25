@@ -1838,6 +1838,7 @@
             "posts:read",
             "posts:write",
             "posts:delete",
+            "posts:publish",
             "posts:approve",
             "media:read",
             "media:write",
@@ -1845,7 +1846,7 @@
           ],
           "type": "string"
         },
-        "description": "The scopes the token grants, at least 1. A scope is `resource:action`, for the resources `profiles`, `connections`, `posts` and `media`. `read`: retrieve and list. `write`: create and update, and includes `read` on the same resource. `delete`: delete, and includes `read` on the same resource. `posts:approve`: approve or reject posts, and includes `posts:read`. `write` includes neither `delete` nor `posts:approve`. An endpoint that accepts only a secret key refuses every token. Each endpoint's authentication note names the scope it needs."
+        "description": "The scopes the token grants, at least 1. A scope is `resource:action`, for the resources `profiles`, `connections`, `posts` and `media`. `read`: retrieve and list. `write`: create and update, and includes `read` on the same resource. `delete`: delete, and includes `read` on the same resource. `posts:publish`: publish, schedule and retry posts, and change a published variant: unpublish or edit it, or add, update or delete its comments. Includes `posts:read`. A token with `posts:write` and no `posts:publish` saves posts only as drafts. To create or update a post that publishes or is scheduled, the token needs both. Changing the `variants` of a scheduled post needs both too, unless its profile requires approval. A dry run needs only `posts:write`. `posts:approve`: approve or reject posts, and includes `posts:read`. `write` includes none of `delete`, `posts:publish` and `posts:approve`. An endpoint that accepts only a secret key refuses every token. Each endpoint's authentication note names the scope it needs."
       },
       "Post": {
         "type": "object",
@@ -4031,6 +4032,7 @@
                   "posts:read",
                   "posts:write",
                   "posts:delete",
+                  "posts:publish",
                   "posts:approve",
                   "media:read",
                   "media:write",
@@ -4043,6 +4045,33 @@
               }
             ],
             "description": "The scope that a token from `POST /v1/tokens` needs to call the endpoint. null when no scope decides it: any token can call the endpoint, or only a secret key can. The first paragraph of `description` says which."
+          },
+          "token_scope_to_publish": {
+            "anyOf": [
+              {
+                "enum": [
+                  "profiles:read",
+                  "profiles:write",
+                  "profiles:delete",
+                  "connections:read",
+                  "connections:write",
+                  "connections:delete",
+                  "posts:read",
+                  "posts:write",
+                  "posts:delete",
+                  "posts:publish",
+                  "posts:approve",
+                  "media:read",
+                  "media:write",
+                  "media:delete"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The scope that a token also needs when the request publishes or schedules a post: `publish` is `now` or `schedule`, or the request sends `schedule_at`, and `dry_run` is not true. A request that changes the `variants` of a scheduled post needs it too, unless the post's profile requires approval. null when every request to the endpoint needs only `token_scope`."
           }
         },
         "required": [
@@ -4060,7 +4089,8 @@
           "response",
           "errors",
           "idempotent",
-          "token_scope"
+          "token_scope",
+          "token_scope_to_publish"
         ],
         "description": "An operation detail is the full contract of one endpoint that your credential can call: its parameters, request body, response and errors. Every JSON Schema in it is complete, with no references."
       },
@@ -28621,7 +28651,7 @@
       "post": {
         "operationId": "posts.create",
         "summary": "Create a post",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile and grants `posts:write`.\n\nCreates a post and its variants. `publish` decides whether the post publishes now, publishes at `schedule_at`, or is saved as a draft.\n\nEach variant’s connection and media assets must belong to the post’s profile, drafts included. When `publish` is `now` or `schedule`, Postrun also checks that the post is ready to publish. The `not_publishable` error lists each problem in `errors`. A draft is saved even when it is not ready.\n\nA `schedule_at` less than 1 minute away is one of those problems. When it is the only one, the error is `schedule_in_past`.\n\nIn a profile that requires approval, the post starts with `approval_status` `pending` and publishes only once it is approved.\n\nWhen the post has a YouTube variant, the response returns before publishing finishes, so its variants can still be `publishing`. Follow the `post.*` events or retrieve the post for the result.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile and grants `posts:write`. With `posts:write` alone, the token saves the post as a draft. To publish or schedule the post, the token also needs `posts:publish`. A dry run needs only `posts:write`.\n\nCreates a post and its variants. `publish` decides whether the post publishes now, publishes at `schedule_at`, or is saved as a draft.\n\nEach variant’s connection and media assets must belong to the post’s profile, drafts included. When `publish` is `now` or `schedule`, Postrun also checks that the post is ready to publish. The `not_publishable` error lists each problem in `errors`. A draft is saved even when it is not ready.\n\nA `schedule_at` less than 1 minute away is one of those problems. When it is the only one, the error is `schedule_in_past`.\n\nIn a profile that requires approval, the post starts with `approval_status` `pending` and publishes only once it is approved.\n\nWhen the post has a YouTube variant, the response returns before publishing finishes, so its variants can still be `publishing`. Follow the `post.*` events or retrieve the post for the result.",
         "tags": [
           "Posts"
         ],
@@ -32084,7 +32114,7 @@
       "patch": {
         "operationId": "posts.update",
         "summary": "Update a post",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:write`.\n\nUpdates a post. Send only the fields to change, and at least one field besides `dry_run`. A field you omit keeps its value.\n\nA post can be updated while every variant is `draft`, `scheduled` or `failed`. A post with a `publishing` or `published` variant cannot be updated. A scheduled post cannot be updated in the last minute before its `schedule_at`.\n\n`publish` moves the post to a new state. The move applies to every variant except a failed variant whose `error.retryable` is `false`, which stays `failed`. To publish that variant, send corrected `variants`.\n\nPostrun checks that the post is ready to publish when the update schedules or publishes it, and on every update to a scheduled post. The `not_publishable` error lists each problem in `errors`. A `schedule_at` less than 1 minute away is one of those problems. When it is the only one, the error is `schedule_in_past`.\n\nSending `variants` resets `approval_status`: to `pending` in a profile that requires approval, and to null in a profile that does not. Other fields leave `approval_status` unchanged.\n\nThe update is saved in full or not at all. If the post changed after your request read it, nothing is saved. Retrieve the post and send the update again.\n\nWhen the post has a YouTube variant, the response returns before publishing finishes, so its variants can still be `publishing`. Follow the `post.*` events or retrieve the post for the result.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:write`. With `posts:write` alone, the token saves the post as a draft. To publish or schedule the post, the token also needs `posts:publish`. Changing the `variants` of a scheduled post also needs `posts:publish`, unless the post's profile requires approval: there the change sets `approval_status` back to `pending`. A dry run needs only `posts:write`.\n\nUpdates a post. Send only the fields to change, and at least one field besides `dry_run`. A field you omit keeps its value.\n\nA post can be updated while every variant is `draft`, `scheduled` or `failed`. A post with a `publishing` or `published` variant cannot be updated. A scheduled post cannot be updated in the last minute before its `schedule_at`.\n\n`publish` moves the post to a new state. The move applies to every variant except a failed variant whose `error.retryable` is `false`, which stays `failed`. To publish that variant, send corrected `variants`.\n\nPostrun checks that the post is ready to publish when the update schedules or publishes it, and on every update to a scheduled post. The `not_publishable` error lists each problem in `errors`. A `schedule_at` less than 1 minute away is one of those problems. When it is the only one, the error is `schedule_in_past`.\n\nSending `variants` resets `approval_status`: to `pending` in a profile that requires approval, and to null in a profile that does not. Other fields leave `approval_status` unchanged.\n\nThe update is saved in full or not at all. If the post changed after your request read it, nothing is saved. Retrieve the post and send the update again.\n\nWhen the post has a YouTube variant, the response returns before publishing finishes, so its variants can still be `publishing`. Follow the `post.*` events or retrieve the post for the result.",
         "tags": [
           "Posts"
         ],
@@ -34018,7 +34048,7 @@
       "post": {
         "operationId": "posts.retry",
         "summary": "Retry a post",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:write`.\n\nPublishes the post’s failed variants again, now. Postrun retries each failed variant whose `error.retryable` is `true` and that still has a connection. Every other variant keeps its status.\n\nA post cannot be retried while it is publishing or scheduled to publish. A post cannot be retried either while its approval stops it from publishing: `approval_status` is `pending` or `rejected`, or the post was approved after its `schedule_at`.\n\nTo publish a variant that cannot be retried, update the post with corrected `variants`.\n\nWhen the post has a YouTube variant, the response returns before publishing finishes, so its variants can still be `publishing`. Follow the `post.*` events or retrieve the post for the result.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:publish`.\n\nPublishes the post’s failed variants again, now. Postrun retries each failed variant whose `error.retryable` is `true` and that still has a connection. Every other variant keeps its status.\n\nA post cannot be retried while it is publishing or scheduled to publish. A post cannot be retried either while its approval stops it from publishing: `approval_status` is `pending` or `rejected`, or the post was approved after its `schedule_at`.\n\nTo publish a variant that cannot be retried, update the post with corrected `variants`.\n\nWhen the post has a YouTube variant, the response returns before publishing finishes, so its variants can still be `publishing`. Follow the `post.*` events or retrieve the post for the result.",
         "tags": [
           "Posts"
         ],
@@ -35091,7 +35121,7 @@
       "post": {
         "operationId": "posts.unpublish",
         "summary": "Unpublish a variant",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:delete`.\n\nDeletes the published post of a variant from its platform. Postrun cannot restore a deleted post. The variant stays `published` and keeps its `result`. Its `platform_status.state` becomes `unpublished`, and Postrun sends `post.platform_status_changed`.\n\nX, YouTube and Facebook Page variants can be unpublished. On X, Postrun deletes every tweet of a thread. On Facebook, Postrun deletes the Page post, photo, album, reel or video. A story, and a variant on another platform, return `not_implemented`.\n\nUnpublishing is safe to send again. When the variant is already unpublished, or its `platform_status.state` is `removed`, the response is the post unchanged.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:publish`.\n\nDeletes the published post of a variant from its platform. Postrun cannot restore a deleted post. The variant stays `published` and keeps its `result`. Its `platform_status.state` becomes `unpublished`, and Postrun sends `post.platform_status_changed`.\n\nX, YouTube and Facebook Page variants can be unpublished. On X, Postrun deletes every tweet of a thread. On Facebook, Postrun deletes the Page post, photo, album, reel or video. A story, and a variant on another platform, return `not_implemented`.\n\nUnpublishing is safe to send again. When the variant is already unpublished, or its `platform_status.state` is `removed`, the response is the post unchanged.",
         "tags": [
           "Posts"
         ],
@@ -36346,7 +36376,7 @@
       "patch": {
         "operationId": "posts.editVariant",
         "summary": "Edit a published variant",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:write`.\n\nChanges the published post of a variant on its platform. Send only the fields to change, and at least one. A field you omit keeps its current value on the platform, including a change made outside Postrun. The post keeps its ID on the platform.\n\nYouTube and Facebook Page variants can be edited. A story, and a variant on another platform, return `not_implemented`. The variant must be `published`, and its post must still be on the platform.\n\nOn YouTube, `body` and most `settings` can change. On Facebook, only `body` can change. The variant’s `media` cannot change on either platform.\n\nEach field you send must meet the same rules as in `POST /v1/posts`. The `errors` of a `validation_failed` error list each problem.\n\nThe variant’s `body` and `settings` take the values you send. If YouTube does not set a new thumbnail, the rest of the edit still applies, and the variant’s `warnings` has an entry with the code `youtube_thumbnail_failed`.\n\nA variant runs one edit at a time. An edit sent while another edit of the variant runs returns `conflict`. An edit sends no event.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:publish`.\n\nChanges the published post of a variant on its platform. Send only the fields to change, and at least one. A field you omit keeps its current value on the platform, including a change made outside Postrun. The post keeps its ID on the platform.\n\nYouTube and Facebook Page variants can be edited. A story, and a variant on another platform, return `not_implemented`. The variant must be `published`, and its post must still be on the platform.\n\nOn YouTube, `body` and most `settings` can change. On Facebook, only `body` can change. The variant’s `media` cannot change on either platform.\n\nEach field you send must meet the same rules as in `POST /v1/posts`. The `errors` of a `validation_failed` error list each problem.\n\nThe variant’s `body` and `settings` take the values you send. If YouTube does not set a new thumbnail, the rest of the edit still applies, and the variant’s `warnings` has an entry with the code `youtube_thumbnail_failed`.\n\nA variant runs one edit at a time. An edit sent while another edit of the variant runs returns `conflict`. An edit sends no event.",
         "tags": [
           "Posts"
         ],
@@ -42362,7 +42392,7 @@
       "post": {
         "operationId": "posts.createComment",
         "summary": "Comment on a variant",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:write`.\n\nPublishes a comment on the published post of a variant, or a reply to a comment when you send `parent_id`. The platform account of the variant writes the comment.\n\nFacebook Page, Instagram and YouTube variants have comments. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform.\n\nYouTube comments draw on a daily [YouTube allowance](https://developers.google.com/youtube/v3/determine_quota_cost) that all Postrun customers share. Once it is spent, requests return `comments_unavailable` until it resets.\n\nComments do not count as publishes. If the platform does not confirm the comment, the error is `comment_failed`. List the comments before you send the request again, because the comment may exist.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:publish`.\n\nPublishes a comment on the published post of a variant, or a reply to a comment when you send `parent_id`. The platform account of the variant writes the comment.\n\nFacebook Page, Instagram and YouTube variants have comments. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform.\n\nYouTube comments draw on a daily [YouTube allowance](https://developers.google.com/youtube/v3/determine_quota_cost) that all Postrun customers share. Once it is spent, requests return `comments_unavailable` until it resets.\n\nComments do not count as publishes. If the platform does not confirm the comment, the error is `comment_failed`. List the comments before you send the request again, because the comment may exist.",
         "tags": [
           "Comments"
         ],
@@ -43302,7 +43332,7 @@
       "patch": {
         "operationId": "posts.updateComment",
         "summary": "Update a comment",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:write`.\n\nChanges the text of a comment, hides it from the public, or shows it again. Send `text`, `hidden` or both.\n\n`text` can change on a Facebook comment that the variant’s Facebook Page wrote, and on a YouTube comment that the variant’s channel wrote. Instagram cannot change the text of a comment. `hidden` works on Facebook and Instagram, never on YouTube. The comment’s `supported_actions` says whether its `text` can change and whether it can be hidden.\n\nFacebook Page, Instagram and YouTube variants have comments. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform. Comments do not count as publishes.\n\nYouTube comments draw on a daily [YouTube allowance](https://developers.google.com/youtube/v3/determine_quota_cost) that all Postrun customers share. Once it is spent, requests return `comments_unavailable` until it resets.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:publish`.\n\nChanges the text of a comment, hides it from the public, or shows it again. Send `text`, `hidden` or both.\n\n`text` can change on a Facebook comment that the variant’s Facebook Page wrote, and on a YouTube comment that the variant’s channel wrote. Instagram cannot change the text of a comment. `hidden` works on Facebook and Instagram, never on YouTube. The comment’s `supported_actions` says whether its `text` can change and whether it can be hidden.\n\nFacebook Page, Instagram and YouTube variants have comments. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform. Comments do not count as publishes.\n\nYouTube comments draw on a daily [YouTube allowance](https://developers.google.com/youtube/v3/determine_quota_cost) that all Postrun customers share. Once it is spent, requests return `comments_unavailable` until it resets.",
         "tags": [
           "Comments"
         ],
@@ -44246,7 +44276,7 @@
       "delete": {
         "operationId": "posts.deleteComment",
         "summary": "Delete a comment",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:delete`.\n\nDeletes a comment from the published post of a variant. Postrun cannot restore a deleted comment. Only a comment whose `supported_actions` has `delete` can be deleted.\n\nOn YouTube, deleting a comment another person wrote removes it from public view, together with its replies.\n\nFacebook Page, Instagram and YouTube variants have comments. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform. Comments do not count as publishes.\n\nYouTube comments draw on a daily [YouTube allowance](https://developers.google.com/youtube/v3/determine_quota_cost) that all Postrun customers share. Once it is spent, requests return `comments_unavailable` until it resets.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:publish`.\n\nDeletes a comment from the published post of a variant. Postrun cannot restore a deleted comment. Only a comment whose `supported_actions` has `delete` can be deleted.\n\nOn YouTube, deleting a comment another person wrote removes it from public view, together with its replies.\n\nFacebook Page, Instagram and YouTube variants have comments. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform. Comments do not count as publishes.\n\nYouTube comments draw on a daily [YouTube allowance](https://developers.google.com/youtube/v3/determine_quota_cost) that all Postrun customers share. Once it is spent, requests return `comments_unavailable` until it resets.",
         "tags": [
           "Comments"
         ],
@@ -62984,7 +63014,8 @@
                         }
                       ],
                       "idempotent": false,
-                      "token_scope": "profiles:read"
+                      "token_scope": "profiles:read",
+                      "token_scope_to_publish": "profiles:read"
                     }
                   }
                 }

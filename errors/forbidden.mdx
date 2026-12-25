@@ -7,11 +7,11 @@ The credential is valid but does not permit this request.
 
 ## When it happens
 
-A read-only secret key sent a write. Or a frontend token sent a request it does not permit: it lacks the scope the endpoint requires, or the endpoint accepts only a secret key.
+A read-only secret key sent a write. Or a frontend token sent a request it does not permit: it lacks a scope the request needs, or the endpoint accepts only a secret key.
 
 ## How to resolve
 
-Send a write with a secret key that is not read-only. For a frontend token, create one whose `scopes` include the scope the endpoint requires, or call the endpoint from your server with a secret key.
+Send a write with a secret key that is not read-only. For a frontend token, create one whose `scopes` include every scope the request needs, or call the endpoint from your server with a secret key.
 
 ## What your user sees
 
