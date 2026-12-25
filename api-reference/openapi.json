@@ -4147,7 +4147,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "The name of the person, Facebook Page or YouTube channel. null on Instagram, and when YouTube does not return it."
+                    "description": "The name of the person, Facebook Page or YouTube channel. On YouTube this is often the channel's handle, such as `@acme`. null on Instagram, and when YouTube does not return it."
                   },
                   "username": {
                     "anyOf": [
@@ -4158,7 +4158,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "The Instagram username. null on Facebook and YouTube."
+                    "description": "The Instagram username, or the YouTube channel's handle without the `@`. null on Facebook, and on YouTube when YouTube does not return a handle."
                   }
                 },
                 "required": [
@@ -4326,7 +4326,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "The name of the person, Facebook Page or YouTube channel. null on Instagram, and when YouTube does not return it."
+                    "description": "The name of the person, Facebook Page or YouTube channel. On YouTube this is often the channel's handle, such as `@acme`. null on Instagram, and when YouTube does not return it."
                   },
                   "username": {
                     "anyOf": [
@@ -4337,7 +4337,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "The Instagram username. null on Facebook and YouTube."
+                    "description": "The Instagram username, or the YouTube channel's handle without the `@`. null on Facebook, and on YouTube when YouTube does not return a handle."
                   }
                 },
                 "required": [
