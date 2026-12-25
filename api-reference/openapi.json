@@ -3799,7 +3799,7 @@
           },
           "text": {
             "type": "string",
-            "description": "The text of the comment. Empty when the comment is only a photo or a sticker."
+            "description": "The text of the comment. Empty when the comment is only a photo or a sticker, or when YouTube does not return the text."
           },
           "author": {
             "anyOf": [
@@ -3822,7 +3822,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "The name of the person or Facebook Page. null on Instagram."
+                    "description": "The name of the person, Facebook Page or YouTube channel. null on Instagram, and when YouTube does not return it."
                   },
                   "username": {
                     "anyOf": [
@@ -3833,7 +3833,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "The Instagram username. null on Facebook."
+                    "description": "The Instagram username. null on Facebook and YouTube."
                   }
                 },
                 "required": [
@@ -3872,7 +3872,7 @@
                 "type": "null"
               }
             ],
-            "description": "The number of replies to the comment. null on Instagram, which does not report it."
+            "description": "The number of replies to the comment. null on Instagram, which does not report it, and on a reply on YouTube."
           },
           "hidden": {
             "anyOf": [
@@ -3978,7 +3978,7 @@
           },
           "text": {
             "type": "string",
-            "description": "The text of the comment. Empty when the comment is only a photo or a sticker."
+            "description": "The text of the comment. Empty when the comment is only a photo or a sticker, or when YouTube does not return the text."
           },
           "author": {
             "anyOf": [
@@ -4001,7 +4001,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "The name of the person or Facebook Page. null on Instagram."
+                    "description": "The name of the person, Facebook Page or YouTube channel. null on Instagram, and when YouTube does not return it."
                   },
                   "username": {
                     "anyOf": [
@@ -4012,7 +4012,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "The Instagram username. null on Facebook."
+                    "description": "The Instagram username. null on Facebook and YouTube."
                   }
                 },
                 "required": [
@@ -4051,7 +4051,7 @@
                 "type": "null"
               }
             ],
-            "description": "The number of replies to the comment. null on Instagram, which does not report it."
+            "description": "The number of replies to the comment. null on Instagram, which does not report it, and on a reply on YouTube."
           },
           "hidden": {
             "anyOf": [
@@ -41131,7 +41131,7 @@
       "get": {
         "operationId": "posts.listComments",
         "summary": "List the comments on a variant",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:read`.\n\nReturns the comments on the published post of a variant, read from its platform when you send the request. Send `parent_id` to get the replies to one comment. Comments on the post itself come newest first, but Facebook can rank them instead.\n\nA page can hold fewer comments than `limit`, or none, while `has_more` is true. Instagram returns at most 50 comments a page.\n\nFacebook Page and Instagram variants have comments. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:read`.\n\nReturns the comments on the published post of a variant, read from its platform when you send the request. Send `parent_id` to get the replies to one comment. Comments on the post itself come newest first, but Facebook can rank them instead.\n\nA page can hold fewer comments than `limit`, or none, while `has_more` is true. Instagram returns at most 50 comments a page.\n\nFacebook Page, Instagram and YouTube variants have comments. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform.\n\nYouTube comments draw on a daily [YouTube allowance](https://developers.google.com/youtube/v3/determine_quota_cost) that all Postrun customers share. Once it is spent, requests return `comments_unavailable` until it resets.",
         "tags": [
           "Comments"
         ],
@@ -41183,7 +41183,7 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "pattern": "^\\d+(_\\d+)?$",
+              "pattern": "^[A-Za-z0-9_.-]+$",
               "description": "Returns the replies to the comment with this ID. Omit `parent_id` for the comments on the post itself."
             },
             "allowEmptyValue": true,
@@ -42063,7 +42063,7 @@
       "post": {
         "operationId": "posts.createComment",
         "summary": "Comment on a variant",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:write`.\n\nPublishes a comment on the published post of a variant, or a reply to a comment when you send `parent_id`. The platform account of the variant writes the comment.\n\nFacebook Page and Instagram variants have comments. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform.\n\nComments do not count as publishes. If the platform does not confirm the comment, the error is `comment_failed`. List the comments before you send the request again, because the comment may exist.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:write`.\n\nPublishes a comment on the published post of a variant, or a reply to a comment when you send `parent_id`. The platform account of the variant writes the comment.\n\nFacebook Page, Instagram and YouTube variants have comments. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform.\n\nYouTube comments draw on a daily [YouTube allowance](https://developers.google.com/youtube/v3/determine_quota_cost) that all Postrun customers share. Once it is spent, requests return `comments_unavailable` until it resets.\n\nComments do not count as publishes. If the platform does not confirm the comment, the error is `comment_failed`. List the comments before you send the request again, because the comment may exist.",
         "tags": [
           "Comments"
         ],
@@ -42104,8 +42104,8 @@
                   },
                   "parent_id": {
                     "type": "string",
-                    "pattern": "^\\d+(_\\d+)?$",
-                    "description": "The ID of the comment to reply to. Omit `parent_id` to comment on the post itself. Instagram adds a reply to a reply under the first comment of the thread."
+                    "pattern": "^[A-Za-z0-9_.-]+$",
+                    "description": "The ID of the comment to reply to. Omit `parent_id` to comment on the post itself. Instagram and YouTube add a reply to a reply under the first comment of the thread."
                   },
                   "dry_run": {
                     "type": "boolean",
@@ -43003,7 +43003,7 @@
       "patch": {
         "operationId": "posts.updateComment",
         "summary": "Update a comment",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:write`.\n\nChanges the text of a comment, hides it from the public, or shows it again. Send `text`, `hidden` or both.\n\n`text` can change only on a comment on Facebook that the variant’s own Facebook Page wrote. Instagram cannot change the text of a comment. `hidden` works on both platforms. The comment’s `supported_actions` says whether its `text` can change and whether it can be hidden.\n\nFacebook Page and Instagram variants have comments. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform. Comments do not count as publishes.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:write`.\n\nChanges the text of a comment, hides it from the public, or shows it again. Send `text`, `hidden` or both.\n\n`text` can change on a Facebook comment that the variant’s Facebook Page wrote, and on a YouTube comment that the variant’s channel wrote. Instagram cannot change the text of a comment. `hidden` works on Facebook and Instagram, never on YouTube. The comment’s `supported_actions` says whether its `text` can change and whether it can be hidden.\n\nFacebook Page, Instagram and YouTube variants have comments. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform. Comments do not count as publishes.\n\nYouTube comments draw on a daily [YouTube allowance](https://developers.google.com/youtube/v3/determine_quota_cost) that all Postrun customers share. Once it is spent, requests return `comments_unavailable` until it resets.",
         "tags": [
           "Comments"
         ],
@@ -43032,7 +43032,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "pattern": "^\\d+(_\\d+)?$",
+              "pattern": "^[A-Za-z0-9_.-]+$",
               "description": "The ID of the comment on the platform."
             }
           },
@@ -43054,7 +43054,7 @@
                   },
                   "hidden": {
                     "type": "boolean",
-                    "description": "If true, hides the comment from the public. If false, shows it again. A comment whose `supported_actions` does not have `hide` cannot be hidden, but it can be shown again."
+                    "description": "If true, hides the comment from the public. If false, shows it again. A comment whose `supported_actions` does not have `hide` cannot be hidden, but it can be shown again. YouTube comments cannot be hidden."
                   },
                   "dry_run": {
                     "type": "boolean",
@@ -43947,7 +43947,7 @@
       "delete": {
         "operationId": "posts.deleteComment",
         "summary": "Delete a comment",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:delete`.\n\nDeletes a comment from the published post of a variant. Postrun cannot restore a deleted comment. Only a comment whose `supported_actions` has `delete` can be deleted.\n\nFacebook Page and Instagram variants have comments. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform. Comments do not count as publishes.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:delete`.\n\nDeletes a comment from the published post of a variant. Postrun cannot restore a deleted comment. Only a comment whose `supported_actions` has `delete` can be deleted.\n\nOn YouTube, deleting a comment another person wrote removes it from public view, together with its replies.\n\nFacebook Page, Instagram and YouTube variants have comments. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform. Comments do not count as publishes.\n\nYouTube comments draw on a daily [YouTube allowance](https://developers.google.com/youtube/v3/determine_quota_cost) that all Postrun customers share. Once it is spent, requests return `comments_unavailable` until it resets.",
         "tags": [
           "Comments"
         ],
@@ -43976,7 +43976,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "pattern": "^\\d+(_\\d+)?$",
+              "pattern": "^[A-Za-z0-9_.-]+$",
               "description": "The ID of the comment on the platform."
             }
           },
