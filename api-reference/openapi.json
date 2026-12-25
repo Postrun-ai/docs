@@ -1678,6 +1678,171 @@
         ],
         "description": "A profile is one client or brand in your account. It owns the connections, posts and media assets you create for that client or brand."
       },
+      "AgentToken": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "const": "agent_token",
+            "description": "Always `agent_token`."
+          },
+          "id": {
+            "type": "string",
+            "description": "The ID of the token. Each request log of a call made with the token shows this ID in `token_id`.",
+            "examples": [
+              "tok_01h455vb4pex5vsknk084sn02q"
+            ]
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name you gave the token, or `null`."
+          },
+          "status": {
+            "enum": [
+              "active",
+              "expired",
+              "revoked"
+            ],
+            "type": "string",
+            "description": "`active`: the token works. `expired`: `expires_at` has passed. `revoked`: you revoked the token."
+          },
+          "profile_scope": {
+            "$ref": "#/components/schemas/ProfileScope"
+          },
+          "scopes": {
+            "$ref": "#/components/schemas/TokenScopes"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the token expires, as an ISO 8601 timestamp."
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When you revoked the token, as an ISO 8601 timestamp, or `null` if you have not."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the token was created, as an ISO 8601 timestamp."
+          }
+        },
+        "required": [
+          "object",
+          "id",
+          "name",
+          "status",
+          "profile_scope",
+          "scopes",
+          "expires_at",
+          "revoked_at",
+          "created_at"
+        ],
+        "description": "An agent token, without its secret value. Postrun returns the token itself only when it is created."
+      },
+      "ProfileScope": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "profile_ids",
+                "description": "Always `profile_ids`: the token covers the listed profiles."
+              },
+              "values": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100,
+                "items": {
+                  "type": "string"
+                },
+                "description": "The IDs of the profiles that the token covers."
+              }
+            },
+            "required": [
+              "type",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "external_id",
+                "description": "Always `external_id`: the token covers the profiles with a listed `external_id`."
+              },
+              "values": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 50,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "description": "The `external_id` values of the profiles that the token covers."
+              }
+            },
+            "required": [
+              "type",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "all",
+                "description": "Always `all`: the token covers every profile in your account."
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "description": "The profiles the token can reach. `profile_ids`: the profiles whose IDs are in `values`. Each ID must belong to a profile in your account. `external_id`: the profiles whose `external_id` is in `values`, checked on every request, so a profile you create or relabel later with a listed `external_id` is included. `all`: every profile in your account, including profiles you create later. Only an `all` token can create a profile or change a profile's `external_id`."
+      },
+      "TokenScopes": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "enum": [
+            "profiles:read",
+            "profiles:write",
+            "profiles:delete",
+            "connections:read",
+            "connections:write",
+            "connections:delete",
+            "posts:read",
+            "posts:write",
+            "posts:delete",
+            "posts:approve",
+            "media:read",
+            "media:write",
+            "media:delete"
+          ],
+          "type": "string"
+        },
+        "description": "The scopes the token grants, at least 1. A scope is `resource:action`, for the resources `profiles`, `connections`, `posts` and `media`. `read`: retrieve and list. `write`: create and update, and includes `read` on the same resource. `delete`: delete, and includes `read` on the same resource. `posts:approve`: approve or reject posts, and includes `posts:read`. `write` includes neither `delete` nor `posts:approve`. An endpoint that accepts only a secret key refuses every token. Each endpoint's authentication note names the scope it needs."
+      },
       "Post": {
         "type": "object",
         "properties": {
@@ -6378,11 +6543,12 @@
           "source": {
             "enum": [
               "api",
+              "dashboard",
               "mcp",
               "scheduler"
             ],
             "type": "string",
-            "description": "Where the action came from. `api`: a call to the API with a secret key or a frontend token. `scheduler`: a publish that Postrun ran outside a request, at the post’s `schedule_at` or after the request that started it returned. `mcp` is reserved, and no request log has it."
+            "description": "Where the action came from. `api`: a call to the API with a secret key or a frontend token. `dashboard`: a change that a member of your account made in the Postrun dashboard. `scheduler`: a publish that Postrun ran outside a request, at the post’s `schedule_at` or after the request that started it returned. `mcp` is reserved, and no request log has it."
           },
           "action": {
             "type": "string",
@@ -6708,7 +6874,7 @@
                 "type": "null"
               }
             ],
-            "description": "The ID of the secret key that made the call, or that created the frontend token that made it. null when `source` is `scheduler`."
+            "description": "The ID of the secret key that made the call, or that created the frontend token that made it. null when `source` is `dashboard` or `scheduler`."
           },
           "token_id": {
             "anyOf": [
@@ -6722,7 +6888,7 @@
                 "type": "null"
               }
             ],
-            "description": "The ID of the frontend token that made the call, the `id` that `POST /v1/tokens` returned. null when a secret key made the call or `source` is `scheduler`."
+            "description": "The ID of the frontend token that made the call, the `id` that `POST /v1/tokens` returned. null when a secret key made the call or `source` is `dashboard` or `scheduler`."
           },
           "created_at": {
             "type": "string",
@@ -6856,11 +7022,12 @@
           "source": {
             "enum": [
               "api",
+              "dashboard",
               "mcp",
               "scheduler"
             ],
             "type": "string",
-            "description": "Where the action came from. `api`: a call to the API with a secret key or a frontend token. `scheduler`: a publish that Postrun ran outside a request, at the post’s `schedule_at` or after the request that started it returned. `mcp` is reserved, and no request log has it."
+            "description": "Where the action came from. `api`: a call to the API with a secret key or a frontend token. `dashboard`: a change that a member of your account made in the Postrun dashboard. `scheduler`: a publish that Postrun ran outside a request, at the post’s `schedule_at` or after the request that started it returned. `mcp` is reserved, and no request log has it."
           },
           "action": {
             "type": "string",
@@ -7168,7 +7335,7 @@
                 "type": "null"
               }
             ],
-            "description": "The ID of the secret key that made the call, or that created the frontend token that made it. null when `source` is `scheduler`."
+            "description": "The ID of the secret key that made the call, or that created the frontend token that made it. null when `source` is `dashboard` or `scheduler`."
           },
           "token_id": {
             "anyOf": [
@@ -7182,7 +7349,7 @@
                 "type": "null"
               }
             ],
-            "description": "The ID of the frontend token that made the call, the `id` that `POST /v1/tokens` returned. null when a secret key made the call or `source` is `scheduler`."
+            "description": "The ID of the frontend token that made the call, the `id` that `POST /v1/tokens` returned. null when a secret key made the call or `source` is `dashboard` or `scheduler`."
           },
           "created_at": {
             "type": "string",
@@ -8686,7 +8853,7 @@
       "post": {
         "operationId": "profiles.create",
         "summary": "Create a profile",
-        "description": "**Authentication.** A secret key, or a frontend token that has a `profile_scope` of `all` and grants `profiles:write`.\n\nCreates a profile for one client or brand in your account. Connections, posts and media assets belong to a profile.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that has a `profile_scope` of `all` and grants `profiles:write`.\n\nCreates a profile for one client or brand in your account. Connections, posts and media assets belong to a profile.",
         "tags": [
           "Profiles"
         ],
@@ -9423,7 +9590,7 @@
       "get": {
         "operationId": "profiles.list",
         "summary": "List profiles",
-        "description": "**Authentication.** A secret key, or a frontend token that grants `profiles:read`. A frontend token gets results only from the profiles it covers.\n\nReturns the profiles in your account, newest first. A frontend token sees only the profiles it covers.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that grants `profiles:read`. A token gets results only from the profiles it covers.\n\nReturns the profiles in your account, newest first. A frontend token sees only the profiles it covers.",
         "tags": [
           "Profiles"
         ],
@@ -10223,7 +10390,7 @@
       "get": {
         "operationId": "profiles.get",
         "summary": "Retrieve a profile",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile and grants `profiles:read`.\n\nRetrieves a profile.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile and grants `profiles:read`.\n\nRetrieves a profile.",
         "tags": [
           "Profiles"
         ],
@@ -10911,7 +11078,7 @@
       "patch": {
         "operationId": "profiles.update",
         "summary": "Update a profile",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile and grants `profiles:write`. Only a frontend token with a `profile_scope` of `all` can send `external_id`.\n\nUpdates a profile. Send at least one field. A field you omit keeps its value.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile and grants `profiles:write`. Only a token with a `profile_scope` of `all` can send `external_id`.\n\nUpdates a profile. Send at least one field. A field you omit keeps its value.",
         "tags": [
           "Profiles"
         ],
@@ -11649,7 +11816,7 @@
       "delete": {
         "operationId": "profiles.delete",
         "summary": "Delete a profile",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile and grants `profiles:delete`.\n\nDeletes a profile, with its posts, media assets and request logs. A post that is already published stays on its platform.\n\nA profile that still has connections cannot be deleted. Delete its connections first.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile and grants `profiles:delete`.\n\nDeletes a profile, with its posts, media assets and request logs. A post that is already published stays on its platform.\n\nA profile that still has connections cannot be deleted. Delete its connections first.",
         "tags": [
           "Profiles"
         ],
@@ -12356,7 +12523,7 @@
       "put": {
         "operationId": "profiles.setRequiresApproval",
         "summary": "Set whether a profile requires approval",
-        "description": "**Authentication.** A secret key. A frontend token cannot call this endpoint.\n\nTurns approval on or off for a profile.\n\nWhile approval is on, a post created in the profile, or a post whose `variants` you replace, gets `approval_status` `pending`. The post publishes only after `POST /v1/posts/{id}/approve`.\n\nThe setting applies only to posts created or changed afterward. Turning approval off does not release a post that is already `pending`, so approve it. Turning approval on does not hold a post that is already scheduled.",
+        "description": "**Authentication.** A secret key. A token from `POST /v1/tokens` cannot call this endpoint.\n\nTurns approval on or off for a profile.\n\nWhile approval is on, a post created in the profile, or a post whose `variants` you replace, gets `approval_status` `pending`. The post publishes only after `POST /v1/posts/{id}/approve`.\n\nThe setting applies only to posts created or changed afterward. Turning approval off does not release a post that is already `pending`, so approve it. Turning approval on does not hold a post that is already scheduled.",
         "tags": [
           "Profiles"
         ],
@@ -13066,7 +13233,7 @@
       "get": {
         "operationId": "connections.listByProfile",
         "summary": "List a profile's connections",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile and grants `connections:read`.\n\nReturns the connections of a profile, newest first.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile and grants `connections:read`.\n\nReturns the connections of a profile, newest first.",
         "tags": [
           "Connections"
         ],
@@ -13864,7 +14031,7 @@
       "get": {
         "operationId": "connections.get",
         "summary": "Retrieve a connection",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the connection and grants `connections:read`.\n\nRetrieves a connection.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the connection and grants `connections:read`.\n\nRetrieves a connection.",
         "tags": [
           "Connections"
         ],
@@ -14559,7 +14726,7 @@
       "patch": {
         "operationId": "connections.select",
         "summary": "Select a connection's platform account",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the connection and grants `connections:write`.\n\nChooses the platform account of a `pending` connection, which makes the connection `active`. The platform account must be one that `GET /v1/connections/{id}/accounts` lists for the connection. Postrun reads its name and other display details from the platform.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the connection and grants `connections:write`.\n\nChooses the platform account of a `pending` connection, which makes the connection `active`. The platform account must be one that `GET /v1/connections/{id}/accounts` lists for the connection. Postrun reads its name and other display details from the platform.",
         "tags": [
           "Connections"
         ],
@@ -15490,7 +15657,7 @@
       "delete": {
         "operationId": "connections.delete",
         "summary": "Delete a connection",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the connection and grants `connections:delete`.\n\nDeletes a connection, even when variants are scheduled to publish through it. To fix a connection whose `status` is `needs_reauth`, reconnect it with `POST /v1/connections/{id}/reconnect`, which keeps the connection and its scheduled variants.\n\nEach variant that used the connection stays in its post, and its `connection_id` becomes null. A scheduled variant then fails at its `schedule_at` with `connection_required`. To publish it, set its `connection_id` with `PATCH /v1/posts/{id}` and schedule it again.\n\nDeleting a YouTube connection also asks Google to revoke Postrun's access to the channel, unless another connection uses the channel. Postrun deletes what YouTube returned for the connection's variants: each `result` becomes null, and each `error` keeps its `code` without YouTube's details.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the connection and grants `connections:delete`.\n\nDeletes a connection, even when variants are scheduled to publish through it. To fix a connection whose `status` is `needs_reauth`, reconnect it with `POST /v1/connections/{id}/reconnect`, which keeps the connection and its scheduled variants.\n\nEach variant that used the connection stays in its post, and its `connection_id` becomes null. A scheduled variant then fails at its `schedule_at` with `connection_required`. To publish it, set its `connection_id` with `PATCH /v1/posts/{id}` and schedule it again.\n\nDeleting a YouTube connection also asks Google to revoke Postrun's access to the channel, unless another connection uses the channel. Postrun deletes what YouTube returned for the connection's variants: each `result` becomes null, and each `error` keeps its `code` without YouTube's details.",
         "tags": [
           "Connections"
         ],
@@ -16197,7 +16364,7 @@
       "get": {
         "operationId": "connections.listAccounts",
         "summary": "List a connection's platform accounts",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the connection and grants `connections:read`.\n\nReturns the platform accounts that your user authorized for a connection. Use it to choose the platform account of a `pending` connection with `PATCH /v1/connections/{id}`.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the connection and grants `connections:read`.\n\nReturns the platform accounts that your user authorized for a connection. Use it to choose the platform account of a `pending` connection with `PATCH /v1/connections/{id}`.",
         "tags": [
           "Connections"
         ],
@@ -17079,7 +17246,7 @@
       "post": {
         "operationId": "connections.connect",
         "summary": "Connect a platform account",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile and grants `connections:write`.\n\nStarts connecting a platform account to a profile. Returns a connect session: open `hosted_connect_url`, or pass the session to the embedded connect flow in `@postrun/react`.\n\nPostrun creates the connection once your user authorizes the platform. The connection starts `active` when Postrun can tell which platform account to use. Otherwise it starts `pending`: list its platform accounts with `GET /v1/connections/{id}/accounts`, then choose one with `PATCH /v1/connections/{id}`.\n\nConnecting a platform account that the profile already has creates no second connection. When Postrun can tell which platform account your user authorized, the existing connection takes the new authorization and keeps its ID, and the hosted connect page returns that ID.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile and grants `connections:write`.\n\nStarts connecting a platform account to a profile. Returns a connect session: open `hosted_connect_url`, or pass the session to the embedded connect flow in `@postrun/react`.\n\nPostrun creates the connection once your user authorizes the platform. The connection starts `active` when Postrun can tell which platform account to use. Otherwise it starts `pending`: list its platform accounts with `GET /v1/connections/{id}/accounts`, then choose one with `PATCH /v1/connections/{id}`.\n\nConnecting a platform account that the profile already has creates no second connection. When Postrun can tell which platform account your user authorized, the existing connection takes the new authorization and keeps its ID, and the hosted connect page returns that ID.",
         "tags": [
           "Connections"
         ],
@@ -17801,7 +17968,7 @@
       "post": {
         "operationId": "connections.reconnect",
         "summary": "Reconnect a connection",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the connection and grants `connections:write`.\n\nStarts reconnecting a connection, so your user can authorize its platform account again. Returns a connect session, as `POST /v1/profiles/{id}/connect` does: open `hosted_connect_url`, or pass the session to the embedded connect flow in `@postrun/react`.\n\nUse it when the `status` of a connection is `needs_reauth`. It works on a connection in any `status`. The connection keeps its ID, its scheduled variants and its results.\n\nYour user must authorize the same platform account. Then the `status` leaves `needs_reauth`, and Postrun sends `connection.restored`. If your user authorizes a different platform account, the connection does not change, and the hosted connect page returns `status` `error` with `reason` `account_not_available`.\n\nA `pending` connection takes the new authorization and stays `pending`. The hosted connect page then asks your user to choose its platform account.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the connection and grants `connections:write`.\n\nStarts reconnecting a connection, so your user can authorize its platform account again. Returns a connect session, as `POST /v1/profiles/{id}/connect` does: open `hosted_connect_url`, or pass the session to the embedded connect flow in `@postrun/react`.\n\nUse it when the `status` of a connection is `needs_reauth`. It works on a connection in any `status`. The connection keeps its ID, its scheduled variants and its results.\n\nYour user must authorize the same platform account. Then the `status` leaves `needs_reauth`, and Postrun sends `connection.restored`. If your user authorizes a different platform account, the connection does not change, and the hosted connect page returns `status` `error` with `reason` `account_not_available`.\n\nA `pending` connection takes the new authorization and stays `pending`. The hosted connect page then asks your user to choose its platform account.",
         "tags": [
           "Connections"
         ],
@@ -18508,7 +18675,7 @@
       "get": {
         "operationId": "connections.getAnalytics",
         "summary": "Retrieve connection analytics",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the connection and grants `connections:read`.\n\nReturns the totals and the daily activity of the platform account of a connection. TikTok, Instagram, Facebook Page and YouTube connections have analytics.\n\nTikTok returns the 60 days that end yesterday, in UTC. Instagram returns the last 30 days, and a Facebook Page the last 90 days. A YouTube channel returns the last 90 days in Pacific time, in total and for each type of content.\n\nTikTok finalizes a day 24 to 48 hours after it ends. Meta updates Page insights about once a day. YouTube Analytics finishes a day 48 to 72 hours after it ends.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the connection and grants `connections:read`.\n\nReturns the totals and the daily activity of the platform account of a connection. TikTok, Instagram, Facebook Page and YouTube connections have analytics.\n\nTikTok returns the 60 days that end yesterday, in UTC. Instagram returns the last 30 days, and a Facebook Page the last 90 days. A YouTube channel returns the last 90 days in Pacific time, in total and for each type of content.\n\nTikTok finalizes a day 24 to 48 hours after it ends. Meta updates Page insights about once a day. YouTube Analytics finishes a day 48 to 72 hours after it ends.",
         "tags": [
           "Analytics"
         ],
@@ -19422,7 +19589,7 @@
       "post": {
         "operationId": "media.create",
         "summary": "Create a media asset",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile and grants `media:write`.\n\nCreates a media asset in a profile. Upload the file in parts, or send a `source_url` for Postrun to download the file from.\n\nTo upload the file, omit `source_url`. The media asset starts as `uploading`, with an `upload` session. Split the file into parts of `upload.part_size` bytes. Get a URL for each part from `POST /v1/media/{id}/multipart/sign` and send the part to that URL. Then call `POST /v1/media/{id}/multipart/complete`.\n\nComplete the upload within 24 hours of creating the media asset. After 24 hours, the media asset is `failed` and `error.code` is `media_upload_abandoned`.\n\nTo import the file, send `source_url`. The media asset starts as `processing`, and `upload` is null.\n\nA video can be at most 4 GB. Any other file can be at most 1 GiB. A larger file makes the media asset `failed`, and `error.code` is `media_too_large`.\n\nRetrieve the media asset until its `status` is `ready` or `failed`. Then read `per_platform` for the result on each platform.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile and grants `media:write`.\n\nCreates a media asset in a profile. Upload the file in parts, or send a `source_url` for Postrun to download the file from.\n\nTo upload the file, omit `source_url`. The media asset starts as `uploading`, with an `upload` session. Split the file into parts of `upload.part_size` bytes. Get a URL for each part from `POST /v1/media/{id}/multipart/sign` and send the part to that URL. Then call `POST /v1/media/{id}/multipart/complete`.\n\nComplete the upload within 24 hours of creating the media asset. After 24 hours, the media asset is `failed` and `error.code` is `media_upload_abandoned`.\n\nTo import the file, send `source_url`. The media asset starts as `processing`, and `upload` is null.\n\nA video can be at most 4 GB. Any other file can be at most 1 GiB. A larger file makes the media asset `failed`, and `error.code` is `media_too_large`.\n\nRetrieve the media asset until its `status` is `ready` or `failed`. Then read `per_platform` for the result on each platform.",
         "tags": [
           "Media"
         ],
@@ -20895,7 +21062,7 @@
       "get": {
         "operationId": "media.list",
         "summary": "List media assets",
-        "description": "**Authentication.** A secret key, or a frontend token that grants `media:read`. A frontend token gets results only from the profiles it covers.\n\nReturns the media assets in your account, newest first. A frontend token sees only the media assets in the profiles it covers.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that grants `media:read`. A token gets results only from the profiles it covers.\n\nReturns the media assets in your account, newest first. A frontend token sees only the media assets in the profiles it covers.",
         "tags": [
           "Media"
         ],
@@ -21996,7 +22163,7 @@
       "get": {
         "operationId": "media.get",
         "summary": "Retrieve a media asset",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the media asset and grants `media:read`.\n\nRetrieves a media asset, with its `status` and the result for each platform in `per_platform`.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the media asset and grants `media:read`.\n\nRetrieves a media asset, with its `status` and the result for each platform in `per_platform`.",
         "tags": [
           "Media"
         ],
@@ -22951,7 +23118,7 @@
       "patch": {
         "operationId": "media.update",
         "summary": "Update a media asset",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the media asset and grants `media:write`.\n\nUpdates a media asset. Send only the fields to change, and at least one field. A field you omit keeps its value.\n\n`metadata` changes only the keys you send. A key sent as null is removed.\n\nIf Postrun refuses the new `targets`, nothing in the request is saved.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the media asset and grants `media:write`.\n\nUpdates a media asset. Send only the fields to change, and at least one field. A field you omit keeps its value.\n\n`metadata` changes only the keys you send. A key sent as null is removed.\n\nIf Postrun refuses the new `targets`, nothing in the request is saved.",
         "tags": [
           "Media"
         ],
@@ -23984,7 +24151,7 @@
       "delete": {
         "operationId": "media.delete",
         "summary": "Delete a media asset",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the media asset and grants `media:delete`.\n\nDeletes a media asset. A media asset that a post uses cannot be deleted, whatever the status of the post. The error lists those posts in `post_ids`.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the media asset and grants `media:delete`.\n\nDeletes a media asset. A media asset that a post uses cannot be deleted, whatever the status of the post. The error lists those posts in `post_ids`.",
         "tags": [
           "Media"
         ],
@@ -24711,7 +24878,7 @@
       "post": {
         "operationId": "media.signPart",
         "summary": "Create an upload URL for a part",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the media asset and grants `media:write`.\n\nReturns a URL to upload one part of the file, valid for 10 minutes. Send the bytes of the part to the URL with a `PUT` request. Keep the `ETag` header of the `PUT` response for `POST /v1/media/{id}/multipart/complete`.\n\nIf the URL expires before the part is uploaded, request a new URL for the same `part_number`.\n\nThe media asset must have an upload in progress. An upload ends when you complete or abort it, and 24 hours after the media asset was created.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the media asset and grants `media:write`.\n\nReturns a URL to upload one part of the file, valid for 10 minutes. Send the bytes of the part to the URL with a `PUT` request. Keep the `ETag` header of the `PUT` response for `POST /v1/media/{id}/multipart/complete`.\n\nIf the URL expires before the part is uploaded, request a new URL for the same `part_number`.\n\nThe media asset must have an upload in progress. An upload ends when you complete or abort it, and 24 hours after the media asset was created.",
         "tags": [
           "Media"
         ],
@@ -25437,7 +25604,7 @@
       "get": {
         "operationId": "media.listParts",
         "summary": "List uploaded parts",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the media asset and grants `media:write`.\n\nReturns the parts of the file that Postrun has received for the upload of a media asset. To resume an interrupted upload, upload only the parts that are missing, then complete the upload.\n\nThe media asset must have an upload in progress. An upload ends when you complete or abort it, and 24 hours after the media asset was created.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the media asset and grants `media:write`.\n\nReturns the parts of the file that Postrun has received for the upload of a media asset. To resume an interrupted upload, upload only the parts that are missing, then complete the upload.\n\nThe media asset must have an upload in progress. An upload ends when you complete or abort it, and 24 hours after the media asset was created.",
         "tags": [
           "Media"
         ],
@@ -26172,7 +26339,7 @@
       "post": {
         "operationId": "media.complete",
         "summary": "Complete an upload",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the media asset and grants `media:write`.\n\nCompletes the upload of a media asset, and Postrun starts preparing the file. Send every part that you uploaded.\n\nThe media asset in the response is `ready` or `failed` when Postrun finishes with the file during the request, which is common for an image or a GIF. Otherwise it is `processing`. Retrieve the media asset until its `status` is `ready` or `failed`.\n\nCompleting an upload is idempotent. A second request returns the media asset and does not prepare the file again. After an `internal_error`, send the same request again. If the upload was aborted, or is more than 24 hours old, the response is the `failed` media asset.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the media asset and grants `media:write`.\n\nCompletes the upload of a media asset, and Postrun starts preparing the file. Send every part that you uploaded.\n\nThe media asset in the response is `ready` or `failed` when Postrun finishes with the file during the request, which is common for an image or a GIF. Otherwise it is `processing`. Retrieve the media asset until its `status` is `ready` or `failed`.\n\nCompleting an upload is idempotent. A second request returns the media asset and does not prepare the file again. After an `internal_error`, send the same request again. If the upload was aborted, or is more than 24 hours old, the response is the `failed` media asset.",
         "tags": [
           "Media"
         ],
@@ -27200,7 +27367,7 @@
       "post": {
         "operationId": "media.abort",
         "summary": "Abort an upload",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the media asset and grants `media:write`.\n\nAborts the upload of a media asset and discards the parts already uploaded. The media asset becomes `failed`, and `error.code` is `media_upload_abandoned`.\n\nAborting an upload again returns the `failed` media asset. If the upload is already complete, or the file came from `source_url`, the request fails with `409` and `code` `conflict`, and the media asset is unchanged.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the media asset and grants `media:write`.\n\nAborts the upload of a media asset and discards the parts already uploaded. The media asset becomes `failed`, and `error.code` is `media_upload_abandoned`.\n\nAborting an upload again returns the `failed` media asset. If the upload is already complete, or the file came from `source_url`, the request fails with `409` and `code` `conflict`, and the media asset is unchanged.",
         "tags": [
           "Media"
         ],
@@ -28160,7 +28327,7 @@
       "post": {
         "operationId": "posts.create",
         "summary": "Create a post",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile and grants `posts:write`.\n\nCreates a post and its variants. `publish` decides whether the post publishes now, publishes at `schedule_at`, or is saved as a draft.\n\nEach variant’s connection and media assets must belong to the post’s profile, drafts included. When `publish` is `now` or `schedule`, Postrun also checks that the post is ready to publish. The `not_publishable` error lists each problem in `errors`. A draft is saved even when it is not ready.\n\nA `schedule_at` less than 1 minute away is one of those problems. When it is the only one, the error is `schedule_in_past`.\n\nIn a profile that requires approval, the post starts with `approval_status` `pending` and publishes only once it is approved.\n\nWhen the post has a YouTube variant, the response returns before publishing finishes, so its variants can still be `publishing`. Follow the `post.*` events or retrieve the post for the result.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile and grants `posts:write`.\n\nCreates a post and its variants. `publish` decides whether the post publishes now, publishes at `schedule_at`, or is saved as a draft.\n\nEach variant’s connection and media assets must belong to the post’s profile, drafts included. When `publish` is `now` or `schedule`, Postrun also checks that the post is ready to publish. The `not_publishable` error lists each problem in `errors`. A draft is saved even when it is not ready.\n\nA `schedule_at` less than 1 minute away is one of those problems. When it is the only one, the error is `schedule_in_past`.\n\nIn a profile that requires approval, the post starts with `approval_status` `pending` and publishes only once it is approved.\n\nWhen the post has a YouTube variant, the response returns before publishing finishes, so its variants can still be `publishing`. Follow the `post.*` events or retrieve the post for the result.",
         "tags": [
           "Posts"
         ],
@@ -29299,7 +29466,7 @@
       "get": {
         "operationId": "posts.list",
         "summary": "List posts",
-        "description": "**Authentication.** A secret key, or a frontend token that grants `posts:read`. A frontend token gets results only from the profiles it covers.\n\nReturns the posts in your account, newest first unless you send `sort`. A post must match every filter you send.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that grants `posts:read`. A token gets results only from the profiles it covers.\n\nReturns the posts in your account, newest first unless you send `sort`. A post must match every filter you send.",
         "tags": [
           "Posts"
         ],
@@ -30586,7 +30753,7 @@
       "get": {
         "operationId": "posts.get",
         "summary": "Retrieve a post",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:read`.\n\nRetrieves a post with its variants and the media assets they use.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:read`.\n\nRetrieves a post with its variants and the media assets they use.",
         "tags": [
           "Posts"
         ],
@@ -31622,7 +31789,7 @@
       "patch": {
         "operationId": "posts.update",
         "summary": "Update a post",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:write`.\n\nUpdates a post. Send only the fields to change, and at least one field besides `dry_run`. A field you omit keeps its value.\n\nA post can be updated while every variant is `draft`, `scheduled` or `failed`. A post with a `publishing` or `published` variant cannot be updated. A scheduled post cannot be updated in the last minute before its `schedule_at`.\n\n`publish` moves the post to a new state. The move applies to every variant except a failed variant whose `error.retryable` is `false`, which stays `failed`. To publish that variant, send corrected `variants`.\n\nPostrun checks that the post is ready to publish when the update schedules or publishes it, and on every update to a scheduled post. The `not_publishable` error lists each problem in `errors`. A `schedule_at` less than 1 minute away is one of those problems. When it is the only one, the error is `schedule_in_past`.\n\nSending `variants` resets `approval_status`: to `pending` in a profile that requires approval, and to null in a profile that does not. Other fields leave `approval_status` unchanged.\n\nThe update is saved in full or not at all. If the post changed after your request read it, nothing is saved. Retrieve the post and send the update again.\n\nWhen the post has a YouTube variant, the response returns before publishing finishes, so its variants can still be `publishing`. Follow the `post.*` events or retrieve the post for the result.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:write`.\n\nUpdates a post. Send only the fields to change, and at least one field besides `dry_run`. A field you omit keeps its value.\n\nA post can be updated while every variant is `draft`, `scheduled` or `failed`. A post with a `publishing` or `published` variant cannot be updated. A scheduled post cannot be updated in the last minute before its `schedule_at`.\n\n`publish` moves the post to a new state. The move applies to every variant except a failed variant whose `error.retryable` is `false`, which stays `failed`. To publish that variant, send corrected `variants`.\n\nPostrun checks that the post is ready to publish when the update schedules or publishes it, and on every update to a scheduled post. The `not_publishable` error lists each problem in `errors`. A `schedule_at` less than 1 minute away is one of those problems. When it is the only one, the error is `schedule_in_past`.\n\nSending `variants` resets `approval_status`: to `pending` in a profile that requires approval, and to null in a profile that does not. Other fields leave `approval_status` unchanged.\n\nThe update is saved in full or not at all. If the post changed after your request read it, nothing is saved. Retrieve the post and send the update again.\n\nWhen the post has a YouTube variant, the response returns before publishing finishes, so its variants can still be `publishing`. Follow the `post.*` events or retrieve the post for the result.",
         "tags": [
           "Posts"
         ],
@@ -32847,7 +33014,7 @@
       "delete": {
         "operationId": "posts.delete",
         "summary": "Delete a post",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:delete`.\n\nDeletes a post and its variants. Deleting a scheduled post cancels its schedule. A variant that is already published stays on its platform. To delete it from its platform, unpublish the variant first with `POST /v1/posts/{id}/variants/{variant_id}/unpublish`.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:delete`.\n\nDeletes a post and its variants. Deleting a scheduled post cancels its schedule. A variant that is already published stays on its platform. To delete it from its platform, unpublish the variant first with `POST /v1/posts/{id}/variants/{variant_id}/unpublish`.",
         "tags": [
           "Posts"
         ],
@@ -33554,7 +33721,7 @@
       "post": {
         "operationId": "posts.retry",
         "summary": "Retry a post",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:write`.\n\nPublishes the post’s failed variants again, now. Postrun retries each failed variant whose `error.retryable` is `true` and that still has a connection. Every other variant keeps its status.\n\nA post cannot be retried while it is publishing or scheduled to publish. A post cannot be retried either while its approval stops it from publishing: `approval_status` is `pending` or `rejected`, or the post was approved after its `schedule_at`.\n\nTo publish a variant that cannot be retried, update the post with corrected `variants`.\n\nWhen the post has a YouTube variant, the response returns before publishing finishes, so its variants can still be `publishing`. Follow the `post.*` events or retrieve the post for the result.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:write`.\n\nPublishes the post’s failed variants again, now. Postrun retries each failed variant whose `error.retryable` is `true` and that still has a connection. Every other variant keeps its status.\n\nA post cannot be retried while it is publishing or scheduled to publish. A post cannot be retried either while its approval stops it from publishing: `approval_status` is `pending` or `rejected`, or the post was approved after its `schedule_at`.\n\nTo publish a variant that cannot be retried, update the post with corrected `variants`.\n\nWhen the post has a YouTube variant, the response returns before publishing finishes, so its variants can still be `publishing`. Follow the `post.*` events or retrieve the post for the result.",
         "tags": [
           "Posts"
         ],
@@ -34627,7 +34794,7 @@
       "post": {
         "operationId": "posts.unpublish",
         "summary": "Unpublish a variant",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:delete`.\n\nDeletes the published post of a variant from its platform. Postrun cannot restore a deleted post. The variant stays `published` and keeps its `result`. Its `platform_status.state` becomes `unpublished`, and Postrun sends `post.platform_status_changed`.\n\nX, YouTube and Facebook Page variants can be unpublished. On X, Postrun deletes every tweet of a thread. On Facebook, Postrun deletes the Page post, photo, album, reel or video. A story, and a variant on another platform, return `not_implemented`.\n\nUnpublishing is safe to send again. When the variant is already unpublished, or its `platform_status.state` is `removed`, the response is the post unchanged.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:delete`.\n\nDeletes the published post of a variant from its platform. Postrun cannot restore a deleted post. The variant stays `published` and keeps its `result`. Its `platform_status.state` becomes `unpublished`, and Postrun sends `post.platform_status_changed`.\n\nX, YouTube and Facebook Page variants can be unpublished. On X, Postrun deletes every tweet of a thread. On Facebook, Postrun deletes the Page post, photo, album, reel or video. A story, and a variant on another platform, return `not_implemented`.\n\nUnpublishing is safe to send again. When the variant is already unpublished, or its `platform_status.state` is `removed`, the response is the post unchanged.",
         "tags": [
           "Posts"
         ],
@@ -35882,7 +36049,7 @@
       "patch": {
         "operationId": "posts.editVariant",
         "summary": "Edit a published variant",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:write`.\n\nChanges the published post of a variant on its platform. Send only the fields to change, and at least one. A field you omit keeps its current value on the platform, including a change made outside Postrun. The post keeps its ID on the platform.\n\nYouTube and Facebook Page variants can be edited. A story, and a variant on another platform, return `not_implemented`. The variant must be `published`, and its post must still be on the platform.\n\nOn YouTube, `body` and most `settings` can change. On Facebook, only `body` can change. The variant’s `media` cannot change on either platform.\n\nEach field you send must meet the same rules as in `POST /v1/posts`. The `errors` of a `validation_failed` error list each problem.\n\nThe variant’s `body` and `settings` take the values you send. If YouTube does not set a new thumbnail, the rest of the edit still applies, and the variant’s `warnings` has an entry with the code `youtube_thumbnail_failed`.\n\nA variant runs one edit at a time. An edit sent while another edit of the variant runs returns `conflict`. An edit sends no event.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:write`.\n\nChanges the published post of a variant on its platform. Send only the fields to change, and at least one. A field you omit keeps its current value on the platform, including a change made outside Postrun. The post keeps its ID on the platform.\n\nYouTube and Facebook Page variants can be edited. A story, and a variant on another platform, return `not_implemented`. The variant must be `published`, and its post must still be on the platform.\n\nOn YouTube, `body` and most `settings` can change. On Facebook, only `body` can change. The variant’s `media` cannot change on either platform.\n\nEach field you send must meet the same rules as in `POST /v1/posts`. The `errors` of a `validation_failed` error list each problem.\n\nThe variant’s `body` and `settings` take the values you send. If YouTube does not set a new thumbnail, the rest of the edit still applies, and the variant’s `warnings` has an entry with the code `youtube_thumbnail_failed`.\n\nA variant runs one edit at a time. An edit sent while another edit of the variant runs returns `conflict`. An edit sends no event.",
         "tags": [
           "Posts"
         ],
@@ -37222,7 +37389,7 @@
       "post": {
         "operationId": "posts.approve",
         "summary": "Approve a post",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:approve`.\n\nApproves a post whose `approval_status` is `pending` or `rejected`, and sends `post.approved`. Approving a post that is already approved changes nothing, so the request is safe to send again.\n\nAn approved post publishes as it was set to: at `schedule_at`, right away if it was sent with `publish: \"now\"`, or when you schedule or publish it if it is a draft.\n\nA post approved after its `schedule_at` does not publish. It stays `scheduled`, and Postrun sends `post.approved_late`. To publish it, update it with `publish: \"now\"`, or with `publish: \"schedule\"` and a new `schedule_at`. It needs no new approval.\n\nThe response can show the post `scheduled` while it starts publishing. Follow the `post.*` events or retrieve the post for the result.\n\nPostrun stores only the post’s `approval_status`. Who approves, and in what order, is up to your workflow.\n\nA post whose `approval_status` is null needs no approval and cannot be approved or rejected. A post with a `publishing` or `published` variant cannot be approved or rejected either.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:approve`.\n\nApproves a post whose `approval_status` is `pending` or `rejected`, and sends `post.approved`. Approving a post that is already approved changes nothing, so the request is safe to send again.\n\nAn approved post publishes as it was set to: at `schedule_at`, right away if it was sent with `publish: \"now\"`, or when you schedule or publish it if it is a draft.\n\nA post approved after its `schedule_at` does not publish. It stays `scheduled`, and Postrun sends `post.approved_late`. To publish it, update it with `publish: \"now\"`, or with `publish: \"schedule\"` and a new `schedule_at`. It needs no new approval.\n\nThe response can show the post `scheduled` while it starts publishing. Follow the `post.*` events or retrieve the post for the result.\n\nPostrun stores only the post’s `approval_status`. Who approves, and in what order, is up to your workflow.\n\nA post whose `approval_status` is null needs no approval and cannot be approved or rejected. A post with a `publishing` or `published` variant cannot be approved or rejected either.",
         "tags": [
           "Posts"
         ],
@@ -38295,7 +38462,7 @@
       "post": {
         "operationId": "posts.reject",
         "summary": "Reject a post",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:approve`.\n\nRejects a post whose `approval_status` is `pending` or `approved`, and sends `post.rejected`. A rejected post does not publish. Rejecting a post that is already rejected changes nothing.\n\nTo publish the post later, approve it, or update its `variants`, which resets `approval_status`.\n\nA rejection stops the post only before it starts publishing. Once a variant is `publishing`, the post can no longer be rejected.\n\nPostrun stores only the post’s `approval_status`. Who approves, and in what order, is up to your workflow.\n\nA post whose `approval_status` is null needs no approval and cannot be approved or rejected. A post with a `publishing` or `published` variant cannot be approved or rejected either.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:approve`.\n\nRejects a post whose `approval_status` is `pending` or `approved`, and sends `post.rejected`. A rejected post does not publish. Rejecting a post that is already rejected changes nothing.\n\nTo publish the post later, approve it, or update its `variants`, which resets `approval_status`.\n\nA rejection stops the post only before it starts publishing. Once a variant is `publishing`, the post can no longer be rejected.\n\nPostrun stores only the post’s `approval_status`. Who approves, and in what order, is up to your workflow.\n\nA post whose `approval_status` is null needs no approval and cannot be approved or rejected. A post with a `publishing` or `published` variant cannot be approved or rejected either.",
         "tags": [
           "Posts"
         ],
@@ -39368,7 +39535,7 @@
       "post": {
         "operationId": "posts.validate",
         "summary": "Validate a post",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile and grants `posts:read`.\n\nChecks whether a post is ready to publish, without creating it. The checks are the ones `POST /v1/posts` runs with the same `publish` and `schedule_at`, in the same order. Nothing is saved.\n\nYou can send the body of a `POST /v1/posts` request unchanged. `external_id`, `metadata`, `tags`, `notes` and `dry_run` are checked as `POST /v1/posts` checks them, then ignored. Any other field the endpoint does not know is refused with `unknown_field`.\n\nThe response lists each problem in `issues`. An entry has the same fields as an entry in the `errors` of a `not_publishable` error, so one handler reads both. `variants` reports how much of each platform limit every variant uses, for a composer to show.\n\nThe request fails, instead of returning `issues`, when a variant’s connection or media asset is not in the profile, when its connection is on another platform, or when two variants use the same connection.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile and grants `posts:read`.\n\nChecks whether a post is ready to publish, without creating it. The checks are the ones `POST /v1/posts` runs with the same `publish` and `schedule_at`, in the same order. Nothing is saved.\n\nYou can send the body of a `POST /v1/posts` request unchanged. `external_id`, `metadata`, `tags`, `notes` and `dry_run` are checked as `POST /v1/posts` checks them, then ignored. Any other field the endpoint does not know is refused with `unknown_field`.\n\nThe response lists each problem in `issues`. An entry has the same fields as an entry in the `errors` of a `not_publishable` error, so one handler reads both. `variants` reports how much of each platform limit every variant uses, for a composer to show.\n\nThe request fails, instead of returning `issues`, when a variant’s connection or media asset is not in the profile, when its connection is on another platform, or when two variants use the same connection.",
         "tags": [
           "Posts"
         ],
@@ -40237,7 +40404,7 @@
       "get": {
         "operationId": "posts.getAnalytics",
         "summary": "Retrieve post analytics",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:read`.\n\nReturns the lifetime metrics of each variant of a post. TikTok, Instagram, Facebook Page and YouTube variants have metrics.\n\nA variant without metrics has an `error`, and the other variants still return theirs. `analytics_not_supported`: the variant’s platform has no post metrics, the variant is a Facebook Page video that is not a Reel, or the variant is a story.\n\n`analytics_no_data`: the variant is not published, its connection was deleted, or the post was deleted or made private on the platform. It is also returned when the TikTok account has not turned on analytics in the TikTok app, or the platform has not reported the post yet.\n\n`connection_reauth_required`: the variant’s connection must be reconnected. `tiktok_analytics_unavailable`, `instagram_analytics_unavailable`, `facebook_analytics_unavailable` and `youtube_analytics_unavailable`: the platform did not return the variant’s metrics, so read them again later.\n\nTikTok updates metrics 24 to 48 hours after the activity. Meta can take up to 48 hours to report a new post. YouTube returns the live counts of a video at once. YouTube Analytics finishes a day 48 to 72 hours after it ends, so the YouTube Analytics totals of a video are null until its first day is finished.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:read`.\n\nReturns the lifetime metrics of each variant of a post. TikTok, Instagram, Facebook Page and YouTube variants have metrics.\n\nA variant without metrics has an `error`, and the other variants still return theirs. `analytics_not_supported`: the variant’s platform has no post metrics, the variant is a Facebook Page video that is not a Reel, or the variant is a story.\n\n`analytics_no_data`: the variant is not published, its connection was deleted, or the post was deleted or made private on the platform. It is also returned when the TikTok account has not turned on analytics in the TikTok app, or the platform has not reported the post yet.\n\n`connection_reauth_required`: the variant’s connection must be reconnected. `tiktok_analytics_unavailable`, `instagram_analytics_unavailable`, `facebook_analytics_unavailable` and `youtube_analytics_unavailable`: the platform did not return the variant’s metrics, so read them again later.\n\nTikTok updates metrics 24 to 48 hours after the activity. Meta can take up to 48 hours to report a new post. YouTube returns the live counts of a video at once. YouTube Analytics finishes a day 48 to 72 hours after it ends, so the YouTube Analytics totals of a video are null until its first day is finished.",
         "tags": [
           "Analytics"
         ],
@@ -40964,7 +41131,7 @@
       "get": {
         "operationId": "posts.listComments",
         "summary": "List the comments on a variant",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:read`.\n\nReturns the comments on the published post of a variant, read from its platform when you send the request. Send `parent_id` to get the replies to one comment. Comments on the post itself come newest first, but Facebook can rank them instead.\n\nA page can hold fewer comments than `limit`, or none, while `has_more` is true. Instagram returns at most 50 comments a page.\n\nFacebook Page and Instagram variants have comments. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:read`.\n\nReturns the comments on the published post of a variant, read from its platform when you send the request. Send `parent_id` to get the replies to one comment. Comments on the post itself come newest first, but Facebook can rank them instead.\n\nA page can hold fewer comments than `limit`, or none, while `has_more` is true. Instagram returns at most 50 comments a page.\n\nFacebook Page and Instagram variants have comments. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform.",
         "tags": [
           "Comments"
         ],
@@ -41896,7 +42063,7 @@
       "post": {
         "operationId": "posts.createComment",
         "summary": "Comment on a variant",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:write`.\n\nPublishes a comment on the published post of a variant, or a reply to a comment when you send `parent_id`. The platform account of the variant writes the comment.\n\nFacebook Page and Instagram variants have comments. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform.\n\nComments do not count as publishes. If the platform does not confirm the comment, the error is `comment_failed`. List the comments before you send the request again, because the comment may exist.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:write`.\n\nPublishes a comment on the published post of a variant, or a reply to a comment when you send `parent_id`. The platform account of the variant writes the comment.\n\nFacebook Page and Instagram variants have comments. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform.\n\nComments do not count as publishes. If the platform does not confirm the comment, the error is `comment_failed`. List the comments before you send the request again, because the comment may exist.",
         "tags": [
           "Comments"
         ],
@@ -42836,7 +43003,7 @@
       "patch": {
         "operationId": "posts.updateComment",
         "summary": "Update a comment",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:write`.\n\nChanges the text of a comment, hides it from the public, or shows it again. Send `text`, `hidden` or both.\n\n`text` can change only on a comment on Facebook that the variant’s own Facebook Page wrote. Instagram cannot change the text of a comment. `hidden` works on both platforms. The comment’s `supported_actions` says whether its `text` can change and whether it can be hidden.\n\nFacebook Page and Instagram variants have comments. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform. Comments do not count as publishes.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:write`.\n\nChanges the text of a comment, hides it from the public, or shows it again. Send `text`, `hidden` or both.\n\n`text` can change only on a comment on Facebook that the variant’s own Facebook Page wrote. Instagram cannot change the text of a comment. `hidden` works on both platforms. The comment’s `supported_actions` says whether its `text` can change and whether it can be hidden.\n\nFacebook Page and Instagram variants have comments. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform. Comments do not count as publishes.",
         "tags": [
           "Comments"
         ],
@@ -43780,7 +43947,7 @@
       "delete": {
         "operationId": "posts.deleteComment",
         "summary": "Delete a comment",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the post and grants `posts:delete`.\n\nDeletes a comment from the published post of a variant. Postrun cannot restore a deleted comment. Only a comment whose `supported_actions` has `delete` can be deleted.\n\nFacebook Page and Instagram variants have comments. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform. Comments do not count as publishes.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:delete`.\n\nDeletes a comment from the published post of a variant. Postrun cannot restore a deleted comment. Only a comment whose `supported_actions` has `delete` can be deleted.\n\nFacebook Page and Instagram variants have comments. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform. Comments do not count as publishes.",
         "tags": [
           "Comments"
         ],
@@ -44695,7 +44862,7 @@
       "get": {
         "operationId": "tiktok.creatorInfo",
         "summary": "Retrieve TikTok creator info",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the connection and grants `connections:read`.\n\nRetrieves the publish options of the TikTok account behind a connection, as TikTok reports them now: its profile, who can view its photo posts, which interactions it allows, and its longest allowed video.\n\nRetrieve them before your user composes a TikTok post, and offer only the options the account allows. The connection must be a TikTok connection.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the connection and grants `connections:read`.\n\nRetrieves the publish options of the TikTok account behind a connection, as TikTok reports them now: its profile, who can view its photo posts, which interactions it allows, and its longest allowed video.\n\nRetrieve them before your user composes a TikTok post, and offer only the options the account allows. The connection must be a TikTok connection.",
         "tags": [
           "TikTok"
         ],
@@ -45483,7 +45650,7 @@
       "get": {
         "operationId": "youtube.listPlaylists",
         "summary": "List YouTube playlists",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the connection and grants `connections:read`.\n\nReturns the playlists of the YouTube channel of a connection, in the order YouTube returns them. The connection must be a YouTube connection.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the connection and grants `connections:read`.\n\nReturns the playlists of the YouTube channel of a connection, in the order YouTube returns them. The connection must be a YouTube connection.",
         "tags": [
           "YouTube"
         ],
@@ -46334,7 +46501,7 @@
       "post": {
         "operationId": "youtube.createPlaylist",
         "summary": "Create a YouTube playlist",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the connection and grants `connections:write`.\n\nCreates a playlist on the YouTube channel of a connection. The connection must be a YouTube connection.\n\nYouTube may create the playlist even when the request fails with `youtube_playlists_unavailable`. List the playlists before you send the request again.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the connection and grants `connections:write`.\n\nCreates a playlist on the YouTube channel of a connection. The connection must be a YouTube connection.\n\nYouTube may create the playlist even when the request fails with `youtube_playlists_unavailable`. List the playlists before you send the request again.",
         "tags": [
           "YouTube"
         ],
@@ -47141,7 +47308,7 @@
       "get": {
         "operationId": "youtube.listCategories",
         "summary": "List YouTube video categories",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the connection and grants `connections:read`.\n\nReturns the video categories that a YouTube video can use in one country, in the order YouTube returns them. The connection must be a YouTube connection.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the connection and grants `connections:read`.\n\nReturns the video categories that a YouTube video can use in one country, in the order YouTube returns them. The connection must be a YouTube connection.",
         "tags": [
           "YouTube"
         ],
@@ -48007,7 +48174,7 @@
       "get": {
         "operationId": "logs.list",
         "summary": "List request logs",
-        "description": "**Authentication.** A secret key. A frontend token cannot call this endpoint.\n\nReturns the request logs in your account, newest first. Postrun writes one request log for each API call made with a valid secret key or frontend token, and for each publish it runs outside a request. Calls to `/v1/logs` are not logged.\n\nA request log in this list has no `request_body` or `response_body`. Retrieve the request log to read them.",
+        "description": "**Authentication.** A secret key. A token from `POST /v1/tokens` cannot call this endpoint.\n\nReturns the request logs in your account, newest first. Postrun writes one request log for each API call made with a valid secret key or frontend token, for each change made in the Postrun dashboard, and for each publish it runs outside a request. Calls to `/v1/logs` are not logged.\n\nA request log in this list has no `request_body` or `response_body`. Retrieve the request log to read them.",
         "tags": [
           "Logs"
         ],
@@ -48106,11 +48273,12 @@
             "schema": {
               "enum": [
                 "api",
+                "dashboard",
                 "mcp",
                 "scheduler"
               ],
               "type": "string",
-              "description": "Returns only request logs with this `source`. `api`: calls to the API. `scheduler`: publishes Postrun ran outside a request. `mcp`: matches no request log."
+              "description": "Returns only request logs with this `source`. `api`: calls to the API. `dashboard`: changes made in the Postrun dashboard. `scheduler`: publishes Postrun ran outside a request. `mcp`: matches no request log."
             },
             "allowEmptyValue": true,
             "allowReserved": true
@@ -48901,7 +49069,7 @@
       "get": {
         "operationId": "logs.get",
         "summary": "Retrieve a request log",
-        "description": "**Authentication.** A secret key. A frontend token cannot call this endpoint.\n\nRetrieves a request log, including its `request_body` and `response_body`.",
+        "description": "**Authentication.** A secret key. A token from `POST /v1/tokens` cannot call this endpoint.\n\nRetrieves a request log, including its `request_body` and `response_body`.",
         "tags": [
           "Logs"
         ],
@@ -49618,7 +49786,7 @@
       "post": {
         "operationId": "webhooks.createEndpoint",
         "summary": "Create a webhook endpoint",
-        "description": "**Authentication.** A secret key. A frontend token cannot call this endpoint.\n\nCreates a webhook endpoint: a URL that receives the event types you choose.\n\nEach event is a JSON body with three fields. `type` is the event type. `timestamp` is when Postrun recorded the event, as an ISO 8601 timestamp. `data` is the payload, which `GET /v1/webhooks/event-types` describes for each event type.\n\nPostrun signs every event. Read the signing secret in the webhook portal, from `POST /v1/webhooks/portal`. An event can arrive more than once, and events can arrive out of order, so make your handler safe to run twice.",
+        "description": "**Authentication.** A secret key. A token from `POST /v1/tokens` cannot call this endpoint.\n\nCreates a webhook endpoint: a URL that receives the event types you choose.\n\nEach event is a JSON body with three fields. `type` is the event type. `timestamp` is when Postrun recorded the event, as an ISO 8601 timestamp. `data` is the payload, which `GET /v1/webhooks/event-types` describes for each event type.\n\nPostrun signs every event. Read the signing secret in the webhook portal, from `POST /v1/webhooks/portal`. An event can arrive more than once, and events can arrive out of order, so make your handler safe to run twice.",
         "tags": [
           "Webhooks"
         ],
@@ -50396,7 +50564,7 @@
       "get": {
         "operationId": "webhooks.listEndpoints",
         "summary": "List webhook endpoints",
-        "description": "**Authentication.** A secret key. A frontend token cannot call this endpoint.\n\nReturns the webhook endpoints in your account.",
+        "description": "**Authentication.** A secret key. A token from `POST /v1/tokens` cannot call this endpoint.\n\nReturns the webhook endpoints in your account.",
         "tags": [
           "Webhooks"
         ],
@@ -51203,7 +51371,7 @@
       "get": {
         "operationId": "webhooks.getEndpoint",
         "summary": "Retrieve a webhook endpoint",
-        "description": "**Authentication.** A secret key. A frontend token cannot call this endpoint.\n\nRetrieves a webhook endpoint.",
+        "description": "**Authentication.** A secret key. A token from `POST /v1/tokens` cannot call this endpoint.\n\nRetrieves a webhook endpoint.",
         "tags": [
           "Webhooks"
         ],
@@ -51939,7 +52107,7 @@
       "patch": {
         "operationId": "webhooks.updateEndpoint",
         "summary": "Update a webhook endpoint",
-        "description": "**Authentication.** A secret key. A frontend token cannot call this endpoint.\n\nUpdates a webhook endpoint. Send only the fields to change, and at least one field. A field you omit keeps its value.",
+        "description": "**Authentication.** A secret key. A token from `POST /v1/tokens` cannot call this endpoint.\n\nUpdates a webhook endpoint. Send only the fields to change, and at least one field. A field you omit keeps its value.",
         "tags": [
           "Webhooks"
         ],
@@ -52726,7 +52894,7 @@
       "delete": {
         "operationId": "webhooks.deleteEndpoint",
         "summary": "Delete a webhook endpoint",
-        "description": "**Authentication.** A secret key. A frontend token cannot call this endpoint.\n\nDeletes a webhook endpoint. Postrun stops sending events to it.",
+        "description": "**Authentication.** A secret key. A token from `POST /v1/tokens` cannot call this endpoint.\n\nDeletes a webhook endpoint. Postrun stops sending events to it.",
         "tags": [
           "Webhooks"
         ],
@@ -53430,7 +53598,7 @@
       "post": {
         "operationId": "webhooks.createPortal",
         "summary": "Create a webhook portal link",
-        "description": "**Authentication.** A secret key. A frontend token cannot call this endpoint.\n\nCreates a one-time link to the webhook portal. The link and the portal session it opens expire 60 minutes after Postrun creates the link.\n\nIn the portal you can see every webhook endpoint in your account and the events sent to it, and read or rotate each signing secret.",
+        "description": "**Authentication.** A secret key. A token from `POST /v1/tokens` cannot call this endpoint.\n\nCreates a one-time link to the webhook portal. The link and the portal session it opens expire 60 minutes after Postrun creates the link.\n\nIn the portal you can see every webhook endpoint in your account and the events sent to it, and read or rotate each signing secret.",
         "tags": [
           "Webhooks"
         ],
@@ -54105,7 +54273,7 @@
       "get": {
         "operationId": "webhooks.listEventTypes",
         "summary": "List webhook event types",
-        "description": "**Authentication.** A secret key. A frontend token cannot call this endpoint.\n\nReturns every event type a webhook endpoint can receive, with a description of each.",
+        "description": "**Authentication.** A secret key. A token from `POST /v1/tokens` cannot call this endpoint.\n\nReturns every event type a webhook endpoint can receive, with a description of each.",
         "tags": [
           "Webhooks"
         ],
@@ -54778,7 +54946,7 @@
       "post": {
         "operationId": "webhooks.ping",
         "summary": "Send a test event",
-        "description": "**Authentication.** A secret key. A frontend token cannot call this endpoint.\n\nSends a `webhook.ping` event to every webhook endpoint that receives `webhook.ping`. Use it to check that your endpoint receives events and verifies their signatures.",
+        "description": "**Authentication.** A secret key. A token from `POST /v1/tokens` cannot call this endpoint.\n\nSends a `webhook.ping` event to every webhook endpoint that receives `webhook.ping`. Use it to check that your endpoint receives events and verifies their signatures.",
         "tags": [
           "Webhooks"
         ],
@@ -55479,8 +55647,8 @@
     "/tokens": {
       "post": {
         "operationId": "tokens.mint",
-        "summary": "Create a frontend token",
-        "description": "**Authentication.** A secret key. A frontend token cannot call this endpoint.\n\nCreates a frontend token, so your frontend can call Postrun directly. Call it from your server with a secret key that has write access, then send the token to the browser. Keep the secret key on your server.\n\nThe token reaches only the profiles in `profile_scope`, and only the endpoints its `scopes` allow. It works until `expires_at`, or until you delete the secret key that created it.",
+        "summary": "Create a token",
+        "description": "**Authentication.** A secret key. A token from `POST /v1/tokens` cannot call this endpoint.\n\nCreates a token that calls Postrun without your secret key. Call it from your server with a secret key that has write access. Keep the secret key on your server.\n\nA `frontend` token, the default, is for a browser: send it to your frontend. It works for up to 30 minutes and Postrun does not store it.\n\nAn `agent` token is for an AI agent or a script. It works for up to 30 days, and you can list it and revoke it. Postrun returns the token itself only in this response.\n\nEither token reaches only the profiles in `profile_scope`, and only the endpoints its `scopes` allow. It works until `expires_at`, until you revoke it, or until you delete the secret key that created it. Neither token can create, list or revoke tokens.",
         "tags": [
           "Tokens"
         ],
@@ -55489,111 +55657,71 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "profile_scope": {
-                    "anyOf": [
-                      {
-                        "type": "object",
-                        "properties": {
-                          "type": {
-                            "const": "profile_ids",
-                            "description": "Always `profile_ids`: the token covers the listed profiles."
-                          },
-                          "values": {
-                            "type": "array",
-                            "minItems": 1,
-                            "maxItems": 100,
-                            "items": {
-                              "type": "string"
-                            },
-                            "description": "The IDs of the profiles that the token covers."
-                          }
-                        },
-                        "required": [
-                          "type",
-                          "values"
-                        ],
-                        "additionalProperties": false
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "const": "frontend",
+                        "default": "frontend",
+                        "description": "`frontend`, the default: a short-lived token for a browser. Postrun does not store it, so it cannot be listed or revoked."
                       },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "type": {
-                            "const": "external_id",
-                            "description": "Always `external_id`: the token covers the profiles with a listed `external_id`."
-                          },
-                          "values": {
-                            "type": "array",
-                            "minItems": 1,
-                            "maxItems": 50,
-                            "items": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 255
-                            },
-                            "description": "The `external_id` values of the profiles that the token covers."
-                          }
-                        },
-                        "required": [
-                          "type",
-                          "values"
-                        ],
-                        "additionalProperties": false
+                      "profile_scope": {
+                        "$ref": "#/components/schemas/ProfileScope"
                       },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "type": {
-                            "const": "all",
-                            "description": "Always `all`: the token covers every profile in your account."
-                          }
-                        },
-                        "required": [
-                          "type"
-                        ],
-                        "additionalProperties": false
+                      "scopes": {
+                        "$ref": "#/components/schemas/TokenScopes"
+                      },
+                      "ttl_seconds": {
+                        "type": "integer",
+                        "minimum": 60,
+                        "maximum": 1800,
+                        "default": 900,
+                        "description": "How long the token is valid, in seconds, from 60 to 1800. A frontend token cannot be revoked before it expires, so keep the lifetime short."
                       }
-                    ],
-                    "description": "The profiles the token can reach. `profile_ids`: the profiles whose IDs are in `values`. Each ID must belong to a profile in your account. `external_id`: the profiles whose `external_id` is in `values`, checked on every request, so a profile you create or relabel later with a listed `external_id` is included. `all`: every profile in your account, including profiles you create later. Only an `all` token can create a profile or change a profile's `external_id`."
-                  },
-                  "scopes": {
-                    "type": "array",
-                    "minItems": 1,
-                    "items": {
-                      "enum": [
-                        "profiles:read",
-                        "profiles:write",
-                        "profiles:delete",
-                        "connections:read",
-                        "connections:write",
-                        "connections:delete",
-                        "posts:read",
-                        "posts:write",
-                        "posts:delete",
-                        "posts:approve",
-                        "media:read",
-                        "media:write",
-                        "media:delete"
-                      ],
-                      "type": "string"
                     },
-                    "description": "The scopes to grant, at least 1. A scope is `resource:action`, for the resources `profiles`, `connections`, `posts` and `media`. `read`: retrieve and list. `write`: create and update, and includes `read` on the same resource. `delete`: delete, and includes `read` on the same resource. `posts:approve`: approve or reject posts, and includes `posts:read`. `write` includes neither `delete` nor `posts:approve`. An endpoint that accepts only a secret key refuses every frontend token. Each endpoint's authentication note names the scope it needs."
+                    "required": [
+                      "profile_scope",
+                      "scopes"
+                    ],
+                    "additionalProperties": false
                   },
-                  "ttl_seconds": {
-                    "type": "integer",
-                    "minimum": 60,
-                    "maximum": 1800,
-                    "default": 900,
-                    "description": "How long the token is valid, in seconds. A single token cannot be revoked before it expires, so keep the lifetime short."
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "const": "agent",
+                        "description": "`agent`: a token for an AI agent or a script. Postrun stores it, so you can list it and revoke it before it expires."
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100,
+                        "description": "A name that tells you what the token is for, up to 100 characters."
+                      },
+                      "profile_scope": {
+                        "$ref": "#/components/schemas/ProfileScope"
+                      },
+                      "scopes": {
+                        "$ref": "#/components/schemas/TokenScopes"
+                      },
+                      "ttl_seconds": {
+                        "type": "integer",
+                        "minimum": 60,
+                        "maximum": 2592000,
+                        "default": 1800,
+                        "description": "How long the token is valid, in seconds, from 60 to 2,592,000 (30 days)."
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "profile_scope",
+                      "scopes"
+                    ],
+                    "additionalProperties": false
                   }
-                },
-                "required": [
-                  "profile_scope",
-                  "scopes"
                 ],
-                "additionalProperties": false,
-                "description": "The profiles, scopes and lifetime of a new frontend token."
+                "description": "The type, profiles, scopes and lifetime of a new token."
               }
             }
           }
@@ -55615,7 +55743,7 @@
                     },
                     "token": {
                       "type": "string",
-                      "description": "The frontend token. Send it to your frontend, which sends it as `Authorization: Bearer <token>`."
+                      "description": "The token. Send it as `Authorization: Bearer <token>`. Postrun returns it only in this response."
                     },
                     "expires_at": {
                       "type": "string",
@@ -55628,7 +55756,7 @@
                     "token",
                     "expires_at"
                   ],
-                  "description": "A new frontend token and when it expires."
+                  "description": "A new token and when it expires."
                 },
                 "examples": {
                   "example": {
@@ -56293,13 +56421,2159 @@
             "source": "import { createPostrunClient, tokensMint } from '@postrun/js';\n\nconst client = createPostrunClient({ getToken });\n\nconst { data } = await tokensMint({\n  client,\n  body: { /* … */ },\n});"
           }
         ]
+      },
+      "get": {
+        "operationId": "tokens.list",
+        "summary": "List agent tokens",
+        "description": "**Authentication.** A secret key. A token from `POST /v1/tokens` cannot call this endpoint.\n\nReturns the agent tokens of your account, newest first, including expired and revoked ones. Frontend tokens are not stored, so they are not listed.",
+        "tags": [
+          "Tokens"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "description": "The maximum number of items to return on the page."
+            },
+            "allowEmptyValue": true,
+            "allowReserved": true
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "default": 0,
+              "description": "The number of items to skip before the page starts."
+            },
+            "allowEmptyValue": true,
+            "allowReserved": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "object": {
+                      "const": "list",
+                      "description": "Always the string `list`."
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AgentToken"
+                      },
+                      "description": "The items on this page."
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The number of items that match the query, across every page."
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The `limit` used for this page."
+                    },
+                    "offset": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The `offset` used for this page."
+                    },
+                    "has_more": {
+                      "type": "boolean",
+                      "description": "Whether more items follow this page."
+                    }
+                  },
+                  "required": [
+                    "object",
+                    "data",
+                    "total",
+                    "limit",
+                    "offset",
+                    "has_more"
+                  ]
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "object": "list",
+                      "data": [
+                        {
+                          "object": "agent_token",
+                          "id": "tok_01h455vb4pex5vsknk084sn02q",
+                          "name": "Acme Co.",
+                          "status": "active",
+                          "profile_scope": {
+                            "type": "profile_ids",
+                            "values": [
+                              "Example value"
+                            ]
+                          },
+                          "scopes": [
+                            "profiles:read"
+                          ],
+                          "expires_at": "2026-06-16T14:32:08Z",
+                          "revoked_at": "2026-06-16T14:32:08Z",
+                          "created_at": "2026-06-16T14:32:08Z"
+                        }
+                      ],
+                      "total": 1,
+                      "limit": 20,
+                      "offset": 0,
+                      "has_more": false
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "idempotency_key_invalid",
+                        "validation_failed"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "idempotency_key_invalid"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "idempotency_key_invalid": {
+                    "summary": "The `Idempotency-Key` header is empty or too long.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/idempotency_key_invalid",
+                      "title": "The Idempotency-Key header is not valid.",
+                      "status": 400,
+                      "code": "idempotency_key_invalid",
+                      "display_error": "Something went wrong. Please try again.",
+                      "detail": "The `Idempotency-Key` header is empty or too long.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "validation_failed": {
+                    "summary": "The request body or parameters are not valid.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/validation_failed",
+                      "title": "The request is not valid.",
+                      "status": 400,
+                      "code": "validation_failed",
+                      "display_error": "Some details aren't right. Please check them and try again.",
+                      "detail": "The request body or parameters are not valid.",
+                      "request_id": "req_8x2k4m9q1z",
+                      "errors": [
+                        {
+                          "field": "variants.0.settings.privacy_status",
+                          "code": "invalid_value",
+                          "detail": "Expected one of: public, unlisted, private.",
+                          "display_error": "Please choose one of: public, unlisted, private.",
+                          "allowed": [
+                            "public",
+                            "unlisted",
+                            "private"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The request has no valid credential.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "unauthorized"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "unauthorized"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "unauthorized": {
+                    "summary": "The request has no valid credential.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/unauthorized",
+                      "title": "The request has no valid credential.",
+                      "status": 401,
+                      "code": "unauthorized",
+                      "display_error": "We couldn't confirm your access. Please sign in again.",
+                      "detail": "The request has no valid credential.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The credential does not allow this request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "forbidden"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "forbidden"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "forbidden": {
+                    "summary": "The credential is valid but does not permit this request.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/forbidden",
+                      "title": "The credential does not allow this request.",
+                      "status": 403,
+                      "code": "forbidden",
+                      "display_error": "You don't have access to do that.",
+                      "detail": "The credential is valid but does not permit this request.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No resource that the credential can access matches the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "not_found"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "not_found"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "not_found": {
+                    "summary": "The resource does not exist in your account.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/not_found",
+                      "title": "The resource was not found.",
+                      "status": 404,
+                      "code": "not_found",
+                      "display_error": "We couldn't find that item.",
+                      "detail": "The resource does not exist in your account.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "conflict",
+                        "idempotency_request_in_progress"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "conflict"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "conflict": {
+                    "summary": "The request conflicts with the current state of the resource.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/conflict",
+                      "title": "The request conflicts with the current state of the resource.",
+                      "status": 409,
+                      "code": "conflict",
+                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "detail": "The request conflicts with the current state of the resource.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "idempotency_request_in_progress": {
+                    "summary": "A request with this `Idempotency-Key` has not finished yet.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/idempotency_request_in_progress",
+                      "title": "A request with this Idempotency-Key is still running.",
+                      "status": 409,
+                      "code": "idempotency_request_in_progress",
+                      "display_error": "We're still working on this. Please wait a moment.",
+                      "detail": "A request with this `Idempotency-Key` has not finished yet.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A value in the request is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "idempotency_key_reused",
+                        "validation_failed"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "idempotency_key_reused"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "idempotency_key_reused": {
+                    "summary": "The `Idempotency-Key` was already used for a different request.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/idempotency_key_reused",
+                      "title": "The Idempotency-Key was used with a different request.",
+                      "status": 422,
+                      "code": "idempotency_key_reused",
+                      "display_error": "This looks like a different request. Please try again.",
+                      "detail": "The `Idempotency-Key` was already used for a different request.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "validation_failed": {
+                    "summary": "The request body or parameters are not valid.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/validation_failed",
+                      "title": "The request is not valid.",
+                      "status": 422,
+                      "code": "validation_failed",
+                      "display_error": "Some details aren't right. Please check them and try again.",
+                      "detail": "The request body or parameters are not valid.",
+                      "request_id": "req_8x2k4m9q1z",
+                      "errors": [
+                        {
+                          "field": "variants.0.settings.privacy_status",
+                          "code": "invalid_value",
+                          "detail": "Expected one of: public, unlisted, private.",
+                          "display_error": "Please choose one of: public, unlisted, private.",
+                          "allowed": [
+                            "public",
+                            "unlisted",
+                            "private"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Your account exceeded its rate limit.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "rate_limited"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "rate_limited": {
+                    "summary": "Your account sent more requests than its rate limit allows.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/rate_limited",
+                      "title": "Your account exceeded its rate limit.",
+                      "status": 429,
+                      "code": "rate_limited",
+                      "display_error": "Too many requests. Please try again shortly.",
+                      "detail": "Your account sent more requests than its rate limit allows.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "secretKey": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "javascript",
+            "label": "@postrun/js",
+            "source": "import { createPostrunClient, tokensList } from '@postrun/js';\n\nconst client = createPostrunClient({ getToken });\n\nconst { data } = await tokensList({\n  client,\n  query: { /* filters */ },\n});"
+          }
+        ]
+      }
+    },
+    "/tokens/{id}": {
+      "get": {
+        "operationId": "tokens.get",
+        "summary": "Retrieve an agent token",
+        "description": "**Authentication.** A secret key. A token from `POST /v1/tokens` cannot call this endpoint.\n\nReturns an agent token, without the token itself. `status` says whether it still works.",
+        "tags": [
+          "Tokens"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The ID of the agent token."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentToken"
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "object": "agent_token",
+                      "id": "tok_01h455vb4pex5vsknk084sn02q",
+                      "name": "Acme Co.",
+                      "status": "active",
+                      "profile_scope": {
+                        "type": "profile_ids",
+                        "values": [
+                          "Example value"
+                        ]
+                      },
+                      "scopes": [
+                        "profiles:read"
+                      ],
+                      "expires_at": "2026-06-16T14:32:08Z",
+                      "revoked_at": "2026-06-16T14:32:08Z",
+                      "created_at": "2026-06-16T14:32:08Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "idempotency_key_invalid",
+                        "validation_failed"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "idempotency_key_invalid"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "idempotency_key_invalid": {
+                    "summary": "The `Idempotency-Key` header is empty or too long.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/idempotency_key_invalid",
+                      "title": "The Idempotency-Key header is not valid.",
+                      "status": 400,
+                      "code": "idempotency_key_invalid",
+                      "display_error": "Something went wrong. Please try again.",
+                      "detail": "The `Idempotency-Key` header is empty or too long.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "validation_failed": {
+                    "summary": "The request body or parameters are not valid.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/validation_failed",
+                      "title": "The request is not valid.",
+                      "status": 400,
+                      "code": "validation_failed",
+                      "display_error": "Some details aren't right. Please check them and try again.",
+                      "detail": "The request body or parameters are not valid.",
+                      "request_id": "req_8x2k4m9q1z",
+                      "errors": [
+                        {
+                          "field": "variants.0.settings.privacy_status",
+                          "code": "invalid_value",
+                          "detail": "Expected one of: public, unlisted, private.",
+                          "display_error": "Please choose one of: public, unlisted, private.",
+                          "allowed": [
+                            "public",
+                            "unlisted",
+                            "private"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The request has no valid credential.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "unauthorized"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "unauthorized"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "unauthorized": {
+                    "summary": "The request has no valid credential.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/unauthorized",
+                      "title": "The request has no valid credential.",
+                      "status": 401,
+                      "code": "unauthorized",
+                      "display_error": "We couldn't confirm your access. Please sign in again.",
+                      "detail": "The request has no valid credential.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The credential does not allow this request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "forbidden"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "forbidden"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "forbidden": {
+                    "summary": "The credential is valid but does not permit this request.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/forbidden",
+                      "title": "The credential does not allow this request.",
+                      "status": 403,
+                      "code": "forbidden",
+                      "display_error": "You don't have access to do that.",
+                      "detail": "The credential is valid but does not permit this request.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No resource that the credential can access matches the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "not_found"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "not_found"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "not_found": {
+                    "summary": "The resource does not exist in your account.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/not_found",
+                      "title": "The resource was not found.",
+                      "status": 404,
+                      "code": "not_found",
+                      "display_error": "We couldn't find that item.",
+                      "detail": "The resource does not exist in your account.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "conflict",
+                        "idempotency_request_in_progress"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "conflict"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "conflict": {
+                    "summary": "The request conflicts with the current state of the resource.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/conflict",
+                      "title": "The request conflicts with the current state of the resource.",
+                      "status": 409,
+                      "code": "conflict",
+                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "detail": "The request conflicts with the current state of the resource.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "idempotency_request_in_progress": {
+                    "summary": "A request with this `Idempotency-Key` has not finished yet.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/idempotency_request_in_progress",
+                      "title": "A request with this Idempotency-Key is still running.",
+                      "status": 409,
+                      "code": "idempotency_request_in_progress",
+                      "display_error": "We're still working on this. Please wait a moment.",
+                      "detail": "A request with this `Idempotency-Key` has not finished yet.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A value in the request is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "idempotency_key_reused",
+                        "validation_failed"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "idempotency_key_reused"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "idempotency_key_reused": {
+                    "summary": "The `Idempotency-Key` was already used for a different request.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/idempotency_key_reused",
+                      "title": "The Idempotency-Key was used with a different request.",
+                      "status": 422,
+                      "code": "idempotency_key_reused",
+                      "display_error": "This looks like a different request. Please try again.",
+                      "detail": "The `Idempotency-Key` was already used for a different request.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "validation_failed": {
+                    "summary": "The request body or parameters are not valid.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/validation_failed",
+                      "title": "The request is not valid.",
+                      "status": 422,
+                      "code": "validation_failed",
+                      "display_error": "Some details aren't right. Please check them and try again.",
+                      "detail": "The request body or parameters are not valid.",
+                      "request_id": "req_8x2k4m9q1z",
+                      "errors": [
+                        {
+                          "field": "variants.0.settings.privacy_status",
+                          "code": "invalid_value",
+                          "detail": "Expected one of: public, unlisted, private.",
+                          "display_error": "Please choose one of: public, unlisted, private.",
+                          "allowed": [
+                            "public",
+                            "unlisted",
+                            "private"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Your account exceeded its rate limit.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "rate_limited"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "rate_limited": {
+                    "summary": "Your account sent more requests than its rate limit allows.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/rate_limited",
+                      "title": "Your account exceeded its rate limit.",
+                      "status": 429,
+                      "code": "rate_limited",
+                      "display_error": "Too many requests. Please try again shortly.",
+                      "detail": "Your account sent more requests than its rate limit allows.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "secretKey": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "javascript",
+            "label": "@postrun/js",
+            "source": "import { createPostrunClient, tokensGet } from '@postrun/js';\n\nconst client = createPostrunClient({ getToken });\n\nconst { data } = await tokensGet({\n  client,\n  path: { id: '…' },\n});"
+          }
+        ]
+      }
+    },
+    "/tokens/{id}/revoke": {
+      "post": {
+        "operationId": "tokens.revoke",
+        "summary": "Revoke an agent token",
+        "description": "**Authentication.** A secret key. A token from `POST /v1/tokens` cannot call this endpoint.\n\nRevokes an agent token: every request made with it from now on fails with `unauthorized`. Postrun keeps the revoked token, so you can still retrieve and list it. Revoking a revoked token changes nothing and returns it again.",
+        "tags": [
+          "Tokens"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The ID of the agent token."
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentToken"
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "object": "agent_token",
+                      "id": "tok_01h455vb4pex5vsknk084sn02q",
+                      "name": "Acme Co.",
+                      "status": "active",
+                      "profile_scope": {
+                        "type": "profile_ids",
+                        "values": [
+                          "Example value"
+                        ]
+                      },
+                      "scopes": [
+                        "profiles:read"
+                      ],
+                      "expires_at": "2026-06-16T14:32:08Z",
+                      "revoked_at": "2026-06-16T14:32:08Z",
+                      "created_at": "2026-06-16T14:32:08Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "idempotency_key_invalid",
+                        "validation_failed"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "idempotency_key_invalid"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "idempotency_key_invalid": {
+                    "summary": "The `Idempotency-Key` header is empty or too long.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/idempotency_key_invalid",
+                      "title": "The Idempotency-Key header is not valid.",
+                      "status": 400,
+                      "code": "idempotency_key_invalid",
+                      "display_error": "Something went wrong. Please try again.",
+                      "detail": "The `Idempotency-Key` header is empty or too long.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "validation_failed": {
+                    "summary": "The request body or parameters are not valid.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/validation_failed",
+                      "title": "The request is not valid.",
+                      "status": 400,
+                      "code": "validation_failed",
+                      "display_error": "Some details aren't right. Please check them and try again.",
+                      "detail": "The request body or parameters are not valid.",
+                      "request_id": "req_8x2k4m9q1z",
+                      "errors": [
+                        {
+                          "field": "variants.0.settings.privacy_status",
+                          "code": "invalid_value",
+                          "detail": "Expected one of: public, unlisted, private.",
+                          "display_error": "Please choose one of: public, unlisted, private.",
+                          "allowed": [
+                            "public",
+                            "unlisted",
+                            "private"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The request has no valid credential.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "unauthorized"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "unauthorized"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "unauthorized": {
+                    "summary": "The request has no valid credential.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/unauthorized",
+                      "title": "The request has no valid credential.",
+                      "status": 401,
+                      "code": "unauthorized",
+                      "display_error": "We couldn't confirm your access. Please sign in again.",
+                      "detail": "The request has no valid credential.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The credential does not allow this request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "forbidden"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "forbidden"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "forbidden": {
+                    "summary": "The credential is valid but does not permit this request.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/forbidden",
+                      "title": "The credential does not allow this request.",
+                      "status": 403,
+                      "code": "forbidden",
+                      "display_error": "You don't have access to do that.",
+                      "detail": "The credential is valid but does not permit this request.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No resource that the credential can access matches the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "not_found"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "not_found"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "not_found": {
+                    "summary": "The resource does not exist in your account.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/not_found",
+                      "title": "The resource was not found.",
+                      "status": 404,
+                      "code": "not_found",
+                      "display_error": "We couldn't find that item.",
+                      "detail": "The resource does not exist in your account.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "conflict",
+                        "idempotency_request_in_progress"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "conflict"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "conflict": {
+                    "summary": "The request conflicts with the current state of the resource.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/conflict",
+                      "title": "The request conflicts with the current state of the resource.",
+                      "status": 409,
+                      "code": "conflict",
+                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "detail": "The request conflicts with the current state of the resource.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "idempotency_request_in_progress": {
+                    "summary": "A request with this `Idempotency-Key` has not finished yet.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/idempotency_request_in_progress",
+                      "title": "A request with this Idempotency-Key is still running.",
+                      "status": 409,
+                      "code": "idempotency_request_in_progress",
+                      "display_error": "We're still working on this. Please wait a moment.",
+                      "detail": "A request with this `Idempotency-Key` has not finished yet.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A value in the request is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "idempotency_key_reused",
+                        "validation_failed"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "idempotency_key_reused"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "idempotency_key_reused": {
+                    "summary": "The `Idempotency-Key` was already used for a different request.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/idempotency_key_reused",
+                      "title": "The Idempotency-Key was used with a different request.",
+                      "status": 422,
+                      "code": "idempotency_key_reused",
+                      "display_error": "This looks like a different request. Please try again.",
+                      "detail": "The `Idempotency-Key` was already used for a different request.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "validation_failed": {
+                    "summary": "The request body or parameters are not valid.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/validation_failed",
+                      "title": "The request is not valid.",
+                      "status": 422,
+                      "code": "validation_failed",
+                      "display_error": "Some details aren't right. Please check them and try again.",
+                      "detail": "The request body or parameters are not valid.",
+                      "request_id": "req_8x2k4m9q1z",
+                      "errors": [
+                        {
+                          "field": "variants.0.settings.privacy_status",
+                          "code": "invalid_value",
+                          "detail": "Expected one of: public, unlisted, private.",
+                          "display_error": "Please choose one of: public, unlisted, private.",
+                          "allowed": [
+                            "public",
+                            "unlisted",
+                            "private"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Your account exceeded its rate limit.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "rate_limited"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "rate_limited": {
+                    "summary": "Your account sent more requests than its rate limit allows.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/rate_limited",
+                      "title": "Your account exceeded its rate limit.",
+                      "status": 429,
+                      "code": "rate_limited",
+                      "display_error": "Too many requests. Please try again shortly.",
+                      "detail": "Your account sent more requests than its rate limit allows.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "secretKey": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "javascript",
+            "label": "@postrun/js",
+            "source": "import { createPostrunClient, tokensRevoke } from '@postrun/js';\n\nconst client = createPostrunClient({ getToken });\n\nconst { data } = await tokensRevoke({\n  client,\n  path: { id: '…' },\n});"
+          }
+        ]
       }
     },
     "/analytics/posts": {
       "get": {
         "operationId": "analytics.listPosts",
         "summary": "List tracked posts",
-        "description": "**Authentication.** A secret key, or a frontend token that grants `posts:read`. A frontend token gets results only from the profiles it covers.\n\nReturns the tracked posts in your account with their latest metrics, newest first. A tracked post must match every filter you send.\n\nA tracked post is a TikTok, Instagram or Facebook Page post, published through Postrun or not. `captured_at` says when Postrun last read its metrics.\n\n`metadata` matches the metadata of the Postrun post, so it returns only tracked posts whose `source` is `postrun`.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that grants `posts:read`. A token gets results only from the profiles it covers.\n\nReturns the tracked posts in your account with their latest metrics, newest first. A tracked post must match every filter you send.\n\nA tracked post is a TikTok, Instagram or Facebook Page post, published through Postrun or not. `captured_at` says when Postrun last read its metrics.\n\n`metadata` matches the metadata of the Postrun post, so it returns only tracked posts whose `source` is `postrun`.",
         "tags": [
           "Analytics"
         ],
@@ -57223,7 +59497,7 @@
       "get": {
         "operationId": "analytics.listPostHistory",
         "summary": "List the history of a tracked post",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the tracked post and grants `posts:read`.\n\nReturns the metrics of a tracked post at each point Postrun read them, oldest first. A read that returned no metrics has no entry.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the tracked post and grants `posts:read`.\n\nReturns the metrics of a tracked post at each point Postrun read them, oldest first. A read that returned no metrics has no entry.",
         "tags": [
           "Analytics"
         ],
@@ -58005,7 +60279,7 @@
       "get": {
         "operationId": "analytics.getDaily",
         "summary": "Retrieve daily analytics totals",
-        "description": "**Authentication.** A secret key, or a frontend token that grants `posts:read`. A frontend token gets results only from the profiles it covers.\n\nReturns the latest metrics of your tracked posts, summed by the UTC day each post was published. A post adds all of its latest metrics to its publish day, even when the views or likes came on later days.\n\nA tracked post must match every filter you send. A frontend token sums only the profiles it covers.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that grants `posts:read`. A token gets results only from the profiles it covers.\n\nReturns the latest metrics of your tracked posts, summed by the UTC day each post was published. A post adds all of its latest metrics to its publish day, even when the views or likes came on later days.\n\nA tracked post must match every filter you send. A frontend token sums only the profiles it covers.",
         "tags": [
           "Analytics"
         ],
@@ -58783,7 +61057,7 @@
       "get": {
         "operationId": "analytics.listConnectionHistory",
         "summary": "List the daily history of a connection",
-        "description": "**Authentication.** A secret key, or a frontend token that covers the profile of the connection and grants `connections:read`.\n\nReturns the days of the platform account of a connection that Postrun read, newest first. Postrun reads TikTok, Instagram and Facebook Page connections once a day.\n\nThe list starts with the days the platform still reported when Postrun first read the connection.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the connection and grants `connections:read`.\n\nReturns the days of the platform account of a connection that Postrun read, newest first. Postrun reads TikTok, Instagram and Facebook Page connections once a day.\n\nThe list starts with the days the platform still reported when Postrun first read the connection.",
         "tags": [
           "Analytics"
         ],
