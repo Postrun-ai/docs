@@ -16,18 +16,42 @@ There are two ways to connect:
 
 ## Quickstart
 
-You need a [secret key](/authentication#secret-keys) that has write access and the ID of one profile. To find the ID, [list your profiles](/quickstart). The commands below read both from environment variables:
+You need a [secret key](/authentication#secret-keys) that has write access and the ID of one profile. To find the ID, [list your profiles](/quickstart). The examples below read both from environment variables:
 
 ```bash
 export POSTRUN_SECRET_KEY="pr_..."
 export POSTRUN_PROFILE_ID="prof_..."
 ```
 
+The TypeScript examples use `@postrun/js` to create and revoke the token, and the MCP TypeScript SDK to call the server. They use top-level `await`, which needs `"type": "module"` in `package.json`. The second command sets it.
+
+```bash
+npm install @postrun/js @modelcontextprotocol/client
+npm pkg set type=module
+```
+
 <Steps>
   <Step title="Create an agent token">
-    Call `POST /v1/tokens` from your server. This token can write posts in one profile, and it expires after 10 minutes.
+    Create the token on your server. This token can write posts in one profile, and it expires after 10 minutes.
 
-    ```bash
+    <CodeGroup>
+    ```ts @postrun/js
+    import { createPostrunServer } from "@postrun/js/server";
+
+    const postrun = createPostrunServer({
+      secretKey: process.env.POSTRUN_SECRET_KEY!,
+    });
+
+    const { id, token } = await postrun.tokens.mint({
+      type: "agent",
+      name: "draft-writer",
+      profile_scope: { type: "profile_ids", values: [process.env.POSTRUN_PROFILE_ID!] },
+      scopes: ["posts:write"],
+      ttl_seconds: 600,
+    });
+    ```
+
+    ```bash cURL
     curl https://api.postrun.ai/v1/tokens \
       -H "Authorization: Bearer $POSTRUN_SECRET_KEY" \
       -H "Content-Type: application/json" \
@@ -39,6 +63,7 @@ export POSTRUN_PROFILE_ID="prof_..."
         "ttl_seconds": 600
       }'
     ```
+    </CodeGroup>
 
     ```json
     {
@@ -48,18 +73,36 @@ export POSTRUN_PROFILE_ID="prof_..."
     }
     ```
 
-    Postrun returns `token` only in this response. Keep `id`: you revoke the token with it. Put your own `token` in a variable for the next steps:
+    Postrun returns `token` only in this response. Keep `id`: you revoke the token with it. With cURL, put your own `token` in a variable for the next steps:
 
     ```bash
     export POSTRUN_AGENT_TOKEN="eyJhbGci..."
     ```
   </Step>
   <Step title="Call the MCP server">
-    Send the token as a bearer credential. The server is stateless, so one `POST` is a complete call. The `Accept` header must name both `application/json` and `text/event-stream`.
+    Send the token as a bearer credential. The server is stateless, so one `POST` is a complete call. With cURL, the `Accept` header must name both `application/json` and `text/event-stream`. The MCP SDK sets it for you.
 
     This calls the `postrun_api_search` tool, which finds API endpoints from plain words:
 
-    ```bash
+    <CodeGroup>
+    ```ts MCP SDK
+    import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
+
+    const mcp = new Client({ name: "draft-writer", version: "1.0.0" });
+    await mcp.connect(
+      new StreamableHTTPClientTransport(new URL("https://api.postrun.ai/mcp"), {
+        requestInit: { headers: { Authorization: `Bearer ${token}` } },
+      }),
+    );
+
+    const search = await mcp.callTool({
+      name: "postrun_api_search",
+      arguments: { query: "create a draft post" },
+    });
+    console.log(search.content);
+    ```
+
+    ```bash cURL
     curl https://api.postrun.ai/mcp \
       -H "Authorization: Bearer $POSTRUN_AGENT_TOKEN" \
       -H "Content-Type: application/json" \
@@ -72,8 +115,9 @@ export POSTRUN_PROFILE_ID="prof_..."
         }
       }'
     ```
+    </CodeGroup>
 
-    In the response, `result.content[0].text` lists the endpoints this token can call, best match first:
+    The first item of `content` in the result has a `text` that lists the endpoints this token can call, best match first:
 
     ```text
     POST /v1/posts  Create a post  [posts.create, write]
@@ -86,7 +130,24 @@ export POSTRUN_PROFILE_ID="prof_..."
   <Step title="Save a draft">
     Call `postrun_api_write` with one step. The step names the endpoint by its ID from the search, `posts.create`, and carries the request body.
 
-    ```bash
+    <CodeGroup>
+    ```ts MCP SDK
+    const draft = await mcp.callTool({
+      name: "postrun_api_write",
+      arguments: {
+        steps: [{
+          id: "posts.create",
+          body: {
+            profile_id: process.env.POSTRUN_PROFILE_ID,
+            variants: [{ platform: "x", body: "Hello from an agent." }],
+          },
+        }],
+      },
+    });
+    console.log(draft.structuredContent);
+    ```
+
+    ```bash cURL
     curl https://api.postrun.ai/mcp \
       -H "Authorization: Bearer $POSTRUN_AGENT_TOKEN" \
       -H "Content-Type: application/json" \
@@ -107,8 +168,9 @@ export POSTRUN_PROFILE_ID="prof_..."
         }
       }'
     ```
+    </CodeGroup>
 
-    In the response, `result.structuredContent` reports each step. `response` is the post, as `POST /v1/posts` returns it (shortened here):
+    In the result, `structuredContent` reports each step. `response` is the post, as `POST /v1/posts` returns it (shortened here):
 
     ```json
     {
@@ -127,12 +189,25 @@ export POSTRUN_PROFILE_ID="prof_..."
     ```
   </Step>
   <Step title="Revoke the token">
-    Revoke the token as soon as the agent is done. Replace the ID in the path with the `id` from the first step.
+    Revoke the token as soon as the agent is done. With cURL, replace the ID in the path with the `id` from the first step.
 
-    ```bash
+    <CodeGroup>
+    ```ts @postrun/js
+    import { tokensRevoke } from "@postrun/js";
+
+    await mcp.close();
+
+    const { data: revoked } = await tokensRevoke({
+      client: postrun.client,
+      path: { id },
+    });
+    ```
+
+    ```bash cURL
     curl -X POST https://api.postrun.ai/v1/tokens/tok_01masmdqfef6a8geptxraz515c/revoke \
       -H "Authorization: Bearer $POSTRUN_SECRET_KEY"
     ```
+    </CodeGroup>
 
     ```json
     {
@@ -156,35 +231,29 @@ export POSTRUN_PROFILE_ID="prof_..."
 
 Each example runs the whole life of a token: create it, hand the Postrun tools to an agent, and revoke it when the run ends, even if the run fails.
 
-The TypeScript and Python examples import two small functions. Save the file for your language next to the example.
+The TypeScript and Python examples import two small functions. Save the file for your language next to the example. The TypeScript file uses `@postrun/js`. Postrun has no Python SDK, so the Python file calls the API directly.
 
 <CodeGroup>
 ```ts postrun-token.ts
-const API = "https://api.postrun.ai/v1";
-const headers = {
-  Authorization: `Bearer ${process.env.POSTRUN_SECRET_KEY}`,
-  "Content-Type": "application/json",
-};
+import { tokensRevoke } from "@postrun/js";
+import { createPostrunServer } from "@postrun/js/server";
 
-export async function createAgentToken() {
-  const res = await fetch(`${API}/tokens`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify({
-      type: "agent",
-      name: "draft-writer",
-      profile_scope: { type: "profile_ids", values: [process.env.POSTRUN_PROFILE_ID] },
-      scopes: ["posts:write"],
-      ttl_seconds: 600,
-    }),
+const postrun = createPostrunServer({
+  secretKey: process.env.POSTRUN_SECRET_KEY!,
+});
+
+export function createAgentToken() {
+  return postrun.tokens.mint({
+    type: "agent",
+    name: "draft-writer",
+    profile_scope: { type: "profile_ids", values: [process.env.POSTRUN_PROFILE_ID!] },
+    scopes: ["posts:write"],
+    ttl_seconds: 600,
   });
-  if (!res.ok) throw new Error(`Postrun did not create the token: ${await res.text()}`);
-  return (await res.json()) as { id: string; token: string; expires_at: string };
 }
 
 export async function revokeAgentToken(id: string) {
-  const res = await fetch(`${API}/tokens/${id}/revoke`, { method: "POST", headers });
-  if (!res.ok) throw new Error(`Postrun did not revoke the token: ${await res.text()}`);
+  await tokensRevoke({ client: postrun.client, path: { id } });
 }
 ```
 
@@ -219,7 +288,7 @@ The examples that run a model use an OpenAI model, so they also need `OPENAI_API
 <Tabs>
   <Tab title="Vercel AI SDK">
     ```bash
-    npm install ai @ai-sdk/mcp @ai-sdk/openai
+    npm install @postrun/js ai @ai-sdk/mcp @ai-sdk/openai
     npm pkg set type=module
     ```
 
@@ -262,7 +331,7 @@ The examples that run a model use an OpenAI model, so they also need `OPENAI_API
   </Tab>
   <Tab title="Mastra">
     ```bash
-    npm install @mastra/core @mastra/mcp
+    npm install @postrun/js @mastra/core @mastra/mcp
     npm pkg set type=module
     ```
 
@@ -312,30 +381,26 @@ The examples that run a model use an OpenAI model, so they also need `OPENAI_API
     Mastra puts the server name in front of each tool name, so the model sees `postrun_postrun_api_search`.
   </Tab>
   <Tab title="eve">
-    In an eve project, add a connection. eve asks `getToken` for a token when it connects, so the function creates one and reuses it until 1 minute before it expires.
+    In an eve project, install `@postrun/js` and add a connection. eve asks `getToken` for a token when it connects, so the function creates one and reuses it until 1 minute before it expires.
 
     ```ts agent/connections/postrun.ts
+    import { createPostrunServer } from "@postrun/js/server";
     import { defineMcpClientConnection } from "eve/connections";
+
+    const postrun = createPostrunServer({
+      secretKey: process.env.POSTRUN_SECRET_KEY!,
+    });
 
     let current: { token: string; expiresAt: number } | undefined;
 
     async function createAgentToken() {
-      const res = await fetch("https://api.postrun.ai/v1/tokens", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${process.env.POSTRUN_SECRET_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          type: "agent",
-          name: "draft-writer",
-          profile_scope: { type: "profile_ids", values: [process.env.POSTRUN_PROFILE_ID] },
-          scopes: ["posts:write"],
-          ttl_seconds: 600,
-        }),
+      const { token, expires_at } = await postrun.tokens.mint({
+        type: "agent",
+        name: "draft-writer",
+        profile_scope: { type: "profile_ids", values: [process.env.POSTRUN_PROFILE_ID!] },
+        scopes: ["posts:write"],
+        ttl_seconds: 600,
       });
-      if (!res.ok) throw new Error(`Postrun did not create the token: ${await res.text()}`);
-      const { token, expires_at } = await res.json();
       return { token, expiresAt: Date.parse(expires_at) };
     }
 
@@ -543,12 +608,26 @@ Only a token with `{ "type": "all" }` can create a profile. Give an agent `all` 
 A token stops working at the first of these:
 
 - `expires_at` passes.
-- You revoke it with `POST /v1/tokens/{id}/revoke`.
+- You revoke it with `tokensRevoke`, which calls `POST /v1/tokens/{id}/revoke`.
 - You delete the secret key that created it.
 
 Postrun keeps a record of every agent token, without the token itself. A record has a `status`: `active`, `expired` or `revoked`.
 
-```bash
+<CodeGroup>
+```ts @postrun/js
+import { tokensGet, tokensList } from "@postrun/js";
+
+// List your agent tokens, newest first
+const { data: tokens } = await tokensList({ client: postrun.client });
+
+// Retrieve one
+const { data: record } = await tokensGet({
+  client: postrun.client,
+  path: { id: "tok_01masmdqfef6a8geptxraz515c" },
+});
+```
+
+```bash cURL
 # List your agent tokens, newest first
 curl https://api.postrun.ai/v1/tokens \
   -H "Authorization: Bearer $POSTRUN_SECRET_KEY"
@@ -557,6 +636,7 @@ curl https://api.postrun.ai/v1/tokens \
 curl https://api.postrun.ai/v1/tokens/tok_01masmdqfef6a8geptxraz515c \
   -H "Authorization: Bearer $POSTRUN_SECRET_KEY"
 ```
+</CodeGroup>
 
 Each [request log](/api-reference) of a call made with a token shows the token's ID in `token_id`, so you can see what an agent did.
 
