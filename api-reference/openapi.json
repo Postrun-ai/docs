@@ -3961,36 +3961,26 @@
             ],
             "description": "The JSON Schema of the request body. null when the endpoint takes no body."
           },
-          "response": {
-            "type": "object",
-            "properties": {
-              "status": {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991,
-                "description": "The HTTP status of a successful response."
+          "success_status": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "The HTTP status of a successful response."
+          },
+          "response_schema": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
               },
-              "schema": {
-                "anyOf": [
-                  {
-                    "type": "object",
-                    "propertyNames": {
-                      "type": "string"
-                    },
-                    "additionalProperties": {}
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "description": "The JSON Schema of a successful response body. null when the response has no body."
+              {
+                "type": "null"
               }
-            },
-            "required": [
-              "status",
-              "schema"
             ],
-            "description": "The successful response of the endpoint."
+            "description": "The JSON Schema of a successful response body. null when the request does not send `include_response_schema` as true, or when the response has no body."
           },
           "errors": {
             "type": "array",
@@ -4089,13 +4079,14 @@
           "path_parameters",
           "query_parameters",
           "request_body",
-          "response",
+          "success_status",
+          "response_schema",
           "errors",
           "idempotent",
           "token_scope",
           "token_scope_to_publish"
         ],
-        "description": "An operation detail is the full contract of one endpoint that your credential can call: its parameters, request body, response and errors. Every JSON Schema in it is complete, with no references."
+        "description": "An operation detail describes how to call one endpoint that your credential can call: its parameters, request body, success status and errors. Every JSON Schema in it is complete, with no references."
       },
       "PostComment": {
         "type": "object",
@@ -64028,7 +64019,7 @@
       "get": {
         "operationId": "operations.get",
         "summary": "Retrieve an operation",
-        "description": "**Authentication.** A secret key, or any token from `POST /v1/tokens`. A token gets only the endpoints that it can call.\n\nRetrieves the full contract of one endpoint that your credential can call: its parameters, request body, successful response and errors, as JSON Schema. Find the ID with `GET /v1/operations`.",
+        "description": "**Authentication.** A secret key, or any token from `POST /v1/tokens`. A token gets only the endpoints that it can call.\n\nRetrieves how to call one endpoint that your credential can call: its parameters and request body as JSON Schema, the HTTP status of a successful response, and its errors. To also get the JSON Schema of the response body, send `include_response_schema` as true. Find the ID with `GET /v1/operations`.",
         "tags": [
           "Operations"
         ],
@@ -64041,6 +64032,17 @@
               "type": "string",
               "description": "The ID of the endpoint, as the API reference and `GET /v1/operations` list it."
             }
+          },
+          {
+            "name": "include_response_schema",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "description": "If true, `response_schema` has the JSON Schema of the response body. If false, `response_schema` is null."
+            },
+            "allowEmptyValue": true,
+            "allowReserved": true
           }
         ],
         "responses": {
@@ -64077,10 +64079,8 @@
                         }
                       ],
                       "request_body": {},
-                      "response": {
-                        "status": 42,
-                        "schema": {}
-                      },
+                      "success_status": 42,
+                      "response_schema": {},
                       "errors": [
                         {
                           "status": 42,
@@ -64736,7 +64736,7 @@
           {
             "lang": "javascript",
             "label": "@postrun/js",
-            "source": "import { createPostrunClient, operationsGet } from '@postrun/js';\n\nconst client = createPostrunClient({ getToken });\n\nconst { data } = await operationsGet({\n  client,\n  path: { id: '…' },\n});"
+            "source": "import { createPostrunClient, operationsGet } from '@postrun/js';\n\nconst client = createPostrunClient({ getToken });\n\nconst { data } = await operationsGet({\n  client,\n  path: { id: '…' },\n  query: { /* filters */ },\n});"
           }
         ]
       }
