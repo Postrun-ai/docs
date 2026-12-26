@@ -6293,7 +6293,7 @@
                 "type": "null"
               }
             ],
-            "description": "Share of signed-in viewers of each gender over the life of the video, from 0 to 1, keyed by `female`, `male` or `user_specified`. YouTube counts only viewers who were signed in, and withholds the breakdown when too few watched, so it is null for a video or channel with little traffic."
+            "description": "Share of signed-in viewers of each gender over the life of the video, from 0 to 1, keyed by YouTube’s gender value: \"female\", \"male\" or \"genderUserSpecified\". YouTube counts only viewers who were signed in, and withholds the breakdown when too few watched, so it is null for a video or channel with little traffic."
           },
           "views_by_country": {
             "anyOf": [
@@ -6613,7 +6613,7 @@
                 "type": "null"
               }
             ],
-            "description": "Share of signed-in viewers of each gender of the channel’s videos in the last 90 Pacific days, from 0 to 1, keyed by `female`, `male` or `user_specified`. YouTube counts only viewers who were signed in, and withholds the breakdown when too few watched, so it is null for a video or channel with little traffic."
+            "description": "Share of signed-in viewers of each gender of the channel’s videos in the last 90 Pacific days, from 0 to 1, keyed by YouTube’s gender value: \"female\", \"male\" or \"genderUserSpecified\". YouTube counts only viewers who were signed in, and withholds the breakdown when too few watched, so it is null for a video or channel with little traffic."
           },
           "views_by_country": {
             "anyOf": [
