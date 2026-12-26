@@ -7082,7 +7082,7 @@
         "properties": {
           "hosted_connect_url": {
             "type": "string",
-            "description": "The URL of Postrun's hosted connect page for this link. Open it in a popup or a new tab, or send it to your user. It works until `expires_at`, in the first browser that continues from it. Treat it as a secret and never log it.",
+            "description": "The URL of Postrun's hosted connect page for this link. Open it in a popup or a new tab, or send it to your user. Only the first browser that continues from it can use it. Treat it as a secret and never log it.",
             "examples": [
               "https://postrun.ai/connect?connect_code=Zk3lQm0pT2vXbYc8RrN1sA4dE6fG7hJ9kL0mN2oP3qR"
             ]
@@ -7090,7 +7090,7 @@
           "connect_code": {
             "type": "string",
             "pattern": "^[A-Za-z0-9_-]{43}$",
-            "description": "The one-time code of a connect link, 43 base64url characters. It is also the `connect_code` query parameter of `hosted_connect_url`. To run the sign-in in your own page, redeem it with `POST /v1/connect/redeem`. `@postrun/react` does this for you. Treat it as a secret and never log it.",
+            "description": "The code of a connect link, 43 base64url characters. It is also the `connect_code` query parameter of `hosted_connect_url`. To run the sign-in in your own page, redeem it with `POST /v1/connect/redeem`. `@postrun/react` does this for you. Treat it as a secret and never log it.",
             "examples": [
               "Zk3lQm0pT2vXbYc8RrN1sA4dE6fG7hJ9kL0mN2oP3qR"
             ]
@@ -7098,7 +7098,7 @@
           "expires_at": {
             "type": "string",
             "format": "date-time",
-            "description": "When the link stops working if nobody has continued from it, as an ISO 8601 timestamp."
+            "description": "When the link stops working if nobody has continued from it, as an ISO 8601 timestamp. Once your user continues, the browser they continued in can start signing in to each of the link's platforms for 30 minutes from the first redeem, even past `expires_at`. A sign-in that has started can finish within its own `session_expires_at`."
           }
         },
         "required": [
@@ -7106,7 +7106,7 @@
           "connect_code",
           "expires_at"
         ],
-        "description": "A connect link lets your user authorize a platform account for a profile. Open `hosted_connect_url` to use Postrun's hosted connect page, or redeem `connect_code` with `POST /v1/connect/redeem` to run the sign-in in your own page."
+        "description": "A connect link lets your user authorize one platform account on each of its platforms for a profile. Open `hosted_connect_url` to use Postrun's hosted connect page, or redeem `connect_code` with `POST /v1/connect/redeem` to run the sign-in in your own page."
       },
       "ConnectSession": {
         "type": "object",
@@ -7146,16 +7146,7 @@
             ]
           },
           "platform": {
-            "enum": [
-              "x",
-              "linkedin",
-              "facebook_page",
-              "instagram",
-              "tiktok",
-              "youtube"
-            ],
-            "type": "string",
-            "description": "The platform to connect. `x`: an X account. `linkedin`: a LinkedIn personal profile or Company Page, chosen after your user signs in. `facebook_page`: a Facebook Page. `instagram`: an Instagram professional account, connected through an Instagram login. `tiktok`: a TikTok account. `youtube`: a YouTube channel."
+            "$ref": "#/components/schemas/ConnectablePlatform"
           },
           "connection_id": {
             "anyOf": [
@@ -7169,7 +7160,7 @@
                 "type": "null"
               }
             ],
-            "description": "The ID of the connection that the link reconnects, or null when the link connects a new platform account."
+            "description": "The ID of the connection that this session reconnects: the `connection_id` you sent, or the connection of a link from `POST /v1/connections/{id}/reconnect`. null when the session connects a new platform account."
           },
           "return_url": {
             "anyOf": [
@@ -7196,7 +7187,7 @@
           "connection_id",
           "return_url"
         ],
-        "description": "The sign-in session of a redeemed connect link. Pass it to the sign-in that `@postrun/react` runs in your page."
+        "description": "The sign-in session for one platform of a redeemed connect link. Pass it to the sign-in that `@postrun/react` runs in your page."
       },
       "WebhookEventTypeList": {
         "type": "object",
@@ -8216,6 +8207,18 @@
         ],
         "type": "string",
         "description": "The status of the connection. `pending`: your user authorized the platform, and no platform account is chosen yet. `active`: a platform account is chosen and its authorization works. `needs_reauth`: the authorization for the platform account stopped working, and publishing through the connection fails."
+      },
+      "ConnectablePlatform": {
+        "enum": [
+          "x",
+          "linkedin",
+          "facebook_page",
+          "instagram",
+          "tiktok",
+          "youtube"
+        ],
+        "type": "string",
+        "description": "The platform to connect. `x`: an X account. `linkedin`: a LinkedIn personal profile or Company Page, chosen after your user signs in. `facebook_page`: a Facebook Page. `instagram`: an Instagram professional account, connected through an Instagram login. `tiktok`: a TikTok account. `youtube`: a YouTube channel."
       },
       "TikTokPrivacyLevel": {
         "enum": [
@@ -16467,7 +16470,7 @@
       "delete": {
         "operationId": "connections.delete",
         "summary": "Delete a connection",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the connection and grants `connections:delete`.\n\nDeletes a connection, even when variants are scheduled to publish through it. To fix a connection whose `status` is `needs_reauth`, reconnect it with `POST /v1/connections/{id}/reconnect`, which keeps the connection and its scheduled variants.\n\nEach variant that used the connection stays in its post, and its `connection_id` becomes null. A scheduled variant then fails at its `schedule_at` with `connection_required`. To publish it, set its `connection_id` with `PATCH /v1/posts/{id}` and schedule it again.\n\nDeleting a YouTube connection also asks Google to revoke Postrun's access to the channel, unless another connection uses the channel. Postrun deletes what YouTube returned for the connection's variants: each `result` becomes null, and each `error` keeps its `code` without YouTube's details.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the connection and grants `connections:delete`.\n\nDeletes a connection, even when variants are scheduled to publish through it. To fix a connection whose `status` is `needs_reauth`, reconnect it with `POST /v1/connections/{id}/reconnect`, which keeps the connection and its scheduled variants.\n\nEach variant that used the connection stays in its post, and its `connection_id` becomes null. A scheduled variant then fails at its `schedule_at` with `connection_required`. To publish it, set its `connection_id` with `PATCH /v1/posts/{id}` and schedule it again.\n\nPostrun sends `connection.deleted` with the connection as it was before the delete.\n\nDeleting a YouTube connection also asks Google to revoke Postrun's access to the channel, unless another connection uses the channel. Postrun deletes what YouTube returned for the connection's variants: each `result` becomes null, and each `error` keeps its `code` without YouTube's details.",
         "tags": [
           "Connections"
         ],
@@ -18055,8 +18058,8 @@
     "/profiles/{id}/connect": {
       "post": {
         "operationId": "connections.connect",
-        "summary": "Connect a platform account",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile and grants `connections:write`. The `connect_token` from `POST /v1/connect/redeem` cannot call it.\n\nStarts connecting a platform account to a profile. Returns a connect link: open `hosted_connect_url`, or send it to your user. To run the sign-in in your own page, redeem `connect_code` with `POST /v1/connect/redeem`. `@postrun/react` does this for you.\n\nThe link works until `expires_at`, in the first browser that continues from it. It connects at most one platform account.\n\nPostrun creates the connection once your user authorizes the platform. The connection starts `active` when Postrun can tell which platform account to use. Otherwise it starts `pending`: list its platform accounts with `GET /v1/connections/{id}/accounts`, then choose one with `PATCH /v1/connections/{id}`.\n\nConnecting a platform account that the profile already has creates no second connection. When Postrun can tell which platform account your user authorized, the existing connection takes the new authorization and keeps its ID, and the hosted connect page returns that ID.",
+        "summary": "Connect a platform account on each listed platform",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile and grants `connections:write`. Setting `allow_disconnect` to `true` also needs `connections:delete`. The `connect_token` from `POST /v1/connect/redeem` cannot call it.\n\nStarts connecting platform accounts to a profile. Returns a connect link for the `platforms` you list: open `hosted_connect_url`, or send it to your user. To run the sign-in in your own page, redeem `connect_code` with `POST /v1/connect/redeem` once for each platform. `@postrun/react` does this for you.\n\nOnly the first browser that continues from the link can use it. That browser must continue before `expires_at`, and can then start signing in to each listed platform for 30 minutes. The link connects at most one platform account on each listed platform.\n\nPostrun creates the connection once your user authorizes the platform. The connection starts `active` when Postrun can tell which platform account to use. Otherwise it starts `pending`: list its platform accounts with `GET /v1/connections/{id}/accounts`, then choose one with `PATCH /v1/connections/{id}`.\n\nConnecting a platform account that the profile already has creates no second connection. When Postrun can tell which platform account your user authorized, the existing connection takes the new authorization and keeps its ID, and the hosted connect page returns that ID.",
         "tags": [
           "Connections"
         ],
@@ -18078,30 +18081,27 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "platform": {
-                    "enum": [
-                      "x",
-                      "linkedin",
-                      "facebook_page",
-                      "instagram",
-                      "tiktok",
-                      "youtube"
-                    ],
-                    "type": "string",
-                    "description": "The platform to connect. `x`: an X account. `linkedin`: a LinkedIn personal profile or Company Page, chosen after your user signs in. `facebook_page`: a Facebook Page. `instagram`: an Instagram professional account, connected through an Instagram login. `tiktok`: a TikTok account. `youtube`: a YouTube channel."
+                  "platforms": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 6,
+                    "items": {
+                      "$ref": "#/components/schemas/ConnectablePlatform"
+                    },
+                    "description": "The platforms your user can connect with this link, 1 to 6 different ones, in the order the hosted connect page lists them. Your user can connect one platform account on each."
                   },
                   "return_url": {
                     "type": "string",
                     "maxLength": 2048,
                     "format": "uri",
-                    "description": "Where the hosted connect page sends your user when the flow ends: an https URL, or an http://localhost URL for local testing. When the page runs in its own tab, it opens this URL with the result added as query parameters. `status` is `connected_active`, `connected_pending`, `cancelled` or `error`. `connection_id` is present when the connection is known. `reason` is present when `status` is `error`. The URL's other query parameters and its fragment are kept. When the page runs in a popup, it sends the same fields, with `source` set to `postrun:connect`, as a browser message to this URL's origin. Treat `connection_id` as a hint: retrieve the connection with `GET /v1/connections/{id}` before you rely on it."
+                    "description": "Where the hosted connect page sends your user when the flow ends: an https URL, or an http://localhost URL for local testing. When the page runs in its own tab, it opens this URL with one query parameter added, `results`: a JSON array with one entry for each platform of the link, in the link order. Each entry has `platform` and `status`, which is `connected_active`, `connected_pending`, `not_connected`, `cancelled`, `disconnected` or `error`. An entry has `connection_id` when the connection is known, and `reason` when `status` is `error`. The URL's other query parameters and its fragment are kept. When the page runs in a popup, it sends `{ source: 'postrun:connect', results }`, with the same `results` array, as a browser message to this URL's origin. Treat each `connection_id` as a hint: retrieve the connection with `GET /v1/connections/{id}` before you rely on it."
                   },
                   "ttl_seconds": {
                     "type": "integer",
                     "minimum": 60,
                     "maximum": 604800,
                     "default": 600,
-                    "description": "How long `hosted_connect_url` works if nobody continues from it, in seconds, from 60 to 604,800 (7 days). Once your user continues, the link works only in their browser, for 30 minutes."
+                    "description": "How long `hosted_connect_url` works if nobody continues from it, in seconds, from 60 to 604,800 (7 days). Once your user continues, the link works only in their browser, and that browser can start signing in to the link's platforms for 30 minutes, whatever `ttl_seconds` is."
                   },
                   "locale": {
                     "type": "string",
@@ -18111,10 +18111,15 @@
                   },
                   "branding": {
                     "$ref": "#/components/schemas/ConnectBranding"
+                  },
+                  "allow_disconnect": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Whether your user can disconnect, from the hosted connect page, a platform account the profile has on one of the platforms of the link. Disconnecting deletes the connection, as `DELETE /v1/connections/{id}` does."
                   }
                 },
                 "required": [
-                  "platform"
+                  "platforms"
                 ],
                 "additionalProperties": false
               }
@@ -18788,7 +18793,7 @@
       "post": {
         "operationId": "connections.reconnect",
         "summary": "Reconnect a connection",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the connection and grants `connections:write`. The `connect_token` from `POST /v1/connect/redeem` cannot call it.\n\nStarts reconnecting a connection, so your user can authorize its platform account again. Returns a connect link, as `POST /v1/profiles/{id}/connect` does: open `hosted_connect_url`, or redeem `connect_code` with `POST /v1/connect/redeem` to run the sign-in in your own page.\n\nUse it when the `status` of a connection is `needs_reauth`. It works on a connection in any `status`. The connection keeps its ID, its scheduled variants and its results.\n\nYour user must authorize the same platform account. Then the `status` leaves `needs_reauth`, and Postrun sends `connection.restored`. If your user authorizes a different platform account, the connection does not change, and the hosted connect page returns `status` `error` with `reason` `account_not_available`.\n\nA `pending` connection takes the new authorization and stays `pending`. The hosted connect page then asks your user to choose its platform account.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the connection and grants `connections:write`. Setting `allow_disconnect` to `true` also needs `connections:delete`. The `connect_token` from `POST /v1/connect/redeem` cannot call it.\n\nStarts reconnecting a connection, so your user can authorize its platform account again. Returns a connect link for the platform of the connection, as `POST /v1/profiles/{id}/connect` does: open `hosted_connect_url`, or redeem `connect_code` with `POST /v1/connect/redeem` to run the sign-in in your own page.\n\nUse it when the `status` of a connection is `needs_reauth`. It works on a connection in any `status`. The connection keeps its ID, its scheduled variants and its results.\n\nYour user must authorize the same platform account. Then the `status` leaves `needs_reauth`, and Postrun sends `connection.restored`. If your user authorizes a different platform account, the connection does not change, and the `results` entry from the hosted connect page has `status` `error` with `reason` `account_not_available`.\n\nA `pending` connection takes the new authorization and stays `pending`. The hosted connect page then asks your user to choose its platform account.",
         "tags": [
           "Connections"
         ],
@@ -18814,14 +18819,14 @@
                     "type": "string",
                     "maxLength": 2048,
                     "format": "uri",
-                    "description": "Where the hosted connect page sends your user when the flow ends: an https URL, or an http://localhost URL for local testing. When the page runs in its own tab, it opens this URL with the result added as query parameters. `status` is `connected_active`, `connected_pending`, `cancelled` or `error`. `connection_id` is present when the connection is known. `reason` is present when `status` is `error`. The URL's other query parameters and its fragment are kept. When the page runs in a popup, it sends the same fields, with `source` set to `postrun:connect`, as a browser message to this URL's origin. Treat `connection_id` as a hint: retrieve the connection with `GET /v1/connections/{id}` before you rely on it."
+                    "description": "Where the hosted connect page sends your user when the flow ends: an https URL, or an http://localhost URL for local testing. When the page runs in its own tab, it opens this URL with one query parameter added, `results`: a JSON array with one entry for each platform of the link, in the link order. Each entry has `platform` and `status`, which is `connected_active`, `connected_pending`, `not_connected`, `cancelled`, `disconnected` or `error`. An entry has `connection_id` when the connection is known, and `reason` when `status` is `error`. The URL's other query parameters and its fragment are kept. When the page runs in a popup, it sends `{ source: 'postrun:connect', results }`, with the same `results` array, as a browser message to this URL's origin. Treat each `connection_id` as a hint: retrieve the connection with `GET /v1/connections/{id}` before you rely on it."
                   },
                   "ttl_seconds": {
                     "type": "integer",
                     "minimum": 60,
                     "maximum": 604800,
                     "default": 600,
-                    "description": "How long `hosted_connect_url` works if nobody continues from it, in seconds, from 60 to 604,800 (7 days). Once your user continues, the link works only in their browser, for 30 minutes."
+                    "description": "How long `hosted_connect_url` works if nobody continues from it, in seconds, from 60 to 604,800 (7 days). Once your user continues, the link works only in their browser, and that browser can start signing in to the link's platforms for 30 minutes, whatever `ttl_seconds` is."
                   },
                   "locale": {
                     "type": "string",
@@ -18831,6 +18836,11 @@
                   },
                   "branding": {
                     "$ref": "#/components/schemas/ConnectBranding"
+                  },
+                  "allow_disconnect": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Whether your user can disconnect this connection from the hosted connect page. Disconnecting deletes the connection, as `DELETE /v1/connections/{id}` does."
                   }
                 },
                 "additionalProperties": false
@@ -19505,7 +19515,7 @@
       "post": {
         "operationId": "connections.redeem",
         "summary": "Redeem a connect link",
-        "description": "**Authentication.** None. Call it from your user's browser. The connect code in the body is the credential.\n\nStarts the sign-in of a connect link and returns its session. Call it from your user's browser when they continue, then pass the session to the sign-in that `@postrun/react` runs in your page. `@postrun/react` calls it for you.\n\nThe first redeem stores `claim`. A later redeem with the same `claim` returns the same session, so a retry or a page refresh is safe. A redeem with another `claim` returns `connect_link_used`.\n\nA link can be redeemed until its `expires_at`. Its session then lasts 30 minutes, whatever the link's `ttl_seconds` was.",
+        "description": "**Authentication.** None. Call it from your user's browser. The connect code in the body is the credential.\n\nStarts the sign-in to one platform of a connect link and returns its session. Call it from your user's browser when they continue, then pass the session to the sign-in that `@postrun/react` runs in your page. `@postrun/react` calls it for you.\n\nThe first redeem stores `claim`. Later redeems must send the same `claim`. A redeem with another `claim` returns `connect_link_used`, so only one browser can use the link.\n\nRedeem once for each platform you sign in to. `platform` must be one of the platforms of the link, and you can leave it out when the link has one platform.\n\nA redeem for a platform whose sign-in is still running returns the same session, so a retry or a page refresh is safe. On a link from `POST /v1/profiles/{id}/connect`, a redeem without `connection_id` for a platform the link already connected returns `connect_link_used`, until that connection is deleted.\n\nOn a link from `POST /v1/connections/{id}/reconnect`, a redeem after the connection is reconnected returns `connect_link_used`, and a redeem after the connection is deleted returns `not_found`. Sending `connection_id` for a reconnect already in progress returns `connect_link_used`.\n\nThe first redeem must happen before the link's `expires_at`. From the first redeem, that browser can start signing in to the link's other platforms for 30 minutes, whatever the link's `ttl_seconds` was. Each session lasts until its `session_expires_at`.",
         "tags": [
           "Connections"
         ],
@@ -19519,7 +19529,7 @@
                   "connect_code": {
                     "type": "string",
                     "pattern": "^[A-Za-z0-9_-]{43}$",
-                    "description": "The one-time code of a connect link, 43 base64url characters. It is also the `connect_code` query parameter of `hosted_connect_url`. To run the sign-in in your own page, redeem it with `POST /v1/connect/redeem`. `@postrun/react` does this for you. Treat it as a secret and never log it.",
+                    "description": "The code of a connect link, 43 base64url characters. It is also the `connect_code` query parameter of `hosted_connect_url`. To run the sign-in in your own page, redeem it with `POST /v1/connect/redeem`. `@postrun/react` does this for you. Treat it as a secret and never log it.",
                     "examples": [
                       "Zk3lQm0pT2vXbYc8RrN1sA4dE6fG7hJ9kL0mN2oP3qR"
                     ]
@@ -19527,10 +19537,17 @@
                   "claim": {
                     "type": "string",
                     "pattern": "^[A-Za-z0-9_-]{43}$",
-                    "description": "A random value that your page makes once and keeps for this link: 32 random bytes, as 43 base64url characters. The first redeem stores it. Later redeems must send the same value, and they return the same session.",
+                    "description": "A random value that your page makes once and keeps for this link: 32 random bytes, as 43 base64url characters. The first redeem stores it, and later redeems of the link must send the same value.",
                     "examples": [
                       "p0Q9rS8tU7vW6xY5zA4bC3dE2fG1hI0jK9lM8nO7pQ6"
                     ]
+                  },
+                  "platform": {
+                    "$ref": "#/components/schemas/ConnectablePlatform"
+                  },
+                  "connection_id": {
+                    "type": "string",
+                    "description": "The ID of a connection to reconnect instead of connecting a new platform account. On a link from `POST /v1/profiles/{id}/connect`, it must belong to the link's profile and be on the platform you sign in to. On a link from `POST /v1/connections/{id}/reconnect`, you can leave it out, and if you send it, it must be that connection's ID. Your user must authorize the same platform account again."
                   }
                 },
                 "required": [
@@ -19538,7 +19555,7 @@
                   "claim"
                 ],
                 "additionalProperties": false,
-                "description": "The code of a connect link and the claim of the browser that continues from it."
+                "description": "The code of a connect link, the claim of the browser that continues from it, the platform to sign in to, and optionally the connection to reconnect. You can leave out `platform` when the link has one platform, such as a link from `POST /v1/connections/{id}/reconnect`."
               }
             }
           }
@@ -52639,11 +52656,12 @@
                         "post.approved_late",
                         "post.approval_overdue",
                         "connection.needs_reauth",
-                        "connection.restored"
+                        "connection.restored",
+                        "connection.deleted"
                       ],
                       "type": "string"
                     },
-                    "description": "The event types to send to the webhook endpoint. An empty array sends every event type. `webhook.ping`: a test event. `post.published`: a variant published. `post.failed`: a variant failed. `post.completed`: Postrun finished publishing a post. `post.platform_status_changed`: the platform’s status for a published variant changed. `post.approval_requested`: a post needs approval. `post.approved`: a post was approved. `post.rejected`: a post was rejected. `post.approved_late`: a post was approved after its `schedule_at`. `post.approval_overdue`: a post’s `schedule_at` passed while it waited for approval. `connection.needs_reauth`: a connection needs your user to reconnect it. `connection.restored`: a connection works again."
+                    "description": "The event types to send to the webhook endpoint. An empty array sends every event type. `webhook.ping`: a test event. `post.published`: a variant published. `post.failed`: a variant failed. `post.completed`: Postrun finished publishing a post. `post.platform_status_changed`: the platform’s status for a published variant changed. `post.approval_requested`: a post needs approval. `post.approved`: a post was approved. `post.rejected`: a post was rejected. `post.approved_late`: a post was approved after its `schedule_at`. `post.approval_overdue`: a post’s `schedule_at` passed while it waited for approval. `connection.needs_reauth`: a connection needs your user to reconnect it. `connection.restored`: a connection works again. `connection.deleted`: a connection was deleted."
                   }
                 },
                 "required": [
@@ -54978,11 +54996,12 @@
                         "post.approved_late",
                         "post.approval_overdue",
                         "connection.needs_reauth",
-                        "connection.restored"
+                        "connection.restored",
+                        "connection.deleted"
                       ],
                       "type": "string"
                     },
-                    "description": "The event types to send to the webhook endpoint. Replaces the stored list. An empty array sends every event type. Omit `event_types` to keep the current list. `webhook.ping`: a test event. `post.published`: a variant published. `post.failed`: a variant failed. `post.completed`: Postrun finished publishing a post. `post.platform_status_changed`: the platform’s status for a published variant changed. `post.approval_requested`: a post needs approval. `post.approved`: a post was approved. `post.rejected`: a post was rejected. `post.approved_late`: a post was approved after its `schedule_at`. `post.approval_overdue`: a post’s `schedule_at` passed while it waited for approval. `connection.needs_reauth`: a connection needs your user to reconnect it. `connection.restored`: a connection works again."
+                    "description": "The event types to send to the webhook endpoint. Replaces the stored list. An empty array sends every event type. Omit `event_types` to keep the current list. `webhook.ping`: a test event. `post.published`: a variant published. `post.failed`: a variant failed. `post.completed`: Postrun finished publishing a post. `post.platform_status_changed`: the platform’s status for a published variant changed. `post.approval_requested`: a post needs approval. `post.approved`: a post was approved. `post.rejected`: a post was rejected. `post.approved_late`: a post was approved after its `schedule_at`. `post.approval_overdue`: a post’s `schedule_at` passed while it waited for approval. `connection.needs_reauth`: a connection needs your user to reconnect it. `connection.restored`: a connection works again. `connection.deleted`: a connection was deleted."
                   }
                 },
                 "additionalProperties": false

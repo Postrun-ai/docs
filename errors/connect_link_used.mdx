@@ -7,11 +7,11 @@ The connect link was already used.
 
 ## When it happens
 
-A `POST /v1/connect/redeem` sent a `claim` that differs from the one the first redeem of the link stored, so another browser continued from the link. Or the link already connected a platform account.
+A `POST /v1/connect/redeem` sent a `claim` that differs from the one the first redeem of the link stored, so another browser continued from the link. Or the link already connected a platform account on `platform`, already reconnected its connection, or has a reconnect for `connection_id` in progress.
 
 ## How to resolve
 
-Send the `claim` that your page stored for the link. If your user opened the link somewhere else, or already connected their account, create a new link.
+Send the `claim` that your page stored for the link. If your user opened the link somewhere else, or already connected or reconnected that platform account, create a new link.
 
 ## What your user sees
 

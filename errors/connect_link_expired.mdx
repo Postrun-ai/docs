@@ -7,7 +7,7 @@ The connect link has expired.
 
 ## When it happens
 
-A `POST /v1/connect/redeem` sent the code of a connect link that nobody continued from before its `expires_at`, or whose 30-minute sign-in session has ended.
+A `POST /v1/connect/redeem` sent the code of a connect link that nobody continued from before its `expires_at`, or it asked to start signing in to a platform more than 30 minutes after the first redeem of the link.
 
 ## How to resolve
 
