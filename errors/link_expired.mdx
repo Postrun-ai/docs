@@ -1,0 +1,28 @@
+---
+title: "link_expired"
+description: "The link has expired."
+---
+
+The link has expired.
+
+## When it happens
+
+A person opened a link after its `expires_at`. Or `POST /v1/links/{id}/connect/sessions` or `POST /v1/links/{id}/connect/disconnect` was called with the token of the link more than 1 hour after the link's `expires_at`.
+
+## How to resolve
+
+Create a new link with `POST /v1/profiles/{id}/connect`, `POST /v1/connections/{id}/reconnect` or `POST /v1/media/upload-link`, and give it to the person.
+
+## What your user sees
+
+`display_error` is:
+
+> This link has expired. Ask for a new one.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `link_expired` |
+| Channel | Problem response, HTTP 410 |
+| Retryable | No. Change the request or its content before you send it again. |

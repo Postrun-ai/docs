@@ -1,0 +1,28 @@
+---
+title: "link_used"
+description: "The link was already used."
+---
+
+The link was already used.
+
+## When it happens
+
+A connect link already connected a platform account on `platform`, already reconnected its connection, or has a reconnect for `connection_id` in progress. Or the file of an upload link's media asset was already uploaded.
+
+## How to resolve
+
+Retrieve the connection or the media asset to see what the link did. To connect or upload again, create a new link.
+
+## What your user sees
+
+`display_error` is:
+
+> This link was already used. Ask for a new one.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `link_used` |
+| Channel | Problem response, HTTP 409 |
+| Retryable | No. Change the request or its content before you send it again. |

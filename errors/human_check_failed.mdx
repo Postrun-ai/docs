@@ -1,0 +1,28 @@
+---
+title: "human_check_failed"
+description: "The check that a person opened the link did not pass."
+---
+
+The check that a person opened the link did not pass.
+
+## When it happens
+
+Postrun's hosted page for a link could not confirm that a person opened the link in a browser.
+
+## How to resolve
+
+Ask the person to reload the page of the link in a browser. A script cannot open a link.
+
+## What your user sees
+
+`display_error` is:
+
+> We couldn't confirm that you're a person. Reload the page and try again.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `human_check_failed` |
+| Channel | Problem response, HTTP 403 |
+| Retryable | No. Change the request or its content before you send it again. |
