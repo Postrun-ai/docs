@@ -20953,7 +20953,7 @@
                   "source_url": {
                     "type": "string",
                     "format": "uri",
-                    "description": "A public HTTPS URL that Postrun downloads the file from. If Postrun cannot download the file, the media asset becomes `failed` with `error.code` `media_fetch_failed`. Omit `source_url` to upload the file yourself with the `upload` session."
+                    "description": "A public HTTPS URL that Postrun downloads the file from, for example `https://example.com/photo.jpg`. The URL must use port 443, the HTTPS default, and so must every URL it redirects to. If Postrun cannot download the file, the media asset becomes `failed` with `error.code` `media_fetch_failed`. Omit `source_url` to upload the file yourself with the `upload` session."
                   },
                   "targets": {
                     "type": "array",

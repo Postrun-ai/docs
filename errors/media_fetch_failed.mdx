@@ -7,11 +7,11 @@ Postrun could not download the file from `source_url`.
 
 ## When it happens
 
-Postrun could not download a usable file from the `source_url` of a `POST /v1/media`. The URL could not be reached, or it did not return the file. The media asset's `status` becomes `failed`, with this code in `error`. A file that is too large gets `media_too_large` instead.
+Postrun could not download a usable file from the `source_url` of a `POST /v1/media`. The URL, or a URL it redirected to, could not be reached, used a port other than 443, or did not return the file. The media asset's `status` becomes `failed`, with this code in `error`. A file that is too large gets `media_too_large` instead.
 
 ## How to resolve
 
-Check that the URL is public and returns the file, then create a new media asset with it. Or leave out `source_url` and upload the file directly.
+Check that the URL is public, uses port 443, and returns the file, then create a new media asset with it. Or leave out `source_url` and upload the file directly.
 
 ## What your user sees
 
