@@ -60,7 +60,7 @@
             "group": "AI agents",
             "icon": "robot",
             "pages": [
-              "mcp"
+              "ai-agents"
             ]
           },
           {
