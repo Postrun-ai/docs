@@ -57,6 +57,13 @@
             ]
           },
           {
+            "group": "AI agents",
+            "icon": "robot",
+            "pages": [
+              "mcp"
+            ]
+          },
+          {
             "group": "Connections",
             "icon": "plug",
             "pages": [
@@ -134,7 +141,10 @@
             "group": "Tokens",
             "icon": "key",
             "pages": [
-              "POST /tokens"
+              "POST /tokens",
+              "GET /tokens",
+              "GET /tokens/{id}",
+              "POST /tokens/{id}/revoke"
             ]
           },
           {
