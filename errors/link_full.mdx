@@ -1,0 +1,28 @@
+---
+title: "link_full"
+description: "The link reached its limit."
+---
+
+The link reached its limit.
+
+## When it happens
+
+The link already did the most it allows. A connect link connects up to 10 new platform accounts on each platform: once it has on `platform`, it starts no more sign-ins there, and a `pending` connection it created there cannot choose a platform account.
+
+## How to resolve
+
+Create a new link and give it to the person. To change a platform account the profile already has, reconnect its connection.
+
+## What your user sees
+
+`display_error` is:
+
+> This link has reached its limit. Ask for a new one.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `link_full` |
+| Channel | Problem response, HTTP 409 |
+| Retryable | No. Change the request or its content before you send it again. |

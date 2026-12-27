@@ -275,6 +275,7 @@
               "errors/connection_discovery_failed",
               "errors/link_expired",
               "errors/link_used",
+              "errors/link_full",
               "errors/link_revoked",
               "errors/human_check_failed",
               "errors/connect_session_unavailable",

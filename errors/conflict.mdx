@@ -7,7 +7,7 @@ The request conflicts with the current state of the resource.
 
 ## When it happens
 
-The request contradicts the resource as it is now. The `external_id` is already in use. Or the resource is in a state that does not allow the change, such as a post that is publishing, or a retry of a post that is scheduled to publish. Or the post, or a profile, connection or media asset it uses, changed while the request was saved. `detail` describes the conflict, and nothing is saved.
+The request contradicts the resource as it is now. The `external_id` is already in use. Or the resource is in a state that does not allow the change, such as a post that is publishing, or a retry of a post that is scheduled to publish. Or the post, or a profile, connection or media asset it uses, changed while the request was saved. Or a platform account is already being chosen for the `pending` connection, or a reconnect was asked for a `pending` connection, which has no platform account to keep. `detail` describes the conflict, and nothing is saved.
 
 ## How to resolve
 

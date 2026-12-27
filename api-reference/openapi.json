@@ -147,6 +147,7 @@
           "connection_discovery_failed",
           "link_expired",
           "link_used",
+          "link_full",
           "link_revoked",
           "human_check_failed",
           "connect_session_unavailable",
@@ -7838,11 +7839,15 @@
                     "needs_attention"
                   ],
                   "type": "string",
-                  "description": "What the profile has on the platform. `not_connected`: no connection. `connected`: at least one `active` connection. `needs_attention`: one or more connections, and none of them is `active`."
+                  "description": "What the profile has on the platform, from the connections in `accounts`. `not_connected`: no connection. `connected`: at least one `active` connection. `needs_attention`: one or more connections, and none of them is `active`."
                 },
                 "connectable": {
                   "type": "boolean",
                   "description": "Whether `POST /v1/links/{id}/connect/sessions` can start a sign-in to connect a new platform account on this platform."
+                },
+                "account_limit_reached": {
+                  "type": "boolean",
+                  "description": "Whether the link has connected 10 new platform accounts on this platform, the most one link can. When true, `connectable` is false. Signing in again to an account the profile already has does not count. Always false on a link from `POST /v1/connections/{id}/reconnect`."
                 },
                 "connection_id": {
                   "anyOf": [
@@ -8005,13 +8010,14 @@
                       "status"
                     ]
                   },
-                  "description": "The connections of the profile on this platform. On a link from `POST /v1/connections/{id}/reconnect`, only the connection that the link reconnects."
+                  "description": "The connections of the profile on this platform, except a `pending` connection that the last sign-in from this link on this platform did not create. On a link from `POST /v1/connections/{id}/reconnect`, only the connection that the link reconnects."
                 }
               },
               "required": [
                 "platform",
                 "state",
                 "connectable",
+                "account_limit_reached",
                 "connection_id",
                 "result",
                 "accounts"
@@ -15696,7 +15702,7 @@
       "patch": {
         "operationId": "connections.select",
         "summary": "Select a connection's platform account",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the connection and grants `connections:write`.\n\nChooses the platform account of a `pending` connection, which makes the connection `active`. The platform account must be one that `GET /v1/connections/{id}/accounts` lists for the connection. Postrun reads its name and other display details from the platform.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the connection and grants `connections:write`.\n\nChooses the platform account of a `pending` connection, which makes the connection `active`. The platform account must be one that `GET /v1/connections/{id}/accounts` lists for the connection. Postrun reads its name and other display details from the platform.\n\nA second request for the same connection while the first is still choosing returns `conflict`.",
         "tags": [
           "Connections"
         ],
@@ -16143,7 +16149,8 @@
                         "conflict",
                         "idempotency_request_in_progress",
                         "connection_reauth_required",
-                        "connection_not_pending"
+                        "connection_not_pending",
+                        "link_full"
                       ],
                       "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
                       "examples": [
@@ -16228,6 +16235,18 @@
                       "code": "connection_not_pending",
                       "display_error": "This account is already set up.",
                       "detail": "The connection already has a platform account selected.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "link_full": {
+                    "summary": "The link reached its limit.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/link_full",
+                      "title": "The link reached its limit.",
+                      "status": 409,
+                      "code": "link_full",
+                      "display_error": "This link has reached its limit. Ask for a new one.",
+                      "detail": "The link reached its limit.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   }
@@ -18216,7 +18235,7 @@
       "post": {
         "operationId": "connections.connect",
         "summary": "Connect a platform account on each listed platform",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile and grants `connections:write`. Setting `allow_disconnect` to `true` also needs `connections:delete`.\n\nStarts connecting platform accounts to a profile. Returns a connect link for the `platforms` you list: its `url` opens the hosted connect page, so open it or send it to your user. To connect from your own page, call `POST /v1/links/{id}/connect/sessions` once for each platform. `@postrun/react` does this for you.\n\nAnyone who has the `url` can open the link until `expires_at`, and can then start signing in to each listed platform for up to 1 hour. The link connects at most one platform account on each listed platform. To stop the link early, revoke it with `DELETE /v1/links/{id}`.\n\nPostrun creates the connection once your user authorizes the platform. The connection starts `active` when Postrun can tell which platform account to use. Otherwise it starts `pending`: list its platform accounts with `GET /v1/connections/{id}/accounts`, then choose one with `PATCH /v1/connections/{id}`.\n\nConnecting a platform account that the profile already has creates no second connection. When Postrun can tell which platform account your user authorized, the existing connection takes the new authorization and keeps its ID, and the hosted connect page returns that ID.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile and grants `connections:write`. Setting `allow_disconnect` to `true` also needs `connections:delete`.\n\nStarts connecting platform accounts to a profile. Returns a connect link for the `platforms` you list: its `url` opens the hosted connect page, so open it or send it to your user. To connect from your own page, call `POST /v1/links/{id}/connect/sessions` once for each platform. `@postrun/react` does this for you.\n\nAnyone who has the `url` can open the link until `expires_at`, and can then start signing in to each listed platform for up to 1 hour. The link connects up to 10 new platform accounts on each listed platform. To stop the link early, revoke it with `DELETE /v1/links/{id}`.\n\nPostrun creates the connection once your user authorizes the platform. The connection starts `active` when Postrun can tell which platform account to use. Otherwise it starts `pending`: list its platform accounts with `GET /v1/connections/{id}/accounts`, then choose one with `PATCH /v1/connections/{id}`.\n\nConnecting a platform account that the profile already has creates no second connection. When Postrun can tell which platform account your user authorized, the existing connection takes the new authorization and keeps its ID, and the hosted connect page returns that ID.",
         "tags": [
           "Connections"
         ],
@@ -18245,7 +18264,7 @@
                     "items": {
                       "$ref": "#/components/schemas/ConnectablePlatform"
                     },
-                    "description": "The platforms your user can connect with this link, 1 to 6 different ones, in the order the hosted connect page lists them. Your user can connect one platform account on each."
+                    "description": "The platforms your user can connect with this link, 1 to 6 different ones, in the order the hosted connect page lists them."
                   },
                   "return_url": {
                     "type": "string",
@@ -18259,12 +18278,6 @@
                     "maximum": 604800,
                     "default": 600,
                     "description": "How long the connect link can be opened, in seconds, from 60 to 604,800 (7 days). A person who opened it before then can keep signing in to the link's platforms for up to 1 hour."
-                  },
-                  "locale": {
-                    "type": "string",
-                    "maxLength": 35,
-                    "default": "auto",
-                    "description": "The language of the hosted page: `auto`, or a BCP 47 language tag such as `fr-CA`. `auto` follows your user's browser. The page shows English when it does not support the language."
                   },
                   "branding": {
                     "$ref": "#/components/schemas/LinkBranding"
@@ -18951,7 +18964,7 @@
       "post": {
         "operationId": "connections.reconnect",
         "summary": "Reconnect a connection",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the connection and grants `connections:write`. Setting `allow_disconnect` to `true` also needs `connections:delete`.\n\nStarts reconnecting a connection, so your user can authorize its platform account again. Returns a connect link for the platform of the connection, as `POST /v1/profiles/{id}/connect` does: open its `url`, or call `POST /v1/links/{id}/connect/sessions` to run the sign-in in your own page.\n\nUse it when the `status` of a connection is `needs_reauth`. It works on a connection in any `status`. The connection keeps its ID, its scheduled variants and its results.\n\nYour user must authorize the same platform account. Then the `status` leaves `needs_reauth`, and Postrun sends `connection.restored`. If your user authorizes a different platform account, the connection does not change, and the `results` entry from the hosted connect page has `status` `error` with `reason` `account_not_available`.\n\nA `pending` connection takes the new authorization and stays `pending`. The hosted connect page then asks your user to choose its platform account.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the connection and grants `connections:write`. Setting `allow_disconnect` to `true` also needs `connections:delete`.\n\nStarts reconnecting a connection, so your user can authorize its platform account again. Returns a connect link for the platform of the connection, as `POST /v1/profiles/{id}/connect` does: open its `url`, or call `POST /v1/links/{id}/connect/sessions` to run the sign-in in your own page.\n\nUse it when the `status` of a connection is `needs_reauth`. It also works on an `active` connection. The connection keeps its ID, its scheduled variants and its results.\n\nYour user must authorize the same platform account. Then the `status` leaves `needs_reauth`, and Postrun sends `connection.restored`. If your user authorizes a different platform account, the connection does not change, and the `results` entry from the hosted connect page has `status` `error` with `reason` `account_not_available`.\n\nA `pending` connection has no platform account to keep, so it returns `conflict`. Choose its platform account with `PATCH /v1/connections/{id}`, or connect the platform again with `POST /v1/profiles/{id}/connect`.",
         "tags": [
           "Connections"
         ],
@@ -18985,12 +18998,6 @@
                     "maximum": 604800,
                     "default": 600,
                     "description": "How long the connect link can be opened, in seconds, from 60 to 604,800 (7 days). A person who opened it before then can keep signing in to the link's platforms for up to 1 hour."
-                  },
-                  "locale": {
-                    "type": "string",
-                    "maxLength": 35,
-                    "default": "auto",
-                    "description": "The language of the hosted page: `auto`, or a BCP 47 language tag such as `fr-CA`. `auto` follows your user's browser. The page shows English when it does not support the language."
                   },
                   "branding": {
                     "$ref": "#/components/schemas/LinkBranding"
@@ -21978,7 +21985,7 @@
       "post": {
         "operationId": "links.createConnectSession",
         "summary": "Start a sign-in from a link",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the link and grants `connections:write`.\n\nStarts the sign-in to one platform of a connect link and returns its session. Call it when your user chooses a platform, then pass the session to the sign-in that `@postrun/react` runs in your page. `@postrun/react` calls it for you.\n\nCall it once for each platform you sign in to. `platform` must be one of the platforms of the link, and you can leave it out when the link has one platform.\n\nA request for a platform whose sign-in is still running returns the same session, so a retry or a page refresh is safe. On a link from `POST /v1/profiles/{id}/connect`, a request without `connection_id` for a platform the link already connected returns `link_used`, until that connection is deleted.\n\nOn a link from `POST /v1/connections/{id}/reconnect`, a request after the connection is reconnected returns `link_used`, and a request after the connection is deleted returns `not_found`. Sending `connection_id` for a reconnect already in progress returns `link_used`.\n\nThe token of a link can start sign-ins until 1 hour after the link's `expires_at`. A secret key, or a token from `POST /v1/tokens`, can start them until the link is revoked. Each session lasts until its `session_expires_at`.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the link and grants `connections:write`.\n\nStarts the sign-in to one platform of a connect link and returns its session. Call it when your user chooses a platform, then pass the session to the sign-in that `@postrun/react` runs in your page. `@postrun/react` calls it for you.\n\nCall it once for each platform you sign in to. `platform` must be one of the platforms of the link, and you can leave it out when the link has one platform.\n\nA request for a platform whose sign-in is still running returns the same session, so a retry or a page refresh is safe.\n\nOn a link from `POST /v1/profiles/{id}/connect`, a request without `connection_id` starts a sign-in that connects one more platform account. After the link has connected 10 new platform accounts on the platform, it returns `link_full`. Signing in to an account the profile already has reconnects that connection and does not count.\n\nA sign-in that leaves the connection `pending` does not count either: choosing its platform account with `PATCH /v1/connections/{id}` does. The link keeps one such `pending` connection per platform, and a newer one replaces it.\n\nWith `connection_id`, the request reconnects that connection, which must already have a platform account. Sending `connection_id` for a reconnect already in progress returns `link_used`.\n\nOn a link from `POST /v1/connections/{id}/reconnect`, a request after the connection is reconnected returns `link_used`, and a request after the connection is deleted returns `not_found`.\n\nThe token of a link lasts 1 hour from when the link was opened, so it can start sign-ins until at most 1 hour after the link's `expires_at`. A secret key, or a token from `POST /v1/tokens`, can start them until the link is revoked. Each session lasts until its `session_expires_at`.\n\nA sign-in that fails, or that ends more than 1 hour after its `session_expires_at`, creates and changes no connection, and the platform can be signed in to again.",
         "tags": [
           "Links"
         ],
@@ -22410,7 +22417,8 @@
                       "enum": [
                         "conflict",
                         "idempotency_request_in_progress",
-                        "link_used"
+                        "link_used",
+                        "link_full"
                       ],
                       "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
                       "examples": [
@@ -22485,6 +22493,18 @@
                       "detail": "The link was already used.",
                       "request_id": "req_8x2k4m9q1z"
                     }
+                  },
+                  "link_full": {
+                    "summary": "The link reached its limit.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/link_full",
+                      "title": "The link reached its limit.",
+                      "status": 409,
+                      "code": "link_full",
+                      "display_error": "This link has reached its limit. Ask for a new one.",
+                      "detail": "The link reached its limit.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
                   }
                 }
               }
@@ -22514,8 +22534,7 @@
                     "code": {
                       "type": "string",
                       "enum": [
-                        "link_revoked",
-                        "link_expired"
+                        "link_revoked"
                       ],
                       "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
                       "examples": [
@@ -22564,18 +22583,6 @@
                       "code": "link_revoked",
                       "display_error": "This link no longer works. Ask for a new one.",
                       "detail": "The link was revoked.",
-                      "request_id": "req_8x2k4m9q1z"
-                    }
-                  },
-                  "link_expired": {
-                    "summary": "The link has expired.",
-                    "value": {
-                      "type": "https://docs.postrun.ai/errors/link_expired",
-                      "title": "The link has expired.",
-                      "status": 410,
-                      "code": "link_expired",
-                      "display_error": "This link has expired. Ask for a new one.",
-                      "detail": "The link has expired.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   }
@@ -22871,7 +22878,7 @@
       "get": {
         "operationId": "links.getConnectStatus",
         "summary": "Retrieve the connection status of a link",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the link and grants `connections:read`.\n\nReturns what a connect link has done on each of its platforms, and the connections that the profile has there. Call it after a sign-in ends to learn which connection it created or reconnected.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the link and grants `connections:read`.\n\nReturns what a connect link has done on each of its platforms, and the connections that the profile has there. A `pending` connection is listed only when a sign-in from this link created it. Call it after a sign-in ends to learn which connection it created or reconnected.",
         "tags": [
           "Links"
         ],
@@ -22904,6 +22911,7 @@
                           "platform": "x",
                           "state": "not_connected",
                           "connectable": false,
+                          "account_limit_reached": false,
                           "connection_id": "conn_01h455vb4pex5vsknk084sn02q",
                           "result": {
                             "status": "connected_active",
@@ -23572,7 +23580,7 @@
       "post": {
         "operationId": "links.disconnect",
         "summary": "Delete a connection from a link",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the link and grants `connections:delete`.\n\nDeletes a connection of the profile on one of the platforms of a connect link, as `DELETE /v1/connections/{id}` does, and returns the status of the link. The link must have been created with `allow_disconnect` set to `true`. On a link from `POST /v1/connections/{id}/reconnect`, only the connection that the link reconnects can be deleted.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the link and grants `connections:delete`.\n\nDeletes a connection of the profile on one of the platforms of a connect link, as `DELETE /v1/connections/{id}` does, and returns the status of the link. The link must have been created with `allow_disconnect` set to `true`.\n\nOn a link from `POST /v1/connections/{id}/reconnect`, only the connection that the link reconnects can be deleted. A `pending` connection can be deleted only when a sign-in from this link created it.",
         "tags": [
           "Links"
         ],
@@ -23628,6 +23636,7 @@
                           "platform": "x",
                           "state": "not_connected",
                           "connectable": false,
+                          "account_limit_reached": false,
                           "connection_id": "conn_01h455vb4pex5vsknk084sn02q",
                           "result": {
                             "status": "connected_active",
@@ -24112,8 +24121,7 @@
                     "code": {
                       "type": "string",
                       "enum": [
-                        "link_revoked",
-                        "link_expired"
+                        "link_revoked"
                       ],
                       "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
                       "examples": [
@@ -24162,18 +24170,6 @@
                       "code": "link_revoked",
                       "display_error": "This link no longer works. Ask for a new one.",
                       "detail": "The link was revoked.",
-                      "request_id": "req_8x2k4m9q1z"
-                    }
-                  },
-                  "link_expired": {
-                    "summary": "The link has expired.",
-                    "value": {
-                      "type": "https://docs.postrun.ai/errors/link_expired",
-                      "title": "The link has expired.",
-                      "status": 410,
-                      "code": "link_expired",
-                      "display_error": "This link has expired. Ask for a new one.",
-                      "detail": "The link has expired.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   }
@@ -24381,6 +24377,811 @@
             "lang": "javascript",
             "label": "@postrun/js",
             "source": "import { createPostrunClient, linksDisconnect } from '@postrun/js';\n\nconst client = createPostrunClient({ getToken });\n\nconst { data } = await linksDisconnect({\n  client,\n  path: { id: '…' },\n  body: { /* … */ },\n});"
+          }
+        ]
+      }
+    },
+    "/links/{id}/connect/discard": {
+      "post": {
+        "operationId": "links.discardPending",
+        "summary": "Discard the unfinished connection of a link",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the link and grants `connections:write`.\n\nDeletes the `pending` connection that a sign-in from this connect link created, as `DELETE /v1/connections/{id}` does, and returns the status of the link. Call it when your user cannot or will not choose a platform account for it, for example when `GET /v1/connections/{id}/accounts` lists none.\n\nIt works whether or not the link allows disconnecting, and deletes only that connection: never a connection with a platform account, nor one that another link, a person in the dashboard, or a request to the API created. The platform can be signed in to again, and the connection never counted toward the accounts that the link can add.",
+        "tags": [
+          "Links"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The ID of the link."
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "connection_id": {
+                    "type": "string",
+                    "description": "The ID of the connection to delete."
+                  }
+                },
+                "required": [
+                  "connection_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectStatus"
+                },
+                "examples": {
+                  "example": {
+                    "value": {
+                      "profile_id": "prof_01h455vb4pex5vsknk084sn02q",
+                      "allow_disconnect": false,
+                      "networks": [
+                        {
+                          "platform": "x",
+                          "state": "not_connected",
+                          "connectable": false,
+                          "account_limit_reached": false,
+                          "connection_id": "conn_01h455vb4pex5vsknk084sn02q",
+                          "result": {
+                            "status": "connected_active",
+                            "connection_id": "conn_01h455vb4pex5vsknk084sn02q"
+                          },
+                          "accounts": [
+                            {
+                              "connection_id": "conn_01h455vb4pex5vsknk084sn02q",
+                              "external_account_name": "Acme",
+                              "username": "acme",
+                              "status": "active"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "idempotency_key_invalid",
+                        "validation_failed"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "idempotency_key_invalid"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem, at most 20. When the request has more problems, `detail` gives the total and `errors` lists the first 20. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "idempotency_key_invalid": {
+                    "summary": "The `Idempotency-Key` header is empty or too long.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/idempotency_key_invalid",
+                      "title": "The Idempotency-Key header is not valid.",
+                      "status": 400,
+                      "code": "idempotency_key_invalid",
+                      "display_error": "Something went wrong. Please try again.",
+                      "detail": "The `Idempotency-Key` header is empty or too long.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "validation_failed": {
+                    "summary": "The request body or parameters are not valid.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/validation_failed",
+                      "title": "The request is not valid.",
+                      "status": 400,
+                      "code": "validation_failed",
+                      "display_error": "Some details aren't right. Please check them and try again.",
+                      "detail": "The request body or parameters are not valid.",
+                      "request_id": "req_8x2k4m9q1z",
+                      "errors": [
+                        {
+                          "field": "variants.0.settings.privacy_status",
+                          "code": "invalid_value",
+                          "detail": "Expected one of: public, unlisted, private.",
+                          "display_error": "Please choose one of: public, unlisted, private.",
+                          "allowed": [
+                            "public",
+                            "unlisted",
+                            "private"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The request has no valid credential.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "unauthorized"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "unauthorized"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem, at most 20. When the request has more problems, `detail` gives the total and `errors` lists the first 20. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "unauthorized": {
+                    "summary": "The request has no valid credential.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/unauthorized",
+                      "title": "The request has no valid credential.",
+                      "status": 401,
+                      "code": "unauthorized",
+                      "display_error": "We couldn't confirm your access. Please sign in again.",
+                      "detail": "The request has no valid credential.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The credential does not allow this request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "forbidden"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "forbidden"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem, at most 20. When the request has more problems, `detail` gives the total and `errors` lists the first 20. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "forbidden": {
+                    "summary": "The credential is valid but does not permit this request.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/forbidden",
+                      "title": "The credential does not allow this request.",
+                      "status": 403,
+                      "code": "forbidden",
+                      "display_error": "You don't have access to do that.",
+                      "detail": "The credential is valid but does not permit this request.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No resource that the credential can access matches the request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "not_found"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "not_found"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem, at most 20. When the request has more problems, `detail` gives the total and `errors` lists the first 20. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "not_found": {
+                    "summary": "The resource does not exist in your account.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/not_found",
+                      "title": "The resource was not found.",
+                      "status": 404,
+                      "code": "not_found",
+                      "display_error": "We couldn't find that item.",
+                      "detail": "The resource does not exist in your account.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state of the resource.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "conflict",
+                        "idempotency_request_in_progress"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "conflict"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem, at most 20. When the request has more problems, `detail` gives the total and `errors` lists the first 20. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "conflict": {
+                    "summary": "The request conflicts with the current state of the resource.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/conflict",
+                      "title": "The request conflicts with the current state of the resource.",
+                      "status": 409,
+                      "code": "conflict",
+                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "detail": "The request conflicts with the current state of the resource.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "idempotency_request_in_progress": {
+                    "summary": "A request with this `Idempotency-Key` has not finished yet.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/idempotency_request_in_progress",
+                      "title": "A request with this Idempotency-Key is still running.",
+                      "status": 409,
+                      "code": "idempotency_request_in_progress",
+                      "display_error": "We're still working on this. Please wait a moment.",
+                      "detail": "A request with this `Idempotency-Key` has not finished yet.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The resource is no longer available.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "link_revoked"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "link_revoked"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem, at most 20. When the request has more problems, `detail` gives the total and `errors` lists the first 20. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "link_revoked": {
+                    "summary": "The link was revoked.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/link_revoked",
+                      "title": "The link was revoked.",
+                      "status": 410,
+                      "code": "link_revoked",
+                      "display_error": "This link no longer works. Ask for a new one.",
+                      "detail": "The link was revoked.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A value in the request is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "idempotency_key_reused",
+                        "validation_failed"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "idempotency_key_reused"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem, at most 20. When the request has more problems, `detail` gives the total and `errors` lists the first 20. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "idempotency_key_reused": {
+                    "summary": "The `Idempotency-Key` was already used for a different request.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/idempotency_key_reused",
+                      "title": "The Idempotency-Key was used with a different request.",
+                      "status": 422,
+                      "code": "idempotency_key_reused",
+                      "display_error": "This looks like a different request. Please try again.",
+                      "detail": "The `Idempotency-Key` was already used for a different request.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "validation_failed": {
+                    "summary": "The request body or parameters are not valid.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/validation_failed",
+                      "title": "The request is not valid.",
+                      "status": 422,
+                      "code": "validation_failed",
+                      "display_error": "Some details aren't right. Please check them and try again.",
+                      "detail": "The request body or parameters are not valid.",
+                      "request_id": "req_8x2k4m9q1z",
+                      "errors": [
+                        {
+                          "field": "variants.0.settings.privacy_status",
+                          "code": "invalid_value",
+                          "detail": "Expected one of: public, unlisted, private.",
+                          "display_error": "Please choose one of: public, unlisted, private.",
+                          "allowed": [
+                            "public",
+                            "unlisted",
+                            "private"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Your account exceeded its rate limit.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "rate_limited"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "rate_limited"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong with this request, for a developer. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem, at most 20. When the request has more problems, `detail` gives the total and `errors` lists the first 20. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "rate_limited": {
+                    "summary": "Your account sent more requests than its rate limit allows.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/rate_limited",
+                      "title": "Your account exceeded its rate limit.",
+                      "status": 429,
+                      "code": "rate_limited",
+                      "display_error": "Too many requests. Please try again shortly.",
+                      "detail": "Your account sent more requests than its rate limit allows.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "frontendToken": []
+          }
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "javascript",
+            "label": "@postrun/js",
+            "source": "import { createPostrunClient, linksDiscardPending } from '@postrun/js';\n\nconst client = createPostrunClient({ getToken });\n\nconst { data } = await linksDiscardPending({\n  client,\n  path: { id: '…' },\n  body: { /* … */ },\n});"
           }
         ]
       }
@@ -27036,12 +27837,6 @@
                     "maxLength": 2048,
                     "format": "uri",
                     "description": "Where the hosted upload page sends the person when the upload is complete: an https URL, or an http://localhost URL for local testing."
-                  },
-                  "locale": {
-                    "type": "string",
-                    "maxLength": 35,
-                    "default": "auto",
-                    "description": "The language of the hosted page: `auto`, or a BCP 47 language tag such as `fr-CA`. `auto` follows your user's browser. The page shows English when it does not support the language."
                   },
                   "branding": {
                     "$ref": "#/components/schemas/LinkBranding"
