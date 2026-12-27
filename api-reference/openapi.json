@@ -4837,21 +4837,10 @@
           "url": {
             "type": "string",
             "format": "uri",
-            "description": "The URL of Postrun's hosted approval page. Give it to the channel owner, as a link or in a popup. The page shows the items only after the owner signs in with Google as the channel. It does not expire.",
+            "description": "The URL of Postrun's hosted approval page. Give it to the channel owner. The page shows the items only after the owner signs in with Google as the channel. It does not expire.",
             "examples": [
               "https://postrun.ai/approve/apl_01h455vb4pex5vsknk084sn02q"
             ]
-          },
-          "opener_origin": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The origin that receives a message from the page after each decision. null when you did not send one."
           },
           "items": {
             "type": "array",
@@ -4875,7 +4864,6 @@
           "id",
           "connection_id",
           "url",
-          "opener_origin",
           "items",
           "created_at",
           "dry_run"
@@ -4973,84 +4961,6 @@
         ],
         "description": "A YouTube video or comment write that the channel owner has not approved."
       },
-      "ApprovalLinkMessage": {
-        "type": "object",
-        "properties": {
-          "source": {
-            "const": "postrun:approval",
-            "description": "Always `postrun:approval`."
-          },
-          "approval_link_id": {
-            "type": "string",
-            "description": "The ID of the approval link.",
-            "examples": [
-              "apl_01h455vb4pex5vsknk084sn02q"
-            ]
-          },
-          "decision": {
-            "enum": [
-              "approve",
-              "reject"
-            ],
-            "type": "string",
-            "description": "What the channel owner chose. `approve`: approve the items. `reject`: reject the items."
-          },
-          "items": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "description": "The ID of the item, from `item_ids` of the approval link."
-                },
-                "outcome": {
-                  "enum": [
-                    "approved",
-                    "rejected",
-                    "not_awaiting",
-                    "too_late",
-                    "not_in_link"
-                  ],
-                  "type": "string",
-                  "description": "What the decision did to the item. `approved`: the owner approved it. `rejected`: the owner rejected it. `not_awaiting`: the item no longer waited for the owner, so nothing changed. `too_late`: the post’s `schedule_at` had passed, so nothing changed. `not_in_link`: the item is no longer on the link’s YouTube connection, so nothing changed."
-                },
-                "status": {
-                  "anyOf": [
-                    {
-                      "anyOf": [
-                        {
-                          "$ref": "#/components/schemas/PostVariantStatus"
-                        },
-                        {
-                          "$ref": "#/components/schemas/CommentWriteStatus"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "description": "The `status` of the variant or comment write after the decision. null when the item no longer exists."
-                }
-              },
-              "required": [
-                "id",
-                "outcome",
-                "status"
-              ]
-            },
-            "description": "The items the owner chose in this decision, each with its result. Items the owner did not choose keep waiting and are in a later message, when the owner answers them."
-          }
-        },
-        "required": [
-          "source",
-          "approval_link_id",
-          "decision",
-          "items"
-        ],
-        "description": "The message that the hosted approval page posts to the window that opened it, once for each decision of the channel owner. The page posts it only to the link’s `opener_origin`, and only while that window is open. Check `event.origin` and `source` before you use it."
-      },
       "CreateApprovalLinkBody": {
         "type": "object",
         "properties": {
@@ -5062,12 +4972,6 @@
               "type": "string"
             },
             "description": "The IDs of the items for the channel owner to answer, from 1 to 50. Each is a YouTube variant that is not approved yet, with `status` `draft`, `approval_required` or `approval_rejected`, or a comment write with `status` `approval_required`. Send each item once. All items must be on the same YouTube connection, because one owner signs in for one channel. A scheduled video must be before its `schedule_at`. A rejected video in a new link becomes `approval_required` again, and a rejected `draft` loses its `error`."
-          },
-          "opener_origin": {
-            "type": "string",
-            "maxLength": 2048,
-            "format": "uri",
-            "description": "The origin of your page that opens the approval link in a popup, such as `https://app.example.com`. After each decision of the channel owner, the hosted page posts one `ApprovalLinkMessage` to the window that opened it: `{ source: \"postrun:approval\", approval_link_id, decision, items: [{ id, outcome, status }] }`. It posts only to this origin, and only while that window is open. Omit it and the page posts no message."
           },
           "locale": {
             "type": "string",
@@ -52134,7 +52038,6 @@
                       "id": "apl_01h455vb4pex5vsknk084sn02q",
                       "connection_id": "conn_01h455vb4pex5vsknk084sn02q",
                       "url": "https://postrun.ai/approve/apl_01h455vb4pex5vsknk084sn02q",
-                      "opener_origin": null,
                       "items": [
                         {
                           "id": "pv_01h455vb4pex5vsknk084sn02q",
