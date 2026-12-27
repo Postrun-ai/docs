@@ -60,7 +60,6 @@ An error arrives in one of two ways. Both use the same codes.
 | [`variant_not_published`](/errors/variant_not_published) | 409 | No | The variant has no published post on its platform. |
 | [`unpublish_failed`](/errors/unpublish_failed) | 502 | Yes | The platform did not delete the published post. |
 | [`edit_failed`](/errors/edit_failed) | 502 | Yes | The platform did not apply the edit to the published post. |
-| [`approval_not_required`](/errors/approval_not_required) | 409 | No | The post does not require approval. |
 | [`invalid_connection`](/errors/invalid_connection) | 422 | No | A variant uses a connection that is not in the post's profile. |
 | [`invalid_connection_platform`](/errors/invalid_connection_platform) | 422 | No | A variant's connection is on a different platform than the variant. |
 | [`duplicate_connection`](/errors/duplicate_connection) | 422 | No | Two variants of the post use the same connection. |
@@ -68,6 +67,7 @@ An error arrives in one of two ways. Both use the same codes.
 | [`schedule_in_past`](/errors/schedule_in_past) | 422 | No | The `schedule_at` is less than 1 minute in the future. |
 | [`profile_scope_invalid`](/errors/profile_scope_invalid) | 422 | No | The frontend token's `profile_scope` names a profile that is not in your account. |
 | [`media_upload_abandoned`](/errors/media_upload_abandoned) | 409 | No | The upload was cancelled or never finished. |
+| [`approval_not_awaiting`](/errors/approval_not_awaiting) | 422 | No | The item does not wait for the channel owner. |
 
 ## Domain verdicts
 
@@ -219,6 +219,8 @@ An error arrives in one of two ways. Both use the same codes.
 | [`billing_required`](/errors/billing_required) | 200 | Yes | Your account has no active plan. |
 | [`x_link_requires_paid_plan`](/errors/x_link_requires_paid_plan) | 200 | Yes | An X post with a link needs the paid plan. |
 | [`publish_interrupted`](/errors/publish_interrupted) | 200 | Yes | The publish stopped before the variant was sent. |
+| [`approval_rejected`](/errors/approval_rejected) | 200 | No | The channel owner rejected the YouTube video or comment change. |
+| [`approval_unanswered`](/errors/approval_unanswered) | 200 | No | The channel owner did not approve the YouTube video before its scheduled time. |
 | [`publish_outcome_unknown`](/errors/publish_outcome_unknown) | 200 | No | Postrun could not confirm the post after the variant was sent, so the result is unknown. |
 | [`analytics_not_supported`](/errors/analytics_not_supported) | 200 | No | Postrun does not report metrics for this variant. |
 | [`analytics_no_data`](/errors/analytics_no_data) | 200 | Yes | The platform has no metrics for this variant. |

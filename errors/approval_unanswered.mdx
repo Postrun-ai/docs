@@ -1,0 +1,28 @@
+---
+title: "approval_unanswered"
+description: "The channel owner did not approve the YouTube video before its scheduled time."
+---
+
+The channel owner did not approve the YouTube video before its scheduled time.
+
+## When it happens
+
+A scheduled YouTube video was still waiting for the channel owner's approval when the post's scheduled time came. The variant becomes `approval_unanswered` with this code, never publishes and never changes again. Postrun sends `post.failed`. The post's other variants publish as usual. `POST /v1/approval-links` also lists a video whose post's `schedule_at` has passed in its `errors` with this code, and creates no link.
+
+## How to resolve
+
+Create a new post for the video, and ask the channel owner to approve it before its scheduled time.
+
+## What your user sees
+
+`display_error` is:
+
+> The channel owner didn't approve this video in time, so it won't be posted.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `approval_unanswered` |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

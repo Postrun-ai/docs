@@ -1,0 +1,28 @@
+---
+title: "approval_rejected"
+description: "The channel owner rejected the YouTube video or comment change."
+---
+
+The channel owner rejected the YouTube video or comment change.
+
+## When it happens
+
+The owner of the YouTube channel rejected the video or the change to a comment on the approval page. A video that was waiting to publish becomes `approval_rejected` with this code, and a draft stays a `draft` with this code. Postrun sends `post.rejected`. A comment write becomes `approval_rejected` with this code, and Postrun sends `comment_write.completed`.
+
+## How to resolve
+
+Ask the channel owner what to change, change the video, then put it in a new approval link. A rejected comment write stays rejected: send a new comment request.
+
+## What your user sees
+
+`display_error` is:
+
+> The channel owner didn't approve this.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `approval_rejected` |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

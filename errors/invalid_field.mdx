@@ -7,7 +7,7 @@ A field failed validation.
 
 ## When it happens
 
-A field has the wrong type, is missing, is out of range, or does not match its format. It covers every field problem except an unknown key and a value outside a fixed set. It appears in the `errors` of a `validation_failed` error, and `detail` says what the field expects.
+A field has the wrong type, is missing, is out of range, or does not match its format. It covers every field problem except an unknown key and a value outside a fixed set. It appears in the `errors` of a `validation_failed` error, and `detail` says what the field expects. In the `errors` of `POST /v1/approval-links`, it also marks an item on another YouTube connection than the first item, and an item ID sent twice.
 
 ## How to resolve
 

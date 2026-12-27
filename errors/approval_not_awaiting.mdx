@@ -1,0 +1,28 @@
+---
+title: "approval_not_awaiting"
+description: "The item does not wait for the channel owner."
+---
+
+The item does not wait for the channel owner.
+
+## When it happens
+
+An item in `item_ids` of `POST /v1/approval-links` is a YouTube video that the channel owner already approved, or whose `status` is not `draft`, `approval_required` or `approval_rejected`, or a comment write whose `status` is not `approval_required`. It appears in the `errors` of a `validation_failed` error, with `field` `item_ids.<index>`. Nothing is created.
+
+## How to resolve
+
+Remove the item from `item_ids`. `GET /v1/approval-items` lists the items that wait for approval.
+
+## What your user sees
+
+`display_error` is:
+
+> This item no longer needs approval.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `approval_not_awaiting` |
+| Channel | Problem response, HTTP 422 |
+| Retryable | No. Change the request or its content before you send it again. |

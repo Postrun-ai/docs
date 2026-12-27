@@ -298,14 +298,14 @@
               "errors/variant_not_published",
               "errors/unpublish_failed",
               "errors/edit_failed",
-              "errors/approval_not_required",
               "errors/invalid_connection",
               "errors/invalid_connection_platform",
               "errors/duplicate_connection",
               "errors/invalid_media",
               "errors/schedule_in_past",
               "errors/profile_scope_invalid",
-              "errors/media_upload_abandoned"
+              "errors/media_upload_abandoned",
+              "errors/approval_not_awaiting"
             ]
           },
           {
@@ -458,6 +458,8 @@
               "errors/billing_required",
               "errors/x_link_requires_paid_plan",
               "errors/publish_interrupted",
+              "errors/approval_rejected",
+              "errors/approval_unanswered",
               "errors/publish_outcome_unknown",
               "errors/analytics_not_supported",
               "errors/analytics_no_data"

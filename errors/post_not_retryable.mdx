@@ -7,11 +7,11 @@ The post has no failed variant that can be sent again unchanged.
 
 ## When it happens
 
-`POST /v1/posts/{id}/retry` found no failed variant that has a connection and an `error.retryable` of `true`, or the post's `approval_status` does not allow it to publish. A `PATCH /v1/posts/{id}` that publishes or schedules the post without `variants` also returns it when every variant failed with `error.retryable` set to `false`.
+`POST /v1/posts/{id}/retry` found no failed variant that has a connection and an `error.retryable` of `true`. A `PATCH /v1/posts/{id}` that publishes or schedules the post without `variants` also returns it when every variant failed with `error.retryable` set to `false`, and with or without `variants` when the only video to send is an `approval_unanswered` YouTube variant.
 
 ## How to resolve
 
-Read each failed variant's `error.code`. To publish a variant that must change, send corrected `variants` with `PATCH /v1/posts/{id}`, or create a new post when another variant of the post is published. A variant with no connection needs a `connection_id` in those `variants`. If the error says the post may be live, check the platform first.
+Read each failed variant's `error.code`. To publish a variant that must change, send corrected `variants` with `PATCH /v1/posts/{id}`, or create a new post when another variant of the post is published. A variant with no connection needs a `connection_id` in those `variants`. If the error says the post may be live, check the platform first. An `approval_unanswered` video never publishes: create a new post for it.
 
 ## What your user sees
 
