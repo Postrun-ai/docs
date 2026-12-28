@@ -7,7 +7,7 @@ The variant has no connection.
 
 ## When it happens
 
-The variant's `connection_id` is null, because no connection was chosen or its connection was removed. A draft saves without one. Scheduling or publishing reports it in `not_publishable` errors and `POST /v1/posts/validate` issues at `connection_id`. At publish, the variant becomes `failed` with this `error`, and the post's other variants still publish. `POST /v1/approval-links` lists an item whose variant has no connection in its `errors`.
+The variant's `connection_id` is null, because no connection was chosen or its connection was removed. A draft saves without one. Scheduling or publishing reports it in `not_publishable` errors and `POST /v1/posts/validate` issues at `connection_id`. At publish, the variant becomes `failed` with this `error`, and the post's other variants still publish. A YouTube video that waits for its channel owner fails the same way at its `schedule_at`. A comment write that waits for the owner becomes `failed` with this code when its video's connection is deleted. `POST /v1/approval-links` lists an item whose variant has no connection in its `errors`.
 
 ## How to resolve
 

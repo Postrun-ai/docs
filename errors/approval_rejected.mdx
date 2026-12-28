@@ -7,7 +7,7 @@ The channel owner rejected the YouTube video or comment change.
 
 ## When it happens
 
-The owner of the YouTube channel rejected the video or the change to a comment on the approval page. A video that was waiting to publish becomes `approval_rejected` with this code, and a draft stays a `draft` with this code. Postrun sends `post.rejected`. A comment write becomes `approval_rejected` with this code, and Postrun sends `comment_write.completed`.
+The owner of the YouTube channel rejected the video or the change to a comment on the approval page. The video becomes `approval_rejected` with this code, and Postrun sends `post.rejected`. A comment write becomes `approval_rejected` with this code, and Postrun sends `comment_write.completed`.
 
 ## How to resolve
 

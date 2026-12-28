@@ -7,11 +7,11 @@ The item does not wait for the channel owner.
 
 ## When it happens
 
-An item in `item_ids` of `POST /v1/approval-links` is a YouTube video that the channel owner already approved, or whose `status` is not `draft`, `approval_required` or `approval_rejected`, or a comment write whose `status` is not `approval_required`. It appears in the `errors` of a `validation_failed` error, with `field` `item_ids.<index>`. Nothing is created.
+An item in `item_ids` of `POST /v1/approval-links` is a YouTube video whose `status` is not `approval_required` or `approval_rejected`, or a comment write whose `status` is not `approval_required`. A `draft` is refused this way too: the channel owner approves only a video that is about to go out. It appears in the `errors` of a `validation_failed` error, with `field` `item_ids.<index>`. Nothing is created.
 
 ## How to resolve
 
-Remove the item from `item_ids`. `GET /v1/approval-items` lists the items that wait for approval.
+Remove the item from `item_ids`. For a `draft`, publish or schedule its post first, then put the video in a link. `GET /v1/approval-items` lists the items that wait for approval.
 
 ## What your user sees
 

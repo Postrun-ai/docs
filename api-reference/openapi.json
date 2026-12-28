@@ -2560,7 +2560,7 @@
                     "type": "null"
                   }
                 ],
-                "description": "When the channel owner approved this YouTube video, as an ISO 8601 timestamp. null until the owner approves it, and always null for other platforms. Moving the variant to another connection clears it."
+                "description": "When the channel owner approved this YouTube video, as an ISO 8601 timestamp. null until the owner approves it, and always null for other platforms. Moving the post back to a draft or the variant to another connection clears it, so the owner must approve the video again before it goes out."
               },
               "result": {
                 "anyOf": [
@@ -2582,7 +2582,7 @@
                     "type": "null"
                   }
                 ],
-                "description": "Why the variant failed or was not approved. null unless `status` is `failed`, `approval_rejected` or `approval_unanswered`, or the channel owner rejected a YouTube `draft`."
+                "description": "Why the variant failed or was not approved. null unless `status` is `failed`, `approval_rejected` or `approval_unanswered`."
               },
               "warnings": {
                 "type": "array",
@@ -2702,7 +2702,7 @@
                     "type": "null"
                   }
                 ],
-                "description": "When the channel owner approved this YouTube video, as an ISO 8601 timestamp. null until the owner approves it, and always null for other platforms. Moving the variant to another connection clears it."
+                "description": "When the channel owner approved this YouTube video, as an ISO 8601 timestamp. null until the owner approves it, and always null for other platforms. Moving the post back to a draft or the variant to another connection clears it, so the owner must approve the video again before it goes out."
               },
               "result": {
                 "anyOf": [
@@ -2724,7 +2724,7 @@
                     "type": "null"
                   }
                 ],
-                "description": "Why the variant failed or was not approved. null unless `status` is `failed`, `approval_rejected` or `approval_unanswered`, or the channel owner rejected a YouTube `draft`."
+                "description": "Why the variant failed or was not approved. null unless `status` is `failed`, `approval_rejected` or `approval_unanswered`."
               },
               "warnings": {
                 "type": "array",
@@ -2844,7 +2844,7 @@
                     "type": "null"
                   }
                 ],
-                "description": "When the channel owner approved this YouTube video, as an ISO 8601 timestamp. null until the owner approves it, and always null for other platforms. Moving the variant to another connection clears it."
+                "description": "When the channel owner approved this YouTube video, as an ISO 8601 timestamp. null until the owner approves it, and always null for other platforms. Moving the post back to a draft or the variant to another connection clears it, so the owner must approve the video again before it goes out."
               },
               "result": {
                 "anyOf": [
@@ -2866,7 +2866,7 @@
                     "type": "null"
                   }
                 ],
-                "description": "Why the variant failed or was not approved. null unless `status` is `failed`, `approval_rejected` or `approval_unanswered`, or the channel owner rejected a YouTube `draft`."
+                "description": "Why the variant failed or was not approved. null unless `status` is `failed`, `approval_rejected` or `approval_unanswered`."
               },
               "warnings": {
                 "type": "array",
@@ -2986,7 +2986,7 @@
                     "type": "null"
                   }
                 ],
-                "description": "When the channel owner approved this YouTube video, as an ISO 8601 timestamp. null until the owner approves it, and always null for other platforms. Moving the variant to another connection clears it."
+                "description": "When the channel owner approved this YouTube video, as an ISO 8601 timestamp. null until the owner approves it, and always null for other platforms. Moving the post back to a draft or the variant to another connection clears it, so the owner must approve the video again before it goes out."
               },
               "result": {
                 "anyOf": [
@@ -3008,7 +3008,7 @@
                     "type": "null"
                   }
                 ],
-                "description": "Why the variant failed or was not approved. null unless `status` is `failed`, `approval_rejected` or `approval_unanswered`, or the channel owner rejected a YouTube `draft`."
+                "description": "Why the variant failed or was not approved. null unless `status` is `failed`, `approval_rejected` or `approval_unanswered`."
               },
               "warnings": {
                 "type": "array",
@@ -3128,7 +3128,7 @@
                     "type": "null"
                   }
                 ],
-                "description": "When the channel owner approved this YouTube video, as an ISO 8601 timestamp. null until the owner approves it, and always null for other platforms. Moving the variant to another connection clears it."
+                "description": "When the channel owner approved this YouTube video, as an ISO 8601 timestamp. null until the owner approves it, and always null for other platforms. Moving the post back to a draft or the variant to another connection clears it, so the owner must approve the video again before it goes out."
               },
               "result": {
                 "anyOf": [
@@ -3150,7 +3150,7 @@
                     "type": "null"
                   }
                 ],
-                "description": "Why the variant failed or was not approved. null unless `status` is `failed`, `approval_rejected` or `approval_unanswered`, or the channel owner rejected a YouTube `draft`."
+                "description": "Why the variant failed or was not approved. null unless `status` is `failed`, `approval_rejected` or `approval_unanswered`."
               },
               "warnings": {
                 "type": "array",
@@ -3270,7 +3270,7 @@
                     "type": "null"
                   }
                 ],
-                "description": "When the channel owner approved this YouTube video, as an ISO 8601 timestamp. null until the owner approves it, and always null for other platforms. Moving the variant to another connection clears it."
+                "description": "When the channel owner approved this YouTube video, as an ISO 8601 timestamp. null until the owner approves it, and always null for other platforms. Moving the post back to a draft or the variant to another connection clears it, so the owner must approve the video again before it goes out."
               },
               "result": {
                 "anyOf": [
@@ -3292,7 +3292,7 @@
                     "type": "null"
                   }
                 ],
-                "description": "Why the variant failed or was not approved. null unless `status` is `failed`, `approval_rejected` or `approval_unanswered`, or the channel owner rejected a YouTube `draft`."
+                "description": "Why the variant failed or was not approved. null unless `status` is `failed`, `approval_rejected` or `approval_unanswered`."
               },
               "warnings": {
                 "type": "array",
@@ -4851,7 +4851,7 @@
           "failed"
         ],
         "type": "string",
-        "description": "Where a YouTube comment write is. `approval_required`: it waits for the channel owner to approve it. `approval_rejected`: the channel owner rejected it, and nothing changed on YouTube. A rejected comment write stays rejected. To try again, send a new comment request. `sending`: the owner approved it and Postrun is sending it to YouTube. `succeeded`: YouTube made the change. `failed`: YouTube did not confirm the change, and `error` says why."
+        "description": "Where a YouTube comment write is. `approval_required`: it waits for the channel owner to approve it. `approval_rejected`: the channel owner rejected it, and nothing changed on YouTube. A rejected comment write stays rejected. To try again, send a new comment request. `sending`: the owner approved it and Postrun is sending it to YouTube. `succeeded`: YouTube made the change. `failed`: YouTube did not confirm the change, or the video’s YouTube connection was deleted while the write waited for the owner, and `error` says why."
       },
       "CommentWriteAction": {
         "enum": [
@@ -5180,12 +5180,11 @@
       },
       "ApprovalItemStatus": {
         "enum": [
-          "draft",
           "approval_required",
           "approval_rejected"
         ],
         "type": "string",
-        "description": "The `status` of the item. `draft`: a YouTube video that nobody has asked to publish yet. Approving it ahead lets it go out as soon as you publish it. `approval_required`: the item waits for the channel owner. `approval_rejected`: the owner rejected the video. Putting it in a new approval link asks the owner again and makes it `approval_required`."
+        "description": "The `status` of the item. `approval_required`: the item waits for the channel owner. `approval_rejected`: the owner rejected the video. Putting it in a new approval link asks the owner again and makes it `approval_required`."
       },
       "ApprovalLink": {
         "type": "object",
@@ -5239,7 +5238,7 @@
           "created_at",
           "dry_run"
         ],
-        "description": "A link to a page where a YouTube channel owner approves or rejects video uploads and comment writes before Postrun sends them to YouTube. An approved item goes out only if you asked to publish it."
+        "description": "A link to a page where a YouTube channel owner approves or rejects video uploads and comment writes before Postrun sends them to YouTube. An approved item goes out at once, or at its post’s `schedule_at`."
       },
       "ApprovalItem": {
         "type": "object",
@@ -5342,7 +5341,7 @@
             "items": {
               "type": "string"
             },
-            "description": "The IDs of the items for the channel owner to answer, from 1 to 50. Each is a YouTube variant that is not approved yet, with `status` `draft`, `approval_required` or `approval_rejected`, or a comment write with `status` `approval_required`. Send each item once. All items must be on the same YouTube connection, because one owner signs in for one channel. A scheduled video must be before its `schedule_at`. A rejected video in a new link becomes `approval_required` again, and a rejected `draft` loses its `error`."
+            "description": "The IDs of the items for the channel owner to answer, from 1 to 50. Each is a YouTube variant with `status` `approval_required` or `approval_rejected`, or a comment write with `status` `approval_required`. A `draft` cannot be approved: publish or schedule its post first, and the video then waits as `approval_required`. Send each item once. All items must be on the same YouTube connection, because one owner signs in for one channel. A scheduled video must be before its `schedule_at`. A rejected video in a new link becomes `approval_required` again."
           },
           "locale": {
             "type": "string",
@@ -17057,7 +17056,7 @@
       "delete": {
         "operationId": "connections.delete",
         "summary": "Delete a connection",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the connection and grants `connections:delete`.\n\nDeletes a connection, even when variants are scheduled to publish through it. To fix a connection whose `status` is `needs_reauth`, reconnect it with `POST /v1/connections/{id}/reconnect`, which keeps the connection and its scheduled variants.\n\nEach variant that used the connection stays in its post, and its `connection_id` becomes null. A scheduled variant then fails at its `schedule_at` with `connection_required`. To publish it, set its `connection_id` with `PATCH /v1/posts/{id}` and schedule it again.\n\nPostrun sends `connection.deleted` with the connection as it was before the delete.\n\nDeleting a YouTube connection also asks Google to revoke Postrun's access to the channel, unless another connection uses the channel. Postrun deletes what YouTube returned for the connection's variants: each `result` becomes null, and each `error` keeps its `code` without YouTube's details.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the connection and grants `connections:delete`.\n\nDeletes a connection, even when variants are scheduled to publish through it. To fix a connection whose `status` is `needs_reauth`, reconnect it with `POST /v1/connections/{id}/reconnect`, which keeps the connection and its scheduled variants.\n\nEach variant that used the connection stays in its post, and its `connection_id` becomes null. A scheduled variant then fails at its `schedule_at` with `connection_required`, a YouTube video waiting for its channel owner included. To publish it, set its `connection_id` with `PATCH /v1/posts/{id}` and schedule it again.\n\nA YouTube comment write that waited for the channel owner becomes `failed` with `connection_required`, and Postrun sends `comment_write.completed`. The connection’s approval links stop working.\n\nPostrun sends `connection.deleted` with the connection as it was before the delete.\n\nDeleting a YouTube connection also asks Google to revoke Postrun's access to the channel, unless another connection uses the channel. Postrun deletes what YouTube returned for the connection's variants: each `result` becomes null, and each `error` keeps its `code` without YouTube's details.",
         "tags": [
           "Connections"
         ],
@@ -54095,7 +54094,7 @@
       "post": {
         "operationId": "approvalLinks.create",
         "summary": "Create an approval link",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that grants `posts:publish`. A token gets results only from the profiles it covers.\n\nCreates a link to a hosted page where a YouTube channel owner approves or rejects video uploads and comment writes. YouTube requires the owner’s approval before each one happens. Give `url` to the owner. They sign in with Google as the channel, then approve or reject the items.\n\nAn approved video goes out only if you asked to publish it: a waiting video publishes, or goes `scheduled` when its post has a `schedule_at`, and an approved `draft` stays a draft until you publish it. An approved comment write is sent to YouTube.\n\nTo ask again about a rejected video, change it if needed and put it in a new link. It becomes `approval_required` again, and the owner can answer it once more. A rejected comment write stays rejected. Send a new comment request instead.\n\nFind the items with `GET /v1/approval-items`. One link holds the items of one YouTube connection. An item can be in several links, and the first answer counts. The link does not expire.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that grants `posts:publish`. A token gets results only from the profiles it covers.\n\nCreates a link to a hosted page where a YouTube channel owner approves or rejects video uploads and comment writes. YouTube requires the owner’s approval before each one happens. Give `url` to the owner. They sign in with Google as the channel, then approve or reject the items.\n\nThe owner answers only what is about to go out. An approved video publishes, or goes `scheduled` when its post has a `schedule_at`. An approved comment write is sent to YouTube. A `draft` cannot be in a link: publish or schedule its post first. A video moved back to a draft loses its approval, and publishing it again makes it wait for the owner.\n\nTo ask again about a rejected video, change it if needed and put it in a new link. It becomes `approval_required` again, and the owner can answer it once more. A rejected comment write stays rejected. Send a new comment request instead.\n\nFind the items with `GET /v1/approval-items`. One link holds the items of one YouTube connection. An item can be in several links, and the first answer counts. The link does not expire.",
         "tags": [
           "Approval links"
         ],
@@ -54860,7 +54859,7 @@
               "default": [
                 "approval_required"
               ],
-              "description": "Returns only the items whose `status` is one of these values, `approval_required` when you send none. `draft` lists the YouTube drafts that are not approved yet, to approve ahead, including drafts the owner rejected. `approval_rejected` lists the videos the owner rejected while they waited. A rejected video put in a new approval link is `approval_required` again. Repeat the parameter to send several, for example `?status=draft&status=approval_required`."
+              "description": "Returns only the items whose `status` is one of these values, `approval_required` when you send none. `approval_rejected` lists the videos the owner rejected. A rejected video put in a new approval link is `approval_required` again. Repeat the parameter to send both, for example `?status=approval_required&status=approval_rejected`."
             },
             "style": "form",
             "explode": true,
@@ -54927,7 +54926,7 @@
                         {
                           "id": "pv_01h455vb4pex5vsknk084sn02q",
                           "kind": "video",
-                          "status": "draft",
+                          "status": "approval_required",
                           "post_id": "post_01h455vb4pex5vsknk084sn02q",
                           "variant_id": "pv_01h455vb4pex5vsknk084sn02q",
                           "profile_id": "prof_01h455vb4pex5vsknk084sn02q",
