@@ -9493,7 +9493,7 @@
           "full"
         ],
         "type": "string",
-        "description": "Whether the link can still be opened. `open`: it can. `expired`: its `expires_at` has passed. `revoked`: you revoked it with `DELETE /v1/links/{id}`. `full`: the person added `max_files` files, which only an upload link reports. A link is `open` again when one of its files stops counting."
+        "description": "Whether the link can still be opened. `open`: it can. `expired`: its `expires_at` has passed. `revoked`: you revoked it with `DELETE /v1/links/{id}`. `full`: the person added `max_files` files and all of them finished uploading, which only an upload link reports. A link is `open` again when one of its files stops counting."
       },
       "ConnectablePlatform": {
         "enum": [
