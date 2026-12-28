@@ -53379,7 +53379,7 @@
       "delete": {
         "operationId": "posts.withdrawCommentWrite",
         "summary": "Withdraw a comment write",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:publish`.\n\nWithdraws a comment write whose `status` is `approval_required`. Postrun deletes it, and approval links no longer show it to the channel owner.\n\nA comment write with another `status` returns `conflict`, because the channel owner has already answered it.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:publish`.\n\nWithdraws a comment write whose `status` is `approval_required`, `approval_rejected` or `failed`. Postrun deletes the comment write, and approval links no longer show it to the channel owner. Nothing changes on YouTube.\n\nA comment write whose `status` is `sending` or `succeeded` returns `conflict`.",
         "tags": [
           "Comments"
         ],
