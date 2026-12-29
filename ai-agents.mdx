@@ -11,12 +11,12 @@ There are two ways to connect:
 - **An app a person signs in to**, such as Claude, needs only the server URL. See [Connect an app that signs in](#connect-an-app-that-signs-in).
 
 <Note>
-  An agent token is made to be created and revoked, not stored. Create one when a run starts, give it a short lifetime, and revoke it when the run ends. Do not save it in a file, a database or an environment file.
+  Create an agent token when a run starts, give it a short lifetime, and revoke it when the run ends. Do not store it.
 </Note>
 
 ## Quickstart
 
-You need a [secret key](/authentication#secret-keys) that has write access and the ID of one profile. To find the ID, [list your profiles](/quickstart). The examples below read both from environment variables:
+You need a [secret key](/authentication) that has write access and the ID of a [profile](/quickstart). The examples below read both from environment variables:
 
 ```bash
 export POSTRUN_SECRET_KEY="pr_..."
@@ -121,10 +121,10 @@ npm pkg set type=module
 
     ```text
     POST /v1/posts  Create a post  [posts.create, write]
-    GET /v1/posts/{id}/analytics  Retrieve post analytics  [posts.getAnalytics, read]
-    POST /v1/posts/validate  Validate a post  [posts.validate, read]
-    GET /v1/posts/{id}  Retrieve a post  [posts.get, read]
     PATCH /v1/posts/{id}  Update a post  [posts.update, write]
+    GET /v1/posts/{id}  Retrieve a post  [posts.get, read]
+    POST /v1/posts/validate  Validate a post  [posts.validate, read]
+    GET /v1/posts/{id}/analytics  Retrieve post analytics  [posts.getAnalytics, read]
     ```
   </Step>
   <Step title="Save a draft">
@@ -181,7 +181,9 @@ npm pkg set type=module
           "response": {
             "id": "post_01masmdrssem8rme6bpqqpdmp5",
             "object": "post",
-            "status": "draft"
+            "variants": [
+              { "id": "pv_01masmdrsvekxbgc1m0ks4cm4p", "platform": "x", "status": "draft" }
+            ]
           }
         }
       ]
@@ -528,32 +530,13 @@ The examples that run a model use an OpenAI model, so they also need `OPENAI_API
 
 ## Choose what the token can do
 
-A token carries two limits. `scopes` say which actions it can take. `profile_scope` says which profiles it can take them in. Postrun checks both on every call.
+`scopes` say which actions the token can take, and `profile_scope` says in which profiles. Postrun checks both on every call. They work as on a frontend token: see [Choose the scopes](/authentication#choose-the-scopes) and [Choose the profiles](/authentication#choose-the-profiles).
 
-### Scopes
-
-A scope is `resource:action`. The resources are `profiles`, `connections`, `posts` and `media`.
-
-| Scope | What the agent can do |
-| --- | --- |
-| `posts:read` | Retrieve and list posts. |
-| `posts:write` | Create and update posts, as drafts only. |
-| `posts:publish` | Publish, schedule and retry posts. Unpublish or edit a published variant, and add, update or delete its comments. |
-| `posts:delete` | Delete posts. |
-| `posts:approve` | Approve or reject posts. |
-| `media:read`, `media:write`, `media:delete` | Retrieve, upload and delete media assets. |
-| `connections:read`, `connections:write`, `connections:delete` | Retrieve, change and delete connections. |
-| `profiles:read`, `profiles:write`, `profiles:delete` | Retrieve, change and delete profiles. |
-
-Three rules decide what a scope includes:
-
-- `write` includes `read` on the same resource. So do `delete`, `posts:publish` and `posts:approve`.
-- `write` does not include `delete`, `posts:publish` or `posts:approve`. Grant each one by name.
-- An endpoint that accepts only a secret key refuses every token. Creating, listing and revoking tokens are such endpoints.
+`ttl_seconds` sets how long the token works, from 60 seconds to 2,592,000 seconds (30 days). If you leave it out, the token works for 30 minutes.
 
 ### A token that drafts but cannot publish
 
-The quickstart token has `posts:write` and no `posts:publish`. It saved a draft. Now the agent tries to publish that draft, with these arguments to `postrun_api_write`:
+The quickstart token has `posts:write` and no `posts:publish`. If the agent tries to publish its draft, Postrun refuses the step and publishes nothing. These are the arguments to `postrun_api_write`:
 
 ```json
 {
@@ -565,7 +548,7 @@ The quickstart token has `posts:write` and no `posts:publish`. It saved a draft.
 }
 ```
 
-Postrun refuses the step and publishes nothing:
+And this is the result:
 
 ```json
 {
@@ -587,76 +570,28 @@ Postrun refuses the step and publishes nothing:
 }
 ```
 
-To let an agent publish, create its token with `"scopes": ["posts:write", "posts:publish"]`. A dry run needs only `posts:write`, so a drafting agent can still check that a post is ready to publish.
-
-### Profiles
-
-`profile_scope` takes one of three shapes:
-
-| `profile_scope` | The token reaches |
-| --- | --- |
-| `{ "type": "profile_ids", "values": ["prof_..."] }` | The listed profiles, 1 to 100 of them. Each ID must be a profile in your account. |
-| `{ "type": "external_id", "values": ["client_acme"] }` | The profiles whose [`external_id`](/storage) is listed, 1 to 50 values. Postrun checks this on every request, so a profile that gets a listed `external_id` later is included. |
-| `{ "type": "all" }` | Every profile in your account, including profiles you create later. |
-
-Only a token with `{ "type": "all" }` can create a profile. Give an agent `all` only when it works across your whole account.
-
-## Expire and revoke
-
-`ttl_seconds` sets how long an agent token works, from 60 seconds to 2,592,000 seconds (30 days). If you leave it out, the token works for 30 minutes.
-
-A token stops working at the first of these:
-
-- `expires_at` passes.
-- You revoke it with `tokensRevoke`, which calls `POST /v1/tokens/{id}/revoke`.
-- You delete the secret key that created it.
-
-Postrun keeps a record of every agent token, without the token itself. A record has a `status`: `active`, `expired` or `revoked`.
-
-<CodeGroup>
-```ts @postrun/js
-import { tokensGet, tokensList } from "@postrun/js";
-
-// List your agent tokens, newest first
-const { data: tokens } = await tokensList({ client: postrun.client });
-
-// Retrieve one
-const { data: record } = await tokensGet({
-  client: postrun.client,
-  path: { id: "tok_01masmdqfef6a8geptxraz515c" },
-});
-```
-
-```bash cURL
-# List your agent tokens, newest first
-curl https://api.postrun.ai/v1/tokens \
-  -H "Authorization: Bearer $POSTRUN_SECRET_KEY"
-
-# Retrieve one
-curl https://api.postrun.ai/v1/tokens/tok_01masmdqfef6a8geptxraz515c \
-  -H "Authorization: Bearer $POSTRUN_SECRET_KEY"
-```
-</CodeGroup>
-
-Each [request log](/api-reference) of a call made with a token shows the token's ID in `token_id`, so you can see what an agent did.
+A person or your server can then publish the draft with [`PATCH /v1/posts/{id}`](/changing-posts). To let the agent publish, create its token with `"scopes": ["posts:write", "posts:publish"]`, and tell it to give each step that publishes an [`idempotency_key`](#run-several-calls-at-once). A dry run needs only `posts:write`.
 
 ## What the agent sees
 
-The server has five tools. Four of them reach the whole API, so the agent uses the same endpoints, request bodies and errors as the [API reference](/api-reference).
+The server has six tools. Four of them reach the API, with the same endpoints, request bodies and errors as the [API reference](/api-reference).
 
 | Tool | What it does |
 | --- | --- |
-| `postrun_api_search` | Finds endpoints from plain words, such as `schedule a post`. Returns the 5 best matches. With no `query`, it lists every endpoint the token can call. |
-| `postrun_api_details` | Returns how to call one endpoint: its parameters, request body as JSON Schema, and errors. |
-| `postrun_api_read` | Runs calls to endpoints that only read (a `GET`). |
-| `postrun_api_write` | Runs calls to endpoints that create, change or delete data. A call can publish a post. |
-| `postrun_upload_link` | Creates a link where a person uploads one file from their device. |
+| `postrun_api_search` | Finds endpoints from plain words, such as `schedule a post`. Returns the 5 best matches. |
+| `postrun_api_details` | Returns how to call one endpoint: its parameters, request body and errors. |
+| `postrun_api_read` | Calls endpoints that only read. |
+| `postrun_api_write` | Calls endpoints that create, change, publish or delete. |
+| `postrun_upload_link` | Creates a link where a person uploads up to 5 files from their device. |
+| `postrun_send_feedback` | Sends feedback about Postrun to the Postrun team. |
 
-On connect, the server also sends instructions that tell the model the order to use the tools in: search, then details, then read or write.
+On connect, the server also sends instructions that tell the model the order to use the tools in.
 
-**Search shows only what the token can do.** An endpoint that needs a scope the token lacks is left out of the search results. The quickstart token has no `profiles:read`, so a search for `list profiles` returns no profile endpoint.
+Search leaves out an endpoint that the token cannot call. The quickstart token has no `profiles:read`, so a search for `list profiles` returns no profile endpoint.
 
-**Read and write take a list of steps.** `postrun_api_read` and `postrun_api_write` both take `steps`: 1 to 20 calls that run in order. A step can fill a field from the response of an earlier step with `from`. These arguments to `postrun_api_write` save a draft, then add a note to the post the first step created:
+### Run several calls at once
+
+`postrun_api_read` and `postrun_api_write` take `steps`: 1 to 20 calls that run in order. With `from`, a step takes a value from the response of an earlier step. These arguments save a draft, then add a note to it:
 
 ```json
 {
@@ -677,75 +612,57 @@ On connect, the server also sends instructions that tell the model the order to 
 }
 ```
 
-The first step that fails stops the run. Postrun runs no later step and undoes no earlier step. The result gives each step a `status`: `succeeded` with its `response`, `failed` with its `error`, or `not_run`.
+The first step that fails stops the run. Postrun undoes no earlier step. Each step in the result has a `status`: `succeeded` with its `response`, `failed` with its `error`, or `not_run`.
+
+To make a call safe to send again, give the step an `idempotency_key`. It works like the [`Idempotency-Key`](/idempotency) header.
 
 ## What a refusal looks like
 
-A refusal is one of two things: a tool result that the model reads, or an HTTP error that your client raises.
-
 | What the agent did | What comes back |
 | --- | --- |
-| Called an endpoint without the scope it needs | A tool result with `isError: true`. The step has the error code [`forbidden`](/errors/forbidden), and `detail` names the missing scope. |
-| Tried to publish or schedule without `posts:publish` | The same, with the `detail` shown [above](#a-token-that-drafts-but-cannot-publish). |
-| Named a profile, post or media asset outside `profile_scope` | A tool result with `isError: true` and the error code [`not_found`](/errors/not_found). |
-| Asked `postrun_api_details` for an endpoint it cannot call | A tool result with `isError: true` that names the missing scope. |
-| Sent a token that expired or was revoked | HTTP `401` with the error code [`unauthorized`](/errors/unauthorized), on every request. |
+| Called an endpoint without the scope it needs | A tool result with `isError: true` and the code [`forbidden`](/errors/forbidden). `detail` names the missing scope. |
+| Named a profile, post or media asset outside `profile_scope` | A tool result with `isError: true` and the code [`not_found`](/errors/not_found). |
+| Sent a token that expired or was revoked | HTTP `401` with the code [`unauthorized`](/errors/unauthorized), on every request. |
 
-A missing scope reads like this. The token had no `posts:delete`:
+The model reads the first two and can react. Your MCP client raises the third as a connection error. Create a new token and connect again.
 
-```json
-{
-  "steps": [
-    {
-      "id": "posts.delete",
-      "status": "failed",
-      "error": {
-        "type": "https://docs.postrun.ai/errors/forbidden",
-        "title": "The credential does not allow this request.",
-        "status": 403,
-        "code": "forbidden",
-        "display_error": "You don't have access to do that.",
-        "detail": "This token does not grant `posts:delete`, which this endpoint needs. Create a token whose `scopes` include `posts:delete`.",
-        "request_id": "a70183e31b65a57d"
-      }
-    }
-  ]
+## Expire and revoke
+
+A token stops working when `expires_at` passes, when you revoke it, or when you delete the secret key that created it.
+
+Postrun keeps a record of each agent token, without the token itself. List the records to find a token to revoke:
+
+<CodeGroup>
+```ts @postrun/js
+import { tokensList } from "@postrun/js";
+import { createPostrunServer } from "@postrun/js/server";
+
+const postrun = createPostrunServer({
+  secretKey: process.env.POSTRUN_SECRET_KEY!,
+});
+
+const { data: tokens } = await tokensList({ client: postrun.client });
+
+for (const { id, name, status } of tokens.data) {
+  console.log(id, name, status);
 }
 ```
 
-`postrun_api_details` answers in a sentence:
-
-```text
-`posts.delete` exists, but your credential cannot call it. This token does not grant `posts:delete`, which this endpoint needs. Create a token whose `scopes` include `posts:delete`. Tell the person what is missing. They can reconnect Postrun and allow it, or use a credential that has it.
+```bash cURL
+curl https://api.postrun.ai/v1/tokens \
+  -H "Authorization: Bearer $POSTRUN_SECRET_KEY"
 ```
+</CodeGroup>
 
-An expired or revoked token gets no tool result. The server answers every request with `401`:
-
-```json
-{
-  "type": "https://docs.postrun.ai/errors/unauthorized",
-  "title": "The request has no valid credential.",
-  "status": 401,
-  "code": "unauthorized",
-  "display_error": "We couldn't confirm your access. Please sign in again.",
-  "detail": "The request has no valid credential. Send a secret key or a token from `POST /v1/tokens` in the `Authorization` header, as `Bearer <credential>`.",
-  "request_id": "a7019c4c4b352937"
-}
-```
-
-Your MCP client raises this as a connection or transport error. Create a new token and connect again. Some clients hide the response: the MCP Python SDK raises `MCPError` with only the message `Server returned an error response`.
+Each request log from `GET /v1/logs` has a `token_id`, so you can see what an agent did.
 
 ## Security
 
-- **Keep the secret key on your server.** The agent never needs it. The MCP server accepts a secret key, but a secret key reaches your whole account, so do not give one to an agent, a prompt or a tool.
-- **Create a token for each run, and revoke it at the end.** Do not store an agent token. A token that leaks is useful only until it expires, so keep `ttl_seconds` close to the length of the run.
-- **Grant the fewest scopes.** Leave out `posts:publish` until the agent must publish, and leave out every `delete` scope unless the agent must delete.
-- **List only the profiles the agent works in.** A token cannot read or change a profile outside its `profile_scope`.
-- **Name each token after its agent.** The `name` and the `token_id` in your request logs tell you which agent made a call.
-- **Expect instructions inside content.** A comment or a post that the agent reads can contain text written to steer it. The scopes and profiles of the token are the limit that holds when the model is misled.
-- **Add a person where it matters.** To hold every post of a profile until someone approves it, [turn on approval](/approving-posts) for the profile. `posts:write` and `posts:publish` do not let an agent approve a post.
+- **Keep the secret key on your server.** The MCP server accepts it, but it reaches your whole account.
+- **Grant little.** Leave out `posts:publish` and every `delete` scope until the agent needs them, and list only the profiles it works in.
+- **Expect instructions inside content.** A comment or a post that the agent reads can contain text written to steer it. The scopes and profiles of the token still hold when the model is misled.
 
-Every token draws on your account's [rate limits](/rate-limits). Creating more tokens does not add capacity.
+Every token shares your account's [rate limits](/rate-limits).
 
 ## Connect an app that signs in
 
@@ -755,4 +672,4 @@ An app that supports MCP sign-in, such as Claude, needs only the server URL:
 https://api.postrun.ai/mcp
 ```
 
-The app opens a Postrun page where the person signs in, then chooses the profiles and permissions the app gets. There is no token to copy. Each app a person connects appears in `GET /v1/tokens`, and you revoke it the same way as an agent token.
+The app opens a Postrun page where the person signs in, then chooses the profiles and permissions the app gets. Each connected app appears in `GET /v1/tokens`, and you revoke it like an agent token.

@@ -1,42 +1,37 @@
 ---
 title: "Authentication"
-description: "A secret key for your backend, scoped tokens for the browser, with authorization built into every token."
+description: "A secret key for your server, and short-lived tokens for the browser."
 ---
 
-There are two credentials: your backend holds a secret `pr_` key and mints short-lived scoped tokens; the browser holds only the token and calls Postrun directly. Every request carries one as `Authorization: Bearer <credential>`.
+Every request carries a credential as `Authorization: Bearer <credential>`:
 
-| Credential | Access | Where it can run |
+| Credential | Reaches | Use it |
 | --- | --- | --- |
-| **Secret key** (`pr_…`) | Your whole account | Backend only — never the browser |
-| **Scoped token** | Only the profiles and scopes you grant it | Anywhere — browser or backend |
+| Secret key (`pr_…`) | Your whole account | On your server only |
+| Frontend token | The profiles and scopes you choose | In the browser |
+| Agent token | The profiles and scopes you choose | In an [AI agent](/ai-agents) or a script |
 
-## End-to-end flow
+Create a secret key in the [dashboard](https://app.postrun.ai).
 
-**Step 1 — your backend mints a token.** Call `POST /v1/tokens` with your secret key. Scope it to exactly what this session needs:
+## Give the browser a token
+
+Your server creates the token with your secret key. Put this route behind your own sign-in, and choose the profile from the signed-in user:
 
 <CodeGroup>
-```ts Backend route (Next.js example)
-// app/api/token/route.ts — server-side only
-import { NextResponse } from "next/server";
+```ts Next.js route
+import { createPostrunServer } from "@postrun/js/server";
+
+const postrun = createPostrunServer({
+  secretKey: process.env.POSTRUN_SECRET_KEY!,
+});
 
 export async function GET() {
-  const res = await fetch("https://api.postrun.ai/v1/tokens", {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${process.env.POSTRUN_SECRET_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      profile_scope: { type: "external_id", values: ["client_acme"] },
-      scopes: ["posts:read", "posts:write", "media:write"],
-      ttl_seconds: 900,
-    }),
+  const { token } = await postrun.tokens.mint({
+    profile_scope: { type: "external_id", values: ["client_acme"] },
+    scopes: ["connections:write", "media:write", "posts:write", "posts:publish"],
   });
-  if (!res.ok) throw new Error("Failed to mint token");
 
-  // 201 → { token, expires_at }
-  const { token, expires_at } = await res.json();
-  return NextResponse.json({ token, expires_at });
+  return Response.json({ token });
 }
 ```
 
@@ -46,140 +41,58 @@ curl https://api.postrun.ai/v1/tokens \
   -H "Content-Type: application/json" \
   -d '{
     "profile_scope": { "type": "external_id", "values": ["client_acme"] },
-    "scopes": ["posts:read", "posts:write", "media:write"],
-    "ttl_seconds": 900
+    "scopes": ["connections:write", "media:write", "posts:write", "posts:publish"]
   }'
 ```
 </CodeGroup>
 
-**Step 2 — the browser fetches a token from your route.** Give the SDK a `getToken` that fetches one from the route above. The SDK caches it and refreshes for you, so this stays a one-liner — no expiry tracking, no in-memory cache:
+In the browser, give the SDK a function that fetches the token:
 
-```ts
-async function getToken(): Promise<string> {
-  const res = await fetch("/api/token");
-  const { token } = await res.json();
-  return token;
-}
-```
-
-**Step 3 — wire it into the SDK.** Pass `getToken` to either client:
-
-<CodeGroup>
 ```ts @postrun/js
 import { createPostrunClient, postsList } from "@postrun/js";
 
-const postrun = createPostrunClient({ getToken });
+const postrun = createPostrunClient({
+  getToken: async () => {
+    const res = await fetch("/api/postrun-token");
+    const { token } = await res.json();
+    return token;
+  },
+});
 
-const { data } = await postsList({ client: postrun, query: { limit: 20 } });
+const { data: posts } = await postsList({ client: postrun });
 ```
 
-```tsx @postrun/react
-import { PostrunProvider } from "@postrun/react";
+The SDK keeps the token. When Postrun answers `401`, the SDK fetches a new token and sends the request again. In React, give the same function to [`PostrunProvider`](/react/get-started#add-the-provider). Without the SDK, do this yourself.
 
-export default function App() {
-  return (
-    <PostrunProvider getToken={getToken}>
-      {/* hooks work anywhere inside */}
-    </PostrunProvider>
-  );
-}
-```
-</CodeGroup>
+A frontend token works for 15 minutes. To change that, send `ttl_seconds`, from 60 to 1800. You cannot revoke a frontend token, so keep it short. It also stops working when you delete the secret key that created it.
 
-<Note>
-  Both `@postrun/js` and `@postrun/react` (`3.2.0`+) manage the token for you:
-  `getToken` is called once and its result reused for every request, and when a
-  request returns `401` the SDK fetches a fresh token and retries — so you never
-  cache the token or track its expiry. See the [React SDK](/react/get-started) for
-  the full provider setup and hooks.
+## Choose the profiles
 
-  **Not using the SDK?** If you call the API with raw `fetch` (or from another
-  language), handle it yourself: on a `401`, mint a new token and retry the request.
-</Note>
+`profile_scope` says which profiles the token reaches:
 
-## Token parameters
-
-`POST /v1/tokens` (secret key only) accepts:
-
-| Parameter | Description |
+| `type` | The token reaches |
 | --- | --- |
-| `profile_scope` | Which profiles the token may act on (see below). |
-| `scopes` | Which actions the token may take — at least one (see below). |
-| `ttl_seconds` | Lifetime in seconds — min `60`, max `1800`, default `900`. |
+| `profile_ids` | The profiles whose IDs are in `values`, 1 to 100. |
+| `external_id` | The profiles whose [`external_id`](/storage) is in `values`, 1 to 50. Postrun checks this on every request, so a profile you create later is included. |
+| `all` | Every profile in your account, also later ones. Only for people you trust with all of them. |
 
-It returns `201` with `{ token, expires_at }`. **Expiry is the only revocation** —
-there's no revocation store, so a leaked token stays valid until it expires. Prefer a
-short TTL for higher-risk sessions; the `900`-second default suits most flows.
+Postrun does not check that an `external_id` exists. If no profile has it, lists such as `GET /v1/posts` are empty, and a request that names a profile returns [`not_found`](/errors/not_found).
 
-**`profile_scope`** — one of three selectors:
+## Choose the scopes
 
-| Selector | Cap | Use it when |
-| --- | --- | --- |
-| `{ "type": "profile_ids", "values": [...] }` | ≤ 100 ids | You have Postrun profile ids. |
-| `{ "type": "external_id", "values": [...] }` | ≤ 50 | You key profiles by [your own id](/storage). Resolved per request, so it covers profiles created after mint. |
-| `{ "type": "all" }` | — | The token may act on every profile in the account — fully-trusted sessions only. |
+A scope is `resource:action`. The resources are `profiles`, `connections`, `posts` and `media`.
 
-Exceeding a cap returns `422` [`validation_failed`](/errors/validation_failed). A `profile_ids` value that isn't in your account is rejected at mint with `422 profile_scope_invalid`.
+| Action | Allows |
+| --- | --- |
+| `read` | Retrieve and list. |
+| `write` | Create and update. Includes `read`. |
+| `delete` | Delete. Includes `read`. |
+| `posts:publish` | Publish, schedule and retry posts, change a published post, write comments, and create approval links. Includes `posts:read`. |
+
+`write` includes neither `delete` nor `posts:publish`. A token with `posts:write` alone can only write drafts. To publish a post, a token needs both `posts:write` and `posts:publish`.
+
+Give a session only the scopes it needs. The [API reference](/api-reference) says which scope each endpoint needs. An endpoint that manages your account, such as tokens, webhook endpoints and request logs, accepts only a secret key.
 
 <Warning>
-  An `external_id` value is **not** checked at mint. If it matches no profile, the
-  token mints successfully but every request made with it returns `404`. Verify your
-  `external_id` values resolve to real profiles before minting in production.
+  Do not base permissions on `metadata`. A token with a `write` scope can change it.
 </Warning>
-
-## Token errors
-
-These are the errors a request made **with a token** can return:
-
-| Status | Code | Meaning |
-| --- | --- | --- |
-| `401` | [`unauthorized`](/errors/unauthorized) | Token is expired or invalid. Re-mint and retry — the SDK does this for you. |
-| `403` | [`forbidden`](/errors/forbidden) | Token lacks the required scope. Mint with the right scopes. |
-| `404` | [`not_found`](/errors/not_found) | Profile is outside the token's `profile_scope` — the token can't confirm it exists. |
-
-There is no `token_expired` code — expiry surfaces as `401 unauthorized`.
-
-## Scopes
-
-A token's authorization is two independent choices: **whose data** (`profile_scope`) and **which actions** (scopes).
-
-Coarse: one read, one write, and one delete per resource. `:write` grants the matching `:read` — you don't need to list both. `:delete` is an **independent** third action — `:write` does **not** include it, so you can grant full read-and-write yet withhold the power to destroy; `:delete` grants the matching `:read` (you can always see what you can delete):
-
-| Resource | Read | Write | Delete |
-| --- | --- | --- | --- |
-| Profiles | `profiles:read` | `profiles:write` | `profiles:delete` |
-| Connections | `connections:read` | `connections:write` | `connections:delete` |
-| Posts | `posts:read` | `posts:write` | `posts:delete` |
-| Media | `media:read` | `media:write` | `media:delete` |
-
-Posts have one more action, `posts:approve`, for [approving and rejecting posts](/approving-posts). Like `:delete`, it's independent: `posts:write` doesn't include it, so the token that writes a post can't approve it. It grants `posts:read`.
-
-Mint the narrowest set a session needs. Common sets:
-
-| Session | Scopes |
-| --- | --- |
-| Composer (publish a post) | `posts:write`, `media:write`, `connections:read` |
-| Account manager (full CRUD, no destroy) | `profiles:read`, `profiles:write`, `connections:read`, `connections:write`, `posts:read`, `posts:write` |
-
-## Security
-
-<Warning>
-  - **Never call `POST /v1/tokens` from the browser** — it needs the secret key. Mint only on your backend, behind your own auth.
-  - **Don't grant `{ "type": "all" }` to untrusted users.** Combined with write or delete scopes it's account-admin for those areas — scope to the specific profiles a session needs.
-  - **Never derive authorization from `metadata`.** It's browser-writable and descriptive only; gate permissions on the token's scopes, not on stored data.
-</Warning>
-
-## Secret keys
-
-Create a `pr_` key in the [dashboard](https://app.postrun.ai). It has **full access to your whole account**, so keep it server-side, store it in an environment variable, and never ship it to a browser or commit it.
-
-Use the secret key for two things:
-
-1. **Minting scoped tokens** — the flow above.
-2. **Account-level writes** — operations a browser token can't reach (see below).
-
-## What only a secret key can do
-
-Some writes are **secret-key only** — they don't accept a scoped token at all, regardless of its scopes. Account-level writes live here: minting tokens, managing webhook endpoints, and turning approval on or off for a profile (`PUT /v1/profiles/{id}/requires-approval`) can only be called from your backend — like a Stripe publishable key that can tokenize a card but can't issue a refund.
-
-Whether an endpoint accepts a token is stated in its [API reference](/api-reference) under _Authorizations_. If it lists only the secret key, a browser token can't call it.

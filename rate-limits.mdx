@@ -1,62 +1,32 @@
 ---
 title: "Rate limits"
-description: "Per-account limits, split by reads and writes, with headers on every response."
+description: "How many requests your account can send each minute."
 ---
 
-Rate limits are **per account** — shared across every secret key and frontend
-token you hold. Minting more tokens doesn't buy more capacity; the budget belongs
-to the account.
+A limit belongs to your account. All your secret keys and tokens share it.
 
-Limits apply on a sliding one-minute window, split by what the request does:
-
-| Bucket | Limit | What counts |
-| --- | --- | --- |
-| **Reads** | 1,000 / min | `GET` requests |
-| **Writes** | 100 / min | Mutating `POST`, `PUT`, `PATCH`, `DELETE` |
-| **Post validation** | 5,000 / min | [`POST /posts/validate`](/validating-posts) — its own bucket, so validating in a tight loop never eats into your read budget |
-
-## Headers
-
-Every response carries your current budget:
-
-| Header | Meaning |
+| Requests | Limit each minute |
 | --- | --- |
-| `X-RateLimit-Limit` | The bucket's ceiling. |
-| `X-RateLimit-Remaining` | Requests left in the current window. |
-| `X-RateLimit-Reset` | Unix timestamp (seconds) when the window resets and `Remaining` refills. |
+| Reads: `GET` | 1,000 |
+| Writes: `POST`, `PUT`, `PATCH` and `DELETE` | 100 |
+| [`POST /v1/posts/validate`](/validating-posts) | 5,000 |
+| The multipart `sign`, `complete` and `abort` requests of a media upload | 5,000 |
 
-A `429` response also includes `Retry-After` (seconds) — the time to wait before
-retrying. This header appears **only on 429s**; it is absent on successful
-responses.
+Validation and multipart requests do not count as writes. Every response has the limit that applies in the `X-RateLimit-Limit` header.
 
-## When you exceed a limit
+## When you are over the limit
 
-A `429` response looks like:
+The request returns `429` with the code [`rate_limited`](/errors/rate_limited). Wait for the number of seconds in the `Retry-After` header, then send the request again. Keep the same [`Idempotency-Key`](/idempotency) on a write.
 
-```json
-{
-  "status": 429,
-  "code": "rate_limited",
-  "message": "You have exceeded your request rate limit. Please slow down.",
-  "display_error": "Too many requests — please wait a moment and try again."
+```ts
+async function send(request: () => Promise<Response>, triesLeft = 5): Promise<Response> {
+  const response = await request();
+  if (response.status !== 429 || triesLeft === 0) return response;
+
+  const seconds = Number(response.headers.get("Retry-After"));
+  await new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+  return send(request, triesLeft - 1);
 }
 ```
 
-Wait the number of seconds in `Retry-After`, then retry. On a write, send the
-same `Idempotency-Key` so the retry can't double the action:
-
-```ts retry on 429
-// Retry a request when rate-limited, honoring Retry-After (seconds).
-async function send(request: () => Promise<Response>, maxRetries = 5) {
-  for (let attempt = 0; ; attempt++) {
-    const res = await request();
-    if (res.status !== 429 || attempt >= maxRetries) return res;
-    const retryAfter = Number(res.headers.get("Retry-After")) || 1;
-    await new Promise((resolve) => setTimeout(resolve, retryAfter * 1000));
-  }
-}
-```
-
-Reuse one `Idempotency-Key` across the retries of a single write (see
-[idempotency](/idempotency)) so a `429` followed by a retry can never double the
-action.
+A platform has its own limits. When a platform refuses a post for that reason, the request succeeds and the [variant](/publishing-posts#read-the-status-of-each-variant) has the error.

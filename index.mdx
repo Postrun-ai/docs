@@ -3,53 +3,31 @@ title: "Postrun"
 description: "The social posting API for apps and AI agents."
 ---
 
-Postrun is one API to publish to social platforms — X, LinkedIn, Instagram,
-Facebook Pages, and TikTok. Built for apps and AI agents.
+Postrun publishes posts to X, LinkedIn, Instagram, Facebook Pages, TikTok and YouTube. One request can publish to all of them.
 
-You send each platform its native payload (no lowest-common-denominator
-normalization), wrapped in one consistent contract: one auth model, typed errors,
-idempotency, dry-run, audit logs, and webhooks that behave the same everywhere.
-Integrate one platform and the rest work the same way.
-
-It's built to be called **directly from your frontend**. Your backend mints a
-short-lived, scoped token from a secret key; the browser calls Postrun with it.
-No proxy, no database of your own for the social posting domain — Postrun is your
-system of record.
+You call Postrun directly from your frontend. Your backend creates a short-lived token with your secret key, and the browser sends that token. You need no proxy, and no database for profiles, posts and media, because [Postrun stores them](/storage).
 
 <Columns cols={2}>
   <Card title="Quickstart" href="/quickstart">
-    Make your first authenticated request in a few minutes.
+    Make your first request in a few minutes.
   </Card>
-  <Card title="Authentication" href="/authentication">
-    Secret keys for your backend, scoped tokens for the browser.
+  <Card title="Publishing posts" href="/publishing-posts">
+    Publish a post, and read the result on each platform.
   </Card>
-  <Card title="Storage" href="/storage">
-    Use Postrun as your system of record — store and query the social posting
-    domain with no database of your own.
+  <Card title="React SDK" href="/react/get-started">
+    Build your posting product with hooks.
   </Card>
-  <Card title="API reference" href="/api-reference">
-    Every endpoint, live against `api.postrun.ai`, with copy-paste examples.
+  <Card title="AI agents" href="/ai-agents">
+    Give your agent the Postrun MCP server.
   </Card>
 </Columns>
 
-## What you can do
+## The same on every platform
 
-- **Publish** to X, LinkedIn, Instagram, Facebook Pages, and TikTok from one
-  request, with media handled for you (resumable uploads, platform-ready
-  renditions).
-- **Store your data** — profiles, connections, drafts, schedules, and media live
-  on Postrun, queryable by your own `external_id` and `metadata`.
+Each platform has its own `settings`, typed for that platform. Everything around them is the same:
 
-## The envelope
-
-Every endpoint shares the same contract, so once you've integrated one, the rest
-work the same way:
-
-- **One auth model** — `Authorization: Bearer <credential>`, either a secret
-  `pr_` key or a scoped frontend token.
-- **Typed errors** — a closed [code registry](/errors/overview) over an
-  RFC 9457 problem body, plus a render-ready `display_error` on every failure.
-- **Idempotency** — send an `Idempotency-Key` on any write; retries are safe.
-- **Dry-run** — preview a write's outcome without touching the platform.
-- **Per-account rate limits** — shared across every key and token, split by
-  read and write.
+- **One credential.** Send `Authorization: Bearer <credential>`, with a [secret key or a frontend token](/authentication).
+- **Typed errors.** Every error has a [`code`](/errors/overview) to branch on and a `display_error` for your user.
+- **Safe retries.** Send an [`Idempotency-Key`](/idempotency), and a repeated request does not act twice.
+- **Dry runs.** Send `dry_run: true` to see the result of a write without saving or publishing anything.
+- **Webhooks.** Postrun [tells you](/publishing-posts#follow-the-result) when a variant is published or fails.

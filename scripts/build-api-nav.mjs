@@ -21,11 +21,16 @@ const TAGS = {
   Profiles: { label: 'Profiles', icon: 'user', order: 1 },
   Connections: { label: 'Connections', icon: 'plug', order: 2 },
   Posts: { label: 'Posts', icon: 'paper-plane', order: 3 },
-  Media: { label: 'Media', icon: 'image', order: 4 },
-  Analytics: { label: 'Analytics', icon: 'chart-line', order: 5 },
-  TikTok: { label: 'TikTok', icon: '/logos/tiktok.svg', order: 6 },
-  Webhooks: { label: 'Webhooks', icon: 'bell', order: 7 },
-  Logs: { label: 'Logs', icon: 'list-check', order: 8 },
+  Comments: { label: 'Comments', icon: 'comment', order: 4 },
+  'Approval links': { label: 'Approval links', icon: 'circle-check', order: 5 },
+  Media: { label: 'Media', icon: 'image', order: 6 },
+  Links: { label: 'Links', icon: 'link', order: 7 },
+  Analytics: { label: 'Analytics', icon: 'chart-line', order: 8 },
+  TikTok: { label: 'TikTok', icon: '/logos/tiktok.svg', order: 9 },
+  YouTube: { label: 'YouTube', icon: 'youtube', order: 10 },
+  Webhooks: { label: 'Webhooks', icon: 'bell', order: 11 },
+  Logs: { label: 'Logs', icon: 'list-check', order: 12 },
+  Operations: { label: 'Operations', icon: 'magnifying-glass', order: 13 },
 };
 
 const METHOD_ORDER = { get: 0, post: 1, put: 2, patch: 3, delete: 4 };

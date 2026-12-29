@@ -22,20 +22,6 @@
   "icons": {
     "library": "fontawesome"
   },
-  "redirects": [
-    {
-      "source": "/metadata",
-      "destination": "/storage"
-    },
-    {
-      "source": "/react",
-      "destination": "/react/get-started"
-    },
-    {
-      "source": "/react/reading-and-writing",
-      "destination": "/react/fetching-and-mutations"
-    }
-  ],
   "navigation": {
     "tabs": [
       {
@@ -73,6 +59,16 @@
             ]
           },
           {
+            "group": "Posts",
+            "icon": "paper-plane",
+            "pages": [
+              "publishing-posts",
+              "changing-posts",
+              "approving-posts",
+              "validating-posts"
+            ]
+          },
+          {
             "group": "Media",
             "icon": "image",
             "pages": [
@@ -80,15 +76,6 @@
               "media/transformations",
               "media/uploading",
               "media/media-response"
-            ]
-          },
-          {
-            "group": "Posts",
-            "icon": "paper-plane",
-            "pages": [
-              "validating-posts",
-              "approving-posts",
-              "retrying-posts"
             ]
           },
           {
@@ -141,8 +128,8 @@
             "group": "Tokens",
             "icon": "key",
             "pages": [
-              "POST /tokens",
               "GET /tokens",
+              "POST /tokens",
               "GET /tokens/{id}",
               "POST /tokens/{id}/revoke"
             ]
@@ -155,8 +142,7 @@
               "POST /profiles",
               "GET /profiles/{id}",
               "PATCH /profiles/{id}",
-              "DELETE /profiles/{id}",
-              "PUT /profiles/{id}/requires-approval"
+              "DELETE /profiles/{id}"
             ]
           },
           {
@@ -167,6 +153,7 @@
               "PATCH /connections/{id}",
               "DELETE /connections/{id}",
               "GET /connections/{id}/accounts",
+              "POST /connections/{id}/reconnect",
               "POST /profiles/{id}/connect",
               "GET /profiles/{id}/connections"
             ]
@@ -180,10 +167,32 @@
               "GET /posts/{id}",
               "PATCH /posts/{id}",
               "DELETE /posts/{id}",
-              "POST /posts/{id}/approve",
-              "POST /posts/{id}/reject",
-              "POST /posts/{id}/retry",
-              "POST /posts/validate"
+              "POST /posts/validate",
+              "PATCH /variants/{id}",
+              "DELETE /variants/{id}",
+              "POST /variants/{id}/unpublish"
+            ]
+          },
+          {
+            "group": "Comments",
+            "icon": "comment",
+            "pages": [
+              "GET /variants/{id}/comment-writes",
+              "GET /variants/{id}/comment-writes/{write_id}",
+              "PATCH /variants/{id}/comment-writes/{write_id}",
+              "DELETE /variants/{id}/comment-writes/{write_id}",
+              "GET /variants/{id}/comments",
+              "POST /variants/{id}/comments",
+              "PATCH /variants/{id}/comments/{comment_id}",
+              "DELETE /variants/{id}/comments/{comment_id}"
+            ]
+          },
+          {
+            "group": "Approval links",
+            "icon": "circle-check",
+            "pages": [
+              "GET /approval-items",
+              "POST /approval-links"
             ]
           },
           {
@@ -198,14 +207,33 @@
               "POST /media/{id}/multipart/abort",
               "POST /media/{id}/multipart/complete",
               "GET /media/{id}/multipart/parts",
-              "POST /media/{id}/multipart/sign"
+              "POST /media/{id}/multipart/sign",
+              "POST /media/upload-link"
+            ]
+          },
+          {
+            "group": "Links",
+            "icon": "link",
+            "pages": [
+              "GET /links/{id}",
+              "DELETE /links/{id}",
+              "POST /links/{id}/connect/discard",
+              "POST /links/{id}/connect/disconnect",
+              "POST /links/{id}/connect/sessions",
+              "GET /links/{id}/connect/status",
+              "GET /links/{id}/upload/files",
+              "POST /links/{id}/upload/files"
             ]
           },
           {
             "group": "Analytics",
             "icon": "chart-line",
             "pages": [
+              "GET /analytics/daily",
+              "GET /analytics/posts",
+              "GET /analytics/posts/{id}/history",
               "GET /connections/{id}/analytics",
+              "GET /connections/{id}/analytics/history",
               "GET /posts/{id}/analytics"
             ]
           },
@@ -214,6 +242,15 @@
             "icon": "/logos/tiktok.svg",
             "pages": [
               "GET /connections/{id}/tiktok/creator-info"
+            ]
+          },
+          {
+            "group": "YouTube",
+            "icon": "youtube",
+            "pages": [
+              "GET /connections/{id}/youtube/categories",
+              "GET /connections/{id}/youtube/playlists",
+              "POST /connections/{id}/youtube/playlists"
             ]
           },
           {
@@ -236,6 +273,14 @@
             "pages": [
               "GET /logs",
               "GET /logs/{id}"
+            ]
+          },
+          {
+            "group": "Operations",
+            "icon": "magnifying-glass",
+            "pages": [
+              "GET /operations",
+              "GET /operations/{id}"
             ]
           }
         ]

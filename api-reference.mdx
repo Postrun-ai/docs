@@ -3,7 +3,7 @@ title: "API reference"
 description: "The Postrun REST API: base URL, authentication, requests, responses and errors."
 ---
 
-The Postrun API is a REST API. It accepts JSON request bodies, returns JSON responses, and uses standard HTTP methods and status codes. Every endpoint in this tab can be tried live against `api.postrun.ai`.
+The Postrun API accepts and returns JSON. You can try every endpoint in this tab live.
 
 ## Base URL
 
@@ -11,30 +11,24 @@ The Postrun API is a REST API. It accepts JSON request bodies, returns JSON resp
 https://api.postrun.ai/v1
 ```
 
-The full OpenAPI description is at [`https://api.postrun.ai/v1/openapi.json`](https://api.postrun.ai/v1/openapi.json). Every endpoint also has a typed function in the [`@postrun/js`](/react/get-started) SDK.
+The OpenAPI description is at [`https://api.postrun.ai/v1/openapi.json`](https://api.postrun.ai/v1/openapi.json). Every endpoint has a typed function in `@postrun/js`.
 
-## Authentication
-
-Send a credential on every request:
+## Requests
 
 ```bash
 curl https://api.postrun.ai/v1/profiles \
   -H "Authorization: Bearer $POSTRUN_SECRET_KEY"
 ```
 
-Use your secret `pr_` key from your backend, or a scoped frontend token from the browser. Each endpoint lists the credentials it accepts under **Authorizations**. See [Authentication](/authentication).
-
-## Requests
-
-- Send bodies as JSON with `Content-Type: application/json`.
-- IDs are prefixed strings, such as `post_…`, `prof_…` and `conn_…`.
-- Times are ISO 8601 strings.
-- Writes that support it take an [`Idempotency-Key`](/idempotency) header, so you can retry them safely.
-- Writes that support it take `dry_run: true`, which returns the result without changing anything.
+- Each endpoint begins with the [credentials and scopes](/authentication) it accepts.
+- Times are ISO 8601 timestamps, such as `2027-03-01T09:00:00Z`.
+- To send a write again safely, use an [`Idempotency-Key`](/idempotency).
+- To see the result of a write without saving anything, send `dry_run: true`. The endpoint lists `dry_run` when it accepts it.
+- [Rate limits](/rate-limits) belong to your account.
 
 ## Responses
 
-A successful request returns the resource itself, with no wrapper. List endpoints return a page:
+A request that succeeds returns the resource itself. A list returns one page:
 
 ```json
 {
@@ -47,25 +41,24 @@ A successful request returns the resource itself, with no wrapper. List endpoint
 }
 ```
 
-Page through with `limit` (1 to 100, default 20) and `offset`.
+Set the page with `limit`, from 1 to 100, and `offset`. Lists that come from a platform, such as comments, use `cursor` instead of `offset`.
 
 ## Errors
 
-A failed request returns a non-2xx status and an [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem body:
+A request that fails returns a status of 400 or higher and an [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) body:
 
 ```json
 {
   "type": "https://docs.postrun.ai/errors/not_found",
-  "title": "The requested resource was not found.",
+  "title": "No resource that the credential can access matches the request.",
   "status": 404,
   "code": "not_found",
-  "display_error": "We couldn’t find what you’re looking for.",
-  "request_id": "req_8x2k4m9q1z"
+  "display_error": "We couldn't find that item.",
+  "detail": "No resource that this credential can access matches the ID in the request.",
+  "request_id": "a7019c4008bda57d"
 }
 ```
 
-Branch on `code`. Show `display_error` to your user as is, or render your own copy from `code`. Every code has a page in [Errors](/errors/overview).
+Branch on `code`. Show `display_error` to your user. Each code has a page in [Errors](/errors/overview).
 
-## Rate limits
-
-Limits are per account: 1,000 reads and 100 writes per minute. See [Rate limits](/rate-limits).
+A publish can fail after the request succeeded. Read the [status of each variant](/publishing-posts#read-the-status-of-each-variant).

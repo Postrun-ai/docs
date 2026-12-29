@@ -1,54 +1,57 @@
 ---
-title: "Fetching & mutations"
-description: "How the hooks fetch, cache, paginate, stream, and mutate — the model every @postrun/react hook follows."
+title: "Fetching and mutations"
+description: "Read and write any Postrun endpoint from React."
 ---
 
-Every hook is built on TanStack Query and shares the provider's client and cache.
-Learn the model once here; it applies to every resource.
+`@postrun/react` has a builder for every endpoint, made for [TanStack Query](https://tanstack.com/query/latest). `postsListOptions` reads, and `postsUpdateMutation` writes. Each builder takes the same `path`, `query` and `body` as the function of that name in `@postrun/js`.
 
-## Reads
+## Read
 
-A read hook returns a TanStack query result — `data` plus the request state:
+Pass a builder to `usePostrunQuery`:
 
 ```tsx
-import { useProfile } from "@postrun/react";
+import { connectionsListByProfileOptions, usePostrunQuery } from "@postrun/react";
 
-function ProfileName({ id }) {
-  const { data: profile, isLoading, error } = useProfile(id);
+export function Accounts({ profileId }: { profileId: string }) {
+  const { data } = usePostrunQuery((client) =>
+    connectionsListByProfileOptions({ client, path: { id: profileId } }),
+  );
 
-  if (isLoading) return <Skeleton />;
-  if (error) return <p role="alert">{error.message}</p>;
-  return <h1>{profile.name}</h1>;
+  return (
+    <ul>
+      {data?.data.map((connection) => (
+        <li key={connection.id}>{connection.username}</li>
+      ))}
+    </ul>
+  );
 }
 ```
 
-`data` is the typed resource; `isLoading`, `error`, and `refetch` come with it.
-Identical reads share one cache entry — call `useProfile(id)` in ten components
-and the browser makes a single request. Results stay fresh for 30 seconds, then
-revalidate in the background the next time they're used.
+Components that read the same thing share one request. A read older than 30 seconds is fetched again when it is next used, and when your user comes back to the tab or back online.
 
-## Lists & pagination
+## Load more
 
-Lists come two ways. `useX(query)` returns one page — the list envelope, with
-`data`, `total`, and `has_more`. For "load more", `useXInfinite(filters)` owns the
-paging and hands you a flat, growing list:
+`useInfiniteList` turns an `*InfiniteOptions` builder into one growing list. Put filters in `query`:
 
 ```tsx
-import { usePostsInfinite } from "@postrun/react";
+import { mediaListInfiniteOptions, useInfiniteList, usePostrun } from "@postrun/react";
 
-function Feed({ profileId }) {
-  const { items, loadMore, hasMore, isLoadingMore } = usePostsInfinite({
-    profile_id: profileId,
-  });
+export function MediaLibrary({ profileId }: { profileId: string }) {
+  const { client } = usePostrun();
+  const { items, hasMore, loadMore, isLoadingMore } = useInfiniteList(
+    mediaListInfiniteOptions({ client, query: { profile_id: profileId } }),
+  );
 
   return (
     <>
-      {items.map((post) => (
-        <PostRow key={post.id} post={post} />
-      ))}
+      <ul>
+        {items.map((media) => (
+          <li key={media.id}>{media.kind}</li>
+        ))}
+      </ul>
       {hasMore && (
         <button onClick={loadMore} disabled={isLoadingMore}>
-          {isLoadingMore ? "Loading…" : "Load more"}
+          Load more
         </button>
       )}
     </>
@@ -56,75 +59,51 @@ function Feed({ profileId }) {
 }
 ```
 
-The infinite hooks return `{ items, total, loadMore, hasMore, isLoading, isLoadingMore }`.
-Filters are typed per resource; the hook owns `limit` and `offset`.
+For posts, use [`usePostsInfinite`](/react/posts#follow-a-post), which also refreshes by itself.
 
-## Live updates
+## Write
 
-A post you just scheduled or published keeps changing state on Postrun's side.
-The post and calendar hooks poll while that's happening and stop the moment it
-settles — with no polling code of your own:
+Pass a `*Mutation` builder to `usePostrunMutation`:
 
 ```tsx
-import { usePost } from "@postrun/react";
+import { postsUpdateMutation, usePostrunMutation } from "@postrun/react";
+import { errorText } from "./error-text";
 
-function PublishStatus({ id }) {
-  const { data: post } = usePost(id);
-  return <StatusBadge status={post?.status} />;
-}
-```
-
-`usePost` refetches every 2 seconds while a post is `scheduled` or `publishing`,
-then stops at a terminal status; `useCalendar` does the same across a date range.
-Pass `{ live: false }` for a one-shot read.
-
-## Writes
-
-A write hook returns a TanStack mutation and refreshes the caches it affects on
-success — your lists and detail views update without a manual refetch:
-
-```tsx
-import { useCreateProfile } from "@postrun/react";
-
-function NewProfile() {
-  const create = useCreateProfile();
+export function MoveToDrafts({ postId }: { postId: string }) {
+  const update = usePostrunMutation((client) => postsUpdateMutation({ client }));
 
   return (
-    <button
-      disabled={create.isPending}
-      onClick={() => create.mutate({ name: "Acme Inc." })}
-    >
-      {create.isPending ? "Creating…" : "New profile"}
-    </button>
+    <>
+      <button
+        disabled={update.isPending}
+        onClick={() => update.mutate({ path: { id: postId }, body: { publish: "draft" } })}
+      >
+        Move to drafts
+      </button>
+      {update.error && <p role="alert">{errorText(update.error)}</p>}
+    </>
   );
 }
 ```
 
-You get `mutate`, `mutateAsync`, `isPending`, and `error`. On success the profile
-lists refetch themselves.
+`errorText` is [your own function](#handle-an-error). Every write does three things for you:
 
-<Note>
-  Two hooks return a purpose-built shape instead of a raw mutation, because the
-  flow is more than one call: **post creation** — a `201` can be a _partial_
-  publish, so you read the outcome rather than assume success — and **media
-  upload**, a multi-step pipeline. Their pages cover them.
-</Note>
+- **It is safe to try again.** The hook sends an [`Idempotency-Key`](/idempotency). If a request got no final answer, calling `mutate` again with the same input sends the same key. Changed input gets a new key. A double click sends one request.
+- **It is never sent late.** Offline, the write fails at once with a `PostrunNetworkError`.
+- **It refreshes what it changed.** After a post write, every post on screen is fetched again. `isPending` ends when the screen is up to date.
 
-## Full coverage: the query layer
+## Handle an error
 
-The hooks cover the core domain. For any other operation — a post's analytics, say — the
-generated TanStack `*Options` and `*Mutation` ship for every endpoint, and
-`usePostrunQuery` / `usePostrunMutation` inject the provider's client and cache:
+`error` is a `PostrunError` when Postrun refused the request, and a `PostrunNetworkError` when the request got no answer:
 
-```tsx
-import { usePostrunQuery, postsGetAnalyticsOptions } from "@postrun/react";
+```ts error-text.ts
+import { PostrunError, PostrunNetworkError } from "@postrun/js";
 
-function PostAnalytics({ postId }) {
-  const { data } = usePostrunQuery((client) =>
-    postsGetAnalyticsOptions({ client, path: { id: postId } }),
-  );
-  // …render metrics
+export function errorText(error: Error) {
+  if (error instanceof PostrunNetworkError) return "No answer. Check your connection.";
+  if (error instanceof PostrunError && error.displayError) return error.displayError;
+  return "Something went wrong.";
 }
 ```
 
-Same cache, same auth — full API coverage even where there's no hand-written hook.
+`displayError` is written for your user, and `message` for you. To handle one case yourself, branch on [`error.code`](/errors/overview).
