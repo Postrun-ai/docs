@@ -77,7 +77,7 @@ A [frontend token](/authentication) needs `posts:write` and `posts:publish` for 
 
 If you get no response, send the same request again with the same key. [With a new key, it can publish twice](/idempotency).
 
-The response waits for the result of each variant, with two exceptions: a YouTube variant, and a variant that Postrun tries again later because its platform is busy or down. If a variant is `publishing` in the response, do not send the post again. [Follow the result](#follow-the-result).
+The response waits for the result of each variant except a YouTube variant. If a variant is `publishing` in the response, do not send the post again. [Follow the result](#follow-the-result).
 
 ## Read the status of each variant
 
