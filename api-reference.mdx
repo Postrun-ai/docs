@@ -23,7 +23,7 @@ curl https://api.postrun.ai/v1/profiles \
 - Each endpoint begins with the [credentials and scopes](/authentication) it accepts.
 - Times are ISO 8601 timestamps, such as `2027-03-01T09:00:00Z`.
 - To send a write again safely, use an [`Idempotency-Key`](/idempotency).
-- To see the result of a write without saving anything, send `dry_run: true`. The endpoint lists `dry_run` when it accepts it.
+- To check a post without saving or publishing it, send its body to [`POST /v1/posts/validate`](/validating-posts).
 - [Rate limits](/rate-limits) belong to your account.
 
 ## Responses
