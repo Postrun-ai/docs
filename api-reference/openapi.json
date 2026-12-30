@@ -171,6 +171,7 @@
           "publish_required",
           "variant_may_be_live",
           "variant_not_published",
+          "youtube_video_private",
           "unpublish_failed",
           "edit_failed",
           "invalid_connection",
@@ -48628,7 +48629,7 @@
       "post": {
         "operationId": "variants.createComment",
         "summary": "Comment on a variant",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the variant and grants `posts:publish`.\n\nPublishes a comment on the published post of a variant, or a reply to a comment when you send `parent_id`. The platform account of the variant writes the comment.\n\nOn a YouTube variant the change waits for the channel owner. The response is a `comment_write` with `status` `approval_required`, and nothing happens on YouTube until the owner approves it through an approval link from `POST /v1/approval-links`. Postrun then sends it and sends `comment_write.completed`.\n\nFacebook Page, Instagram and YouTube variants have comments. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform.\n\nYouTube comments draw on a daily [YouTube allowance](https://developers.google.com/youtube/v3/determine_quota_cost) that all Postrun customers share. Once it is spent, requests return `comments_unavailable` until it resets.\n\nComments do not count as publishes. If the platform does not confirm the comment, the error is `comment_failed`. List the comments before you send the request again, because the comment may exist.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the variant and grants `posts:publish`.\n\nPublishes a comment on the published post of a variant, or a reply to a comment when you send `parent_id`. The platform account of the variant writes the comment.\n\nOn a YouTube variant the change waits for the channel owner. The response is a `comment_write` with `status` `approval_required`, and nothing happens on YouTube until the owner approves it through an approval link from `POST /v1/approval-links`. Postrun then sends it and sends `comment_write.completed`.\n\nYouTube does not allow comments on a private video. A comment or a reply on one returns `youtube_video_private`. When the video becomes private before the owner approves, the comment write ends `failed` with that code in its `error`.\n\nFacebook Page, Instagram and YouTube variants have comments. A variant on another platform returns `not_implemented`. The variant must be `published`, and its post must still be on the platform.\n\nYouTube comments draw on a daily [YouTube allowance](https://developers.google.com/youtube/v3/determine_quota_cost) that all Postrun customers share. Once it is spent, requests return `comments_unavailable` until it resets.\n\nComments do not count as publishes. If the platform does not confirm the comment, the error is `comment_failed`. List the comments before you send the request again, because the comment may exist.",
         "tags": [
           "Comments"
         ],
@@ -49084,7 +49085,8 @@
                         "conflict",
                         "idempotency_request_in_progress",
                         "variant_not_published",
-                        "connection_reauth_required"
+                        "connection_reauth_required",
+                        "youtube_video_private"
                       ],
                       "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
                       "examples": [
@@ -49169,6 +49171,18 @@
                       "code": "connection_reauth_required",
                       "detail": "The connection must be reconnected.",
                       "display_error": "Please reconnect your account to continue.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "youtube_video_private": {
+                    "summary": "YouTube does not allow comments on a private video.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/youtube_video_private",
+                      "title": "YouTube does not allow comments on a private video.",
+                      "status": 409,
+                      "code": "youtube_video_private",
+                      "detail": "YouTube does not allow comments on a private video.",
+                      "display_error": "YouTube doesn't allow comments on a private video. Make the video public or unlisted, then comment again.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   }
@@ -52894,7 +52908,7 @@
       "patch": {
         "operationId": "variants.updateCommentWrite",
         "summary": "Change a rejected comment write",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the variant and grants `posts:publish`.\n\nChanges the `text` of a comment write that the channel owner rejected, and asks the owner again. Its `status` becomes `approval_required`, and `error` becomes null. To ask again without a change, send the same `text`. Nothing changes on YouTube until the owner approves.\n\nThe owner answers on the same page as before: every approval link that has the comment write shows the new text.\n\nA comment write whose `status` is not `approval_rejected`, or whose `action` is `delete`, returns `conflict`.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the variant and grants `posts:publish`.\n\nChanges the `text` of a comment write that the channel owner rejected, and asks the owner again. Its `status` becomes `approval_required`, and `error` becomes null. To ask again without a change, send the same `text`. Nothing changes on YouTube until the owner approves.\n\nThe owner answers on the same page as before: every approval link that has the comment write shows the new text.\n\nA comment write whose `status` is not `approval_rejected`, or whose `action` is `delete`, returns `conflict`. When the `action` is `create` and the YouTube video is private, the request returns `youtube_video_private`.",
         "tags": [
           "Comments"
         ],
@@ -53349,7 +53363,10 @@
                       "type": "string",
                       "enum": [
                         "conflict",
-                        "idempotency_request_in_progress"
+                        "idempotency_request_in_progress",
+                        "variant_not_published",
+                        "connection_reauth_required",
+                        "youtube_video_private"
                       ],
                       "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
                       "examples": [
@@ -53410,6 +53427,42 @@
                       "code": "idempotency_request_in_progress",
                       "detail": "A request with this `Idempotency-Key` has not finished yet.",
                       "display_error": "We're still working on this. Please wait a moment.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "variant_not_published": {
+                    "summary": "The variant has no published post on its platform.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/variant_not_published",
+                      "title": "The variant is not published.",
+                      "status": 409,
+                      "code": "variant_not_published",
+                      "detail": "The variant has no published post on its platform.",
+                      "display_error": "This isn't available because the post isn't live on the platform.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "connection_reauth_required": {
+                    "summary": "The connection must be reconnected.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/connection_reauth_required",
+                      "title": "The connection must be reconnected.",
+                      "status": 409,
+                      "code": "connection_reauth_required",
+                      "detail": "The connection must be reconnected.",
+                      "display_error": "Please reconnect your account to continue.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  },
+                  "youtube_video_private": {
+                    "summary": "YouTube does not allow comments on a private video.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/youtube_video_private",
+                      "title": "YouTube does not allow comments on a private video.",
+                      "status": 409,
+                      "code": "youtube_video_private",
+                      "detail": "YouTube does not allow comments on a private video.",
+                      "display_error": "YouTube doesn't allow comments on a private video. Make the video public or unlisted, then comment again.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   }
@@ -53596,6 +53649,86 @@
                       "code": "rate_limited",
                       "detail": "Your account sent more requests than its rate limit allows.",
                       "display_error": "Too many requests. Please try again shortly.",
+                      "request_id": "req_8x2k4m9q1z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The platform did not complete the request that Postrun sent it.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "The URL of the reference page for `code`."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "A short summary of the error. It is the same for every error with this `code`."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The HTTP status code of the response."
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "comments_unavailable"
+                      ],
+                      "description": "The error code. Branch on this value. The list holds only the codes that this endpoint returns with this HTTP status.",
+                      "examples": [
+                        "comments_unavailable"
+                      ]
+                    },
+                    "display_error": {
+                      "type": "string",
+                      "description": "A short sentence that you can show your user as it is."
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "What went wrong, for a developer. When a platform refused the request, this is the platform's own message. Its text can change, so never parse it."
+                    },
+                    "request_id": {
+                      "type": "string",
+                      "description": "The ID of the request, the same value as the `x-request-id` header. Include it when you contact Postrun support."
+                    },
+                    "source": {
+                      "$ref": "#/components/schemas/ErrorSource"
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FieldError"
+                      },
+                      "description": "One entry for each field with a problem, at most 20. When the request has more problems, `detail` gives the total and `errors` lists the first 20. Present when the error concerns specific fields, as `validation_failed` and `not_publishable` do."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "code",
+                    "display_error"
+                  ],
+                  "description": "An error response in the RFC 9457 problem format."
+                },
+                "examples": {
+                  "comments_unavailable": {
+                    "summary": "The platform did not return the comments of the published post.",
+                    "value": {
+                      "type": "https://docs.postrun.ai/errors/comments_unavailable",
+                      "title": "The platform did not return the comments.",
+                      "status": 502,
+                      "code": "comments_unavailable",
+                      "detail": "The platform did not return the comments of the published post.",
+                      "display_error": "We couldn't reach the comments right now. Please try again.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   }

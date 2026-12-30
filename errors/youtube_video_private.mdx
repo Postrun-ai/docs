@@ -1,0 +1,28 @@
+---
+title: "youtube_video_private"
+description: "YouTube does not allow comments on a private video."
+---
+
+YouTube does not allow comments on a private video.
+
+## When it happens
+
+`POST /v1/variants/{id}/comments` sent a comment or a reply for a YouTube video that is private, or `PATCH /v1/variants/{id}/comment-writes/{write_id}` sent a new `text` for a rejected one. Nothing is saved, and the channel owner is not asked. When the video becomes private while a comment waits for the channel owner, the comment write becomes `failed` after the approval, with this code in its `error`, and nothing is sent to YouTube. Postrun reads the visibility from YouTube, so a change made in YouTube Studio counts.
+
+## How to resolve
+
+Set `settings.privacy_status` to `unlisted` or `public` with `PATCH /v1/variants/{id}`, or ask the channel owner to change the visibility in YouTube Studio. Then send the comment again. If you sent an `Idempotency-Key`, use a new key, because the same key returns this error again.
+
+## What your user sees
+
+`display_error` is:
+
+> YouTube doesn't allow comments on a private video. Make the video public or unlisted, then comment again.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `youtube_video_private` |
+| Channel | Problem response, HTTP 409 |
+| Retryable | No. Change the request or its content before you send it again. |

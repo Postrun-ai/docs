@@ -61,6 +61,7 @@ An error arrives in one of two ways. Both use the same codes.
 | [`publish_required`](/errors/publish_required) | 422 | No | The change needs a `publish`. |
 | [`variant_may_be_live`](/errors/variant_may_be_live) | 409 | No | The variant is `unconfirmed`, and the request does not confirm that its post is not live. |
 | [`variant_not_published`](/errors/variant_not_published) | 409 | No | The variant has no published post on its platform. |
+| [`youtube_video_private`](/errors/youtube_video_private) | 409 | No | YouTube does not allow comments on a private video. |
 | [`unpublish_failed`](/errors/unpublish_failed) | 502 | Yes | The platform did not delete the published post. |
 | [`edit_failed`](/errors/edit_failed) | 502 | Yes | The platform did not apply the edit to the published post. |
 | [`invalid_connection`](/errors/invalid_connection) | 422 | No | A variant uses a connection that is not in the post's profile. |

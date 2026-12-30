@@ -344,6 +344,7 @@
               "errors/publish_required",
               "errors/variant_may_be_live",
               "errors/variant_not_published",
+              "errors/youtube_video_private",
               "errors/unpublish_failed",
               "errors/edit_failed",
               "errors/invalid_connection",

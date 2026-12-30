@@ -7,7 +7,7 @@ The variant has no published post on its platform.
 
 ## When it happens
 
-`POST /v1/variants/{id}/unpublish`, `PATCH /v1/variants/{id}` or an endpoint under `/v1/variants/{id}/comments` named a variant whose `status` is not `published`. Or the variant is `published` and its `result` is null, because Postrun no longer holds the ID of the post on the platform. An edit or a comments request also returns this code when the post is no longer on the platform: its `platform_status.state` is `unpublished` or `removed`, or the platform no longer lists it. Nothing changes on the platform.
+`POST /v1/variants/{id}/unpublish`, `PATCH /v1/variants/{id}`, `PATCH /v1/variants/{id}/comment-writes/{write_id}` or an endpoint under `/v1/variants/{id}/comments` named a variant whose `status` is not `published`. Or the variant is `published` and its `result` is null, because Postrun no longer holds the ID of the post on the platform. An edit or a comments request also returns this code when the post is no longer on the platform: its `platform_status.state` is `unpublished` or `removed`, or the platform no longer lists it. Nothing changes on the platform.
 
 ## How to resolve
 
