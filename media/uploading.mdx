@@ -1,117 +1,114 @@
 ---
 title: "Uploading media"
-description: "Hand the SDK a file; it uploads it resumably and Postrun processes it into a platform-ready rendition for each target."
+description: "Upload a file, import it from a URL, or give someone a link to upload it."
 ---
 
-Set up the SDK client (`createPostrunClient`, or `<PostrunProvider>` for React) first — see [React SDK → Get started](/react/get-started). `profileId` is the ID of the profile you're uploading for.
+In React, use [`useMediaUpload`](/react/media). It does everything on this page for you.
 
 ## Upload a file
 
-<CodeGroup>
-```tsx @postrun/react icon="react"
-import { useMediaUpload } from "@postrun/react";
+Create the media asset, then upload the file. `uploadFile` splits it into parts, and continues after a dropped connection:
 
-function Uploader({ profileId }) {
-  const { add, items, isUploading } = useMediaUpload();
+```ts @postrun/js
+import { mediaCreate, uploadFile, waitForMedia } from "@postrun/js";
 
-  return (
-    <input
-      type="file"
-      multiple
-      disabled={isUploading}
-      onChange={(e) =>
-        add(e.target.files, { profileId, targets: ["x", "instagram"] })
-      }
-    />
-  );
-  // each entry in `items` carries { file, status, progress (0–1), media }
-}
-```
-
-```ts @postrun/js icon="square-js"
-import { mediaCreate, uploadFile } from "@postrun/js";
-
-// 1. Create the asset and receive the upload session
 const { data: media } = await mediaCreate({
   client: postrun,
-  body: { profile_id: "prof_3b9d6bcd", targets: ["x", "instagram"] },
+  body: {
+    profile_id: "prof_01h455vb4pex5vsknk084sn02q",
+    targets: ["x", "instagram"],
+  },
 });
 
-// 2. Upload the bytes — resumable multipart, handled for you
 if (media.upload) {
   await uploadFile(file, {
     client: postrun,
     mediaId: media.id,
     session: media.upload,
-    onProgress: (fraction) => console.log(Math.round(fraction * 100)), // 0–1
   });
 }
+
+const asset = await waitForMedia(media.id, { client: postrun });
+console.log(asset.status, asset.per_platform);
 ```
-</CodeGroup>
 
-The file type is detected from the bytes — you never declare it. Chunking, parallel parts, retries, and resuming after a dropped connection all happen inside the SDK. The React hook queues concurrent uploads so they don't saturate the connection, and exposes each file's live state — see [React SDK → Media](/react/media) for progress, previews, and managing assets.
+`waitForMedia` returns when `status` is `ready` or `failed`. A `failed` media asset is a result, not an exception.
 
-## Targets
+You do not have to wait before you use the ID in a post. [The variant waits for the file](/publishing-posts#publish-before-the-files-are-ready).
 
-`targets` lists the platforms you intend to publish to. Postrun validates and renders a rendition for each.
-
-Valid targets: `x`, `linkedin`, `facebook_page`, `instagram`, `tiktok`.
-
-<Note>
-  **Size limits:** videos up to 4 GB; images, GIFs, and documents up to 1 GB. A file over the limit settles `failed` with [`media_too_large`](/errors/media_too_large) or [`video_too_large`](/errors/video_too_large).
-</Note>
-
-You can add more targets later by [updating the asset](/api-reference/media/update-media) — Postrun renders each new target on demand.
+A video can be at most 4 GB, and any other file at most 1 GiB. Complete the upload within 24 hours.
 
 ## Import from a URL
 
-If the bytes already live at a public `https` URL, skip the upload: pass `source_url` and Postrun fetches, validates, transforms, and stores them.
+If the file is at a public HTTPS URL, send `source_url`. There is nothing to upload:
 
-```ts @postrun/js icon="square-js"
+<CodeGroup>
+```ts @postrun/js
 import { mediaCreate } from "@postrun/js";
 
 const { data: media } = await mediaCreate({
   client: postrun,
   body: {
-    profile_id: "prof_3b9d6bcd",
+    profile_id: "prof_01h455vb4pex5vsknk084sn02q",
     source_url: "https://example.com/launch.mp4",
-    targets: ["x", "instagram", "tiktok"],
+    targets: ["x", "youtube"],
   },
 });
-// nothing to upload — bytes are fetched and processed in the background
 ```
 
-If the URL can't be fetched, the asset settles `failed` with the top-level `error` set to `media_fetch_failed`.
-
-## Wait until it's ready
-
-Processing runs asynchronously. The asset's processing state is in `progress`: `{ stage: "queued" | "analyzing" | "transcoding" | "done", percent: 0–100 }`. This is separate from the byte-upload progress — `item.progress` in the React hook and `onProgress` in `uploadFile` are both a 0–1 fraction of bytes sent.
-
-The React hook tracks both for you. Outside React, `await` the asset with `waitForMedia`:
-
-```ts @postrun/js icon="square-js"
-import { waitForMedia } from "@postrun/js";
-
-const asset = await waitForMedia(media.id, { client: postrun });
-// asset.status is "ready" or "failed"
-// asset.per_platform holds the per-target renditions
+```bash cURL
+curl https://api.postrun.ai/v1/media \
+  -H "Authorization: Bearer $POSTRUN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "profile_id": "prof_01h455vb4pex5vsknk084sn02q",
+    "source_url": "https://example.com/launch.mp4",
+    "targets": ["x", "youtube"]
+  }'
 ```
+</CodeGroup>
 
-`waitForMedia` polls until the asset **settles** (`status` is `ready` or `failed`). It resolves on `failed` — a failure is a typed verdict to read, not an exception. A `source_url` that can't be fetched, and a file that can't be processed, both settle as `failed`. Only a timeout or an aborted `signal` causes `waitForMedia` to reject.
+If Postrun cannot download the file, the media asset becomes `failed` with [`media_fetch_failed`](/errors/media_fetch_failed).
 
-Pass `onPoll` to surface processing progress, or `timeout` / `signal` to bound the wait:
+## Let someone else upload
 
-```ts @postrun/js icon="square-js"
-const asset = await waitForMedia(media.id, {
+If a person has the files, create an upload link and give them its `url`. They upload up to 5 files without signing in:
+
+<CodeGroup>
+```ts @postrun/js
+import { mediaCreateUploadLink, mediaList } from "@postrun/js";
+
+const { data: link } = await mediaCreateUploadLink({
   client: postrun,
-  onPoll: (m) => console.log(m.progress.percent), // 0–100
-  timeout: 5 * 60_000,
-  signal: controller.signal,
+  body: {
+    profile_id: "prof_01h455vb4pex5vsknk084sn02q",
+    max_files: 3,
+    targets: ["instagram"],
+  },
+});
+
+console.log(link.url);
+
+const { data: files } = await mediaList({
+  client: postrun,
+  query: { link_id: link.id },
 });
 ```
 
-When it's `ready`, each target's rendition is in `per_platform`. See [Media Response](/media/media-response).
+```bash cURL
+curl https://api.postrun.ai/v1/media/upload-link \
+  -H "Authorization: Bearer $POSTRUN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "profile_id": "prof_01h455vb4pex5vsknk084sn02q",
+    "max_files": 3,
+    "targets": ["instagram"]
+  }'
+```
+</CodeGroup>
 
-## Attach it to a post
+The link works for 1 hour. To change that, send `ttl_seconds`, up to 24 hours.
 
-The asset's `id` goes into a post variant's `media` as `{ media_id: asset.id }`. See [React SDK → Posts](/react/posts).
+## Add a platform later
+
+Send the new platforms in `targets` with `PATCH /v1/media/{id}`. Postrun prepares them from the file it has, so nobody uploads it again. The other platforms keep their result.

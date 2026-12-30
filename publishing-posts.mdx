@@ -1,0 +1,185 @@
+---
+title: "Publishing posts"
+description: "Publish one post to several platforms, and follow the result on each one."
+---
+
+A post belongs to one profile. It has one variant for each platform account it publishes to. Each variant has its own text, media and platform `settings`.
+
+## Create a post
+
+`publish` decides what happens to the post:
+
+- `now` publishes it immediately.
+- `schedule` publishes it at `schedule_at`.
+- `draft`, the default, saves it.
+
+<CodeGroup>
+```ts @postrun/js
+import { postsCreate } from "@postrun/js";
+
+const idempotencyKey = crypto.randomUUID();
+
+const { data: post } = await postsCreate({
+  client: postrun,
+  headers: { "Idempotency-Key": idempotencyKey },
+  body: {
+    profile_id: "prof_01h455vb4pex5vsknk084sn02q",
+    publish: "now",
+    variants: [
+      {
+        platform: "x",
+        connection_id: "conn_01kv3tda7ke48bang86hxw5tsz",
+        body: "We're hiring.",
+      },
+      {
+        platform: "linkedin",
+        connection_id: "conn_01kv3tg12kfvgv0kgnmjbbabbq",
+        body: "We're hiring two engineers in Berlin.",
+        settings: { visibility: "PUBLIC" },
+      },
+    ],
+  },
+});
+
+for (const variant of post.variants) {
+  console.log(variant.platform, variant.status, variant.error?.display_error);
+}
+```
+
+```bash cURL
+KEY=$(uuidgen)
+
+curl https://api.postrun.ai/v1/posts \
+  -H "Authorization: Bearer $POSTRUN_TOKEN" \
+  -H "Idempotency-Key: $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "profile_id": "prof_01h455vb4pex5vsknk084sn02q",
+    "publish": "now",
+    "variants": [
+      {
+        "platform": "x",
+        "connection_id": "conn_01kv3tda7ke48bang86hxw5tsz",
+        "body": "We are hiring."
+      },
+      {
+        "platform": "linkedin",
+        "connection_id": "conn_01kv3tg12kfvgv0kgnmjbbabbq",
+        "body": "We are hiring two engineers in Berlin.",
+        "settings": { "visibility": "PUBLIC" }
+      }
+    ]
+  }'
+```
+</CodeGroup>
+
+A [frontend token](/authentication) needs `posts:write` and `posts:publish` for this request. With `posts:write` alone, it saves drafts.
+
+If you get no response, send the same request again with the same key. [With a new key, it can publish twice](/idempotency).
+
+The response waits for the result of each variant except a YouTube variant. If a variant is `publishing` in the response, do not send the post again. [Follow the result](#follow-the-result).
+
+## Read the status of each variant
+
+A post has no status of its own, because one platform can publish it while another refuses it. Read `status` on each variant:
+
+| `status` | Meaning | What to do |
+| --- | --- | --- |
+| `draft` | Saved, not scheduled. | Publish or schedule the post. |
+| `scheduled` | Publishes at `schedule_at`. | Nothing. |
+| `held` | Waits until the YouTube channel owner approves the video in the same post. | [Ask the owner](/approving-posts). |
+| `waiting_for_media` | Due to publish, and waits for a file. | Nothing. See [Publish before the files are ready](#publish-before-the-files-are-ready). |
+| `approval_required` | A YouTube video that waits for the channel owner. | [Ask the owner](/approving-posts#ask-the-owner). |
+| `approval_rejected` | The channel owner rejected the YouTube video. | [Change it and ask again](/approving-posts#after-a-rejection). |
+| `publishing` | Postrun is publishing it, or tries again soon. | Wait for the result. Do not send it again. |
+| `published` | On the platform. `result` has its ID and `permalink`. | Read `warnings` for a part that did not complete, such as a first comment. |
+| `failed` | Not published. `error` says why. | [Publish it again](/changing-posts#retry-a-failed-variant). |
+| `unconfirmed` | Sent, but the platform did not confirm it. It may be live. | [Look at the platform account first](/changing-posts#retry-an-unconfirmed-variant). |
+
+To find posts by status, send `variant_status`, for example `GET /v1/posts?variant_status=failed`.
+
+## Publish before the files are ready
+
+Add a media asset to a post as soon as you have its ID, even while the file uploads. If the file is not ready when the post is due, the variant becomes `waiting_for_media`. It publishes by itself once all its files are ready.
+
+After 1 hour of waiting, the variant becomes `failed` with [`media_not_ready`](/errors/media_not_ready). If its platform cannot use a file, the variant becomes `failed` as soon as Postrun knows, even before `schedule_at`.
+
+## When a platform is busy or down
+
+If a platform is busy or down before the post is sent, Postrun tries again for about 10 minutes. The variant stays `publishing` until then, and becomes `failed` if the last try fails too.
+
+Postrun does not repeat a request that the platform may have accepted. That variant becomes `unconfirmed`, so nothing publishes twice without you.
+
+## Follow the result
+
+Create a webhook endpoint to hear about each change. This needs your secret key:
+
+<CodeGroup>
+```ts @postrun/js
+import { webhooksCreateEndpoint } from "@postrun/js";
+import { createPostrunServer } from "@postrun/js/server";
+
+const postrun = createPostrunServer({
+  secretKey: process.env.POSTRUN_SECRET_KEY!,
+});
+
+await webhooksCreateEndpoint({
+  client: postrun.client,
+  body: {
+    url: "https://example.com/webhooks/postrun",
+    event_types: ["post.published", "post.failed", "post.completed"],
+  },
+});
+```
+
+```bash cURL
+curl https://api.postrun.ai/v1/webhooks/endpoints \
+  -H "Authorization: Bearer $POSTRUN_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://example.com/webhooks/postrun",
+    "event_types": ["post.published", "post.failed", "post.completed"]
+  }'
+```
+</CodeGroup>
+
+| Event | Occurs when |
+| --- | --- |
+| `post.published` | A variant is published. |
+| `post.failed` | A variant becomes `failed` or `unconfirmed`. |
+| `post.completed` | Postrun finished publishing the post. The event has the `status` of every variant. |
+| `post.approved`, `post.rejected` | The channel owner answered for a YouTube video. |
+| `post.platform_status_changed` | The platform changed the status of a published post, for example when YouTube finished processing a video. |
+
+Each event is a `POST` with this body, shortened here. `external_id` and `metadata` are the ones you stored on the post:
+
+```json
+{
+  "type": "post.completed",
+  "timestamp": "2026-12-29T09:00:04.000Z",
+  "data": {
+    "post_id": "post_01kv3tda7ke48bang86hxw5tsz",
+    "profile_id": "prof_01h455vb4pex5vsknk084sn02q",
+    "external_id": "campaign_q1_hiring",
+    "metadata": { "team": "talent" },
+    "variants": [
+      {
+        "variant_id": "pv_01kv3tda7me48banhv08s91scj",
+        "platform": "x",
+        "status": "published",
+        "permalink": "https://x.com/acme/status/2005550000000000000"
+      },
+      {
+        "variant_id": "pv_01kv3tda7me48banhv08s91sck",
+        "platform": "linkedin",
+        "status": "failed",
+        "permalink": null
+      }
+    ]
+  }
+}
+```
+
+An event can arrive more than once, and events can arrive out of order. Make your handler safe to run twice. Postrun signs every event. The signing secret is in the webhook portal, which you open with `POST /v1/webhooks/portal`.
+
+In a browser, use the [React hooks](/react/posts) instead. They refresh by themselves.

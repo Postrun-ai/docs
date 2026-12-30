@@ -1,95 +1,53 @@
 ---
 title: "Validating posts"
-description: "Check that a post will publish cleanly — before you publish it, with no side effects."
+description: "Check a post before you publish it. Nothing is saved or published."
 ---
 
-Validation answers one question: **will this post publish cleanly?** — without
-actually publishing it.
-
-You send the post you're about to create, and Postrun checks everything that
-would otherwise only surface as a failed publish: the caption is within the
-platform's limit, the media is the right format and shape, the required fields
-are there. You get back a clear yes-or-no and a list of anything to fix. Nothing
-is stored, and nothing is sent to any social platform.
-
-**Scope required: `posts:read`.** Because it has no side effects, you can call
-this endpoint directly from the browser with a [frontend token](/authentication) —
-no backend route needed.
-
-It's a 5,000-request-per-minute dedicated bucket (see [rate limits](/rate-limits)),
-separate from your normal read budget — debounce on input (for example, validate a
-short moment after the user stops typing) rather than firing a request on every
-keystroke.
-
-## When to use it
-
-- **Live feedback while composing** — validate as a user builds the post
-  (debounced) to show "Too long for X" or "This image is the wrong shape" before
-  they hit publish.
-- **Before publishing or scheduling from an agent or batch job** — confirm a
-  generated post is sound before you commit to it.
-- **Anywhere you'd rather catch a problem early** than handle a failed publish.
-
-## Validate a post
+`POST /v1/posts/validate` runs the same checks as publishing. Send the body of a `POST /v1/posts` request unchanged. A frontend token needs `posts:read`, so you can validate from the browser while your user writes.
 
 <CodeGroup>
 ```ts @postrun/js
 import { postsValidate } from "@postrun/js";
 
-const { data } = await postsValidate({
+const { data: check } = await postsValidate({
   client: postrun,
   body: {
-    profile_id: "prof_3b9d6bcd",
+    profile_id: "prof_01h455vb4pex5vsknk084sn02q",
     variants: [
       {
         platform: "x",
-        connection_id: "conn_x7k2",
-        body: "Launching today 🚀",
-        media: [{ media_id: "med_9f2a" }],
+        connection_id: "conn_01kv3tda7ke48bang86hxw5tsz",
+        body: "Launching today.",
       },
     ],
   },
 });
 
-if (!data.publishable) {
-  for (const issue of data.issues) {
-    console.log(issue.display_error);
+if (!check.publishable) {
+  for (const issue of check.issues) {
+    console.log(issue.field, issue.display_error);
   }
 }
 ```
 
 ```bash cURL
-# Works with a frontend token ($POSTRUN_TOKEN) or a secret key.
 curl https://api.postrun.ai/v1/posts/validate \
   -H "Authorization: Bearer $POSTRUN_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "profile_id": "prof_3b9d6bcd",
+    "profile_id": "prof_01h455vb4pex5vsknk084sn02q",
     "variants": [
       {
         "platform": "x",
-        "connection_id": "conn_x7k2",
-        "body": "Launching today 🚀",
-        "media": [{ "media_id": "med_9f2a" }]
+        "connection_id": "conn_01kv3tda7ke48bang86hxw5tsz",
+        "body": "Launching today."
       }
     ]
   }'
 ```
 </CodeGroup>
 
-## When you get a 422 instead of a verdict
-
-The request body is strict — unknown fields return `422`
-[`validation_failed`](/errors/validation_failed) rather than a verdict. The same
-`422` applies if the post is structurally malformed: an unknown platform, or a
-connection or media that isn't yours. Handle this the same way as any other
-endpoint error — it's distinct from the validation `issues[]` inside a successful
-verdict response.
-
-## Reading the response
-
-A post that isn't publishable comes back like this — `publishable: false` and one
-issue per problem:
+## Read the result
 
 ```json
 {
@@ -97,99 +55,38 @@ issue per problem:
   "publishable": false,
   "issues": [
     {
-      "variant_index": 0,
-      "platform": "x",
-      "path": ["body"],
+      "field": "variants.0.body",
       "code": "body_too_long",
-      "message": "Post exceeds 280 weighted characters.",
-      "display_error": "Your X post is too long — max 280 characters, yours is 512.",
-      "allowed": ["280"],
-      "got": "512"
+      "detail": "Post exceeds 280 weighted characters.",
+      "display_error": "Your X post is too long. The limit is 280 characters, and yours is 312 characters.",
+      "allowed": ["280 characters"],
+      "got": "312 characters"
+    }
+  ],
+  "variants": [
+    {
+      "index": 0,
+      "platform": "x",
+      "post_type": "text",
+      "usage": {
+        "body": { "used": 312, "max": 280 },
+        "media": { "used": 0, "max": 20 }
+      }
     }
   ]
 }
 ```
 
-Use it like this:
+- `publishable` is `true` when `issues` is empty.
+- `issues` lists every problem. Show `display_error` to your user next to the `field` it names. Branch on [`code`](/errors/overview) to write your own text.
+- `variants[].usage` says how much of each platform limit a variant uses. Show it in a character counter instead of counting yourself.
 
-- **`publishable`** — gate on this. `true` means the post is ready; `false` means
-  fix the issues first.
-- **`issues`** — every problem found, so you can surface them all in one pass
-  rather than one-at-a-time. An empty list means nothing is wrong.
+A file that is still processing is not a problem. [Its variant waits](/publishing-posts#publish-before-the-files-are-ready).
 
-Each issue is built to drop straight into your UI:
+If a connection or a media asset is not in the profile, or the body has an unknown field, the request returns an error instead of `issues`.
 
-| Field | Use it for |
-| --- | --- |
-| `display_error` | A short, friendly line you can show your user **as-is**. |
-| `code` | A stable, typed value to branch on if you'd rather render your own copy. Every code is documented in [Errors](/errors/overview). |
-| `variant_index` + `path` | Which channel and which field to highlight. |
-| `allowed` + `got` | The limit and the actual value, on size issues — for messages like "280 max, you have 512". |
+## What validation cannot see
 
-<Tip>
-  The simplest integration: if `publishable` is `false`, show each
-  `issue.display_error` next to the right field. That's a complete validation UI.
-</Tip>
+A platform can still refuse the post when it publishes, for example because of its own rate limit or a duplicate. Read the [status of each variant](/publishing-posts#read-the-status-of-each-variant) after publishing.
 
-## What gets checked
-
-### Caption length
-
-Each platform's caption limit is enforced. X is account-aware — a standard
-account is held to 280 characters, but a premium (long-form) account gets the
-higher limit, since validation checks against the connection you're actually
-publishing through:
-
-| Platform | Caption limit |
-| --- | --- |
-| X (standard) | 280 |
-| X (premium / long-form) | 25,000 |
-| LinkedIn | 3,000 |
-| Facebook Page | 63,206 |
-| Instagram | 2,200 (plus ≤30 hashtags, ≤20 mentions) |
-| TikTok (video title) | 2,200 |
-| TikTok (photo description) | 4,000 |
-
-Over the limit returns [`body_too_long`](/errors/body_too_long) with `allowed`
-(the cap) and `got` (your length), so you can render an exact message.
-
-### Media
-
-Every attached image, video, GIF, or document is checked: that it's a supported
-format, the right shape and size for the platform, and finished processing. If an
-asset can't be published you get the specific reason — wrong aspect ratio,
-unsupported codec, too large, still processing, and so on — the same media checks
-the [media API](/media) runs on upload. The number and type of media also has
-to match the post (for example, a carousel's item count, or a video where the
-platform expects an image).
-
-### TikTok
-
-TikTok posts carry extra publishing options, so validation checks those too:
-
-- **An audience is selected** — TikTok requires you to pick who can view the post
-  (`privacy_level`); validation flags it if it's missing.
-- **Branded content isn't private** — if you mark a post as branded content (paid
-  partnership), it can't be set to "Only me", and validation catches that
-  combination.
-- **Photo and video options don't mix** — options that only apply to a photo post
-  (or only to a video) are rejected on the wrong post type, instead of being
-  silently dropped.
-- **The video fits the account's limit** — validation checks the video's length
-  against the maximum this specific TikTok account is allowed to publish, so an
-  over-length video is caught before you try.
-
-### Content rules
-
-Plus each platform's structural rules: required fields present, the post type
-matching its media, and no conflicting options set together.
-
-## Validation isn't a publish guarantee
-
-Validation checks the post's **content** at the moment you call it. It can't
-predict problems that only happen at publish time — a connection whose login
-expired since you validated, a platform rate limit, or a duplicate-content block.
-Those come back as typed [errors](/errors/overview) on the publish itself.
-
-So: validate to catch content problems early and give your users fast feedback —
-and still handle publish errors when you publish.
+Validation has its own [rate limit](/rate-limits). In React, use the query in [Check while your user writes](/react/posts#check-while-your-user-writes).

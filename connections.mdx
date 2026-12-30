@@ -1,51 +1,27 @@
 ---
 title: "Connections"
-description: "A connection links a profile to a platform account — an X handle, a Facebook Page, a TikTok account — that it can post through."
+description: "A connection links a profile to one platform account, so the profile can publish there."
 ---
 
-A profile can have several connections — including more than one on the same network.
-Postrun holds the OAuth grant and refreshes it — you never store or rotate platform
-tokens.
+A profile can have several connections, also on the same platform. Your user authorizes each platform account once. Postrun keeps the authorization, so you never store platform credentials.
 
-These examples assume the React SDK is set up — see [Getting started with React](/react/get-started).
-
-## One account per connection
-
-Each connection is bound to **exactly one** account. But on some networks, a single
-login reaches **several** accounts — a Facebook login manages every Page you admin.
-When you connect, you pick which one this connection is for — one at a time.
-
-To connect a second account on the same network — another Facebook Page, say — run the
-connect flow again and pick the other one. That's a separate connection on the same
-profile. The picker that handles this is covered in
-[Connecting an account](/connections/connecting#the-account-selector).
+One sign-in can reach several platform accounts. A Facebook login can manage several Pages, for example. Your user then chooses one, and the connection belongs to that one. To connect a second Page, connect again.
 
 ## Status
 
-`status` is the field you branch on — it tells you whether a connection can be used:
-
-| Status | Meaning |
+| `status` | Meaning |
 | --- | --- |
-| `pending` | Access was granted, but no account is bound yet. The user still needs to [pick which account](/connections/connecting#the-account-selector) — one login can reach several Pages. |
-| `active` | Bound to an account and ready to post. |
-| `needs_reauth` | The platform's grant expired or was revoked. Reconnect the account to fix it. |
+| `pending` | Your user authorized the platform, and has not [chosen a platform account](/connections/connecting#let-your-user-choose-an-account). |
+| `active` | Ready to publish. |
+| `needs_reauth` | The authorization stopped working. Publishing fails until your user [reconnects](/connections/managing#reconnect). |
 
-## Fields
-
-| Field | Meaning |
-| --- | --- |
-| `platform` | `x`, `linkedin`, `instagram`, `facebook_page`, or `tiktok`. |
-| `external_account_id` / `external_account_name` | The platform account this connection is bound to. Null while `status` is `pending`. |
-| `username` / `avatar_url` / `profile_url` | Display details from the platform account. They can lag behind changes made on the platform. |
-| `reauth_at` | When the grant went stale (set when `status` is `needs_reauth`). |
-| `profile_id` | The profile it belongs to. |
-| `created_at` / `updated_at` | Timestamps. |
+Postrun sends `connection.needs_reauth` when a connection stops working, and `connection.restored` when it works again.
 
 <CardGroup cols={2}>
   <Card title="Connecting an account" href="/connections/connecting" icon="plug">
-    The embedded one-click flow, the account selector, and the hosted fallback.
+    Connect in your own page, or with a link.
   </Card>
   <Card title="Managing connections" href="/connections/managing" icon="gear">
-    List connections, handle re-auth, switch accounts, and disconnect.
+    List, reconnect and delete connections.
   </Card>
 </CardGroup>

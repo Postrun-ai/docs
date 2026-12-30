@@ -1,143 +1,134 @@
 ---
 title: "Posts"
-description: "Compose to one platform or many in a single call, publish or schedule, and read the per-platform outcome."
+description: "Check a post while your user writes it, publish it, and follow each platform."
 ---
 
-A post is `content` (a body and optional media) sent to one or more `channels` —
-each channel carrying its platform's native settings. The hooks resolve the
-profile's connections and assemble the per-platform variants for you, so you
-never pass a `connection_id` or build a variant by hand.
+This page shows the React side. [Publishing posts](/publishing-posts) explains the statuses, and [Changing and retrying posts](/changing-posts) explains what you can change.
 
-## Compose and publish
+## Check while your user writes
 
-`useCreatePost(profileId)` gives you `create` plus the live publish state. Pass
-`content`, the `channels` to post to, and when to `publish`:
+`postsValidateOptions` is a query, so its answer always belongs to the body it checked. `body` is what you will publish. `settledBody` is your debounced copy of it:
 
 ```tsx
-import { useState } from "react";
-import { useCreatePost } from "@postrun/react";
+import { keepPreviousData } from "@tanstack/react-query";
+import type { CreatePostBody } from "@postrun/js";
+import {
+  postsCreateMutation,
+  postsValidateOptions,
+  usePostrunMutation,
+  usePostrunQuery,
+} from "@postrun/react";
+import { errorText } from "./error-text";
+import { PostStatus } from "./post-status";
 
-function Composer({ profileId }) {
-  const [body, setBody] = useState("");
-  const { create, isPending, isPublished, failedVariants, error } =
-    useCreatePost(profileId);
+export function PublishButton({
+  body,
+  settledBody,
+}: {
+  body: CreatePostBody;
+  settledBody: CreatePostBody;
+}) {
+  const check = usePostrunQuery((client) => ({
+    ...postsValidateOptions({ client, body: { ...body, publish: "now" } }),
+    enabled: body === settledBody,
+    placeholderData: keepPreviousData,
+  }));
+  const create = usePostrunMutation((client) => postsCreateMutation({ client }));
+  const canPublish = !check.isPlaceholderData && check.data?.publishable === true;
 
-  async function publish() {
-    try {
-      await create({
-        content: { body },
-        channels: { x: { settings: {} } },
-        publish: "now",
-      });
-      setBody("");
-    } catch {
-      // A transport error (network / 4xx) — surfaced via `error` below.
-    }
-  }
+  if (create.data) return <PostStatus postId={create.data.id} />;
 
   return (
-    <div>
-      <textarea value={body} onChange={(e) => setBody(e.target.value)} />
-      <button onClick={publish} disabled={isPending || !body}>
-        {isPending ? "Publishing…" : "Publish"}
+    <>
+      <ul>
+        {check.data?.issues.map((issue) => (
+          <li key={`${issue.field} ${issue.code}`}>{issue.display_error}</li>
+        ))}
+      </ul>
+      <button
+        disabled={!canPublish || create.isPending}
+        onClick={() => create.mutate({ body: { ...body, publish: "now" } })}
+      >
+        Publish
       </button>
-
-      {isPublished && <p>Published.</p>}
-      {failedVariants.map((variant) => (
-        <p key={variant.platform} role="alert">
-          {variant.platform} failed: {variant.error?.message}
-        </p>
-      ))}
-      {error && <p role="alert">{error.message}</p>}
-    </div>
+      {create.error && <p role="alert">{errorText(create.error)}</p>}
+    </>
   );
 }
 ```
 
-`connectedChannels` (also returned) lists the platforms this profile can reach,
-so you can disable channels the user hasn't connected.
+After a success, [`PostStatus`](#follow-a-post) replaces the button, so a second click cannot publish a second post. [`errorText`](/react/fetching-and-mutations#handle-an-error) is your own function.
 
-## Read the publish outcome
+If the request got no answer, the post may be live. Let your user click **Publish** again with the same `body`, which is safe. A changed `body` is a new post.
 
-This is the part to get right. On `publish: "now"`, a `201` does **not** mean
-every platform published — one can fail while another succeeds. So `create`
-**never throws** on a platform failure (a throw would discard the platforms that
-*did* post); it resolves with the full post, and you branch on the derived state:
+## Follow a post
 
-| Field | Meaning |
+`usePost` refreshes by itself. This component shows each platform, and lets your user publish a failed variant again:
+
+```tsx post-status.tsx
+import { postsUpdateMutation, usePost, usePostrunMutation } from "@postrun/react";
+
+export function PostStatus({ postId }: { postId: string }) {
+  const { data: post } = usePost(postId);
+  const update = usePostrunMutation((client) => postsUpdateMutation({ client }));
+
+  return (
+    <ul>
+      {post?.variants.map((variant) => (
+        <li key={variant.id}>
+          {variant.platform}: {variant.status}
+          {variant.error && <p>{variant.error.display_error}</p>}
+          {variant.status === "failed" && variant.error?.retryable && (
+            <button
+              disabled={update.isPending}
+              onClick={() =>
+                update.mutate({
+                  path: { id: postId },
+                  body: { variants: [{ id: variant.id, publish: "now" }] },
+                })
+              }
+            >
+              Publish again
+            </button>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+For an `unconfirmed` variant, ask your user to look at the platform account first. Then [send `confirm_not_live` too](/changing-posts#retry-an-unconfirmed-variant).
+
+Three hooks refresh by themselves:
+
+| Hook | Returns |
 | --- | --- |
-| `isPublished` | `true` **only** when every channel published. `partially_published` and `failed` are not success. |
-| `failedVariants` | The channels that failed, each with its `error` (`{ code, message }`); `[]` when none. |
-| `status` | The rollup: `published` · `partially_published` · `failed` · `scheduled` · `draft`. |
+| `usePost(id)` | One post. |
+| `usePostsInfinite(filters)` | A list with `items` and `loadMore`. |
+| `useCalendar(query)` | One page of posts, for example between `scheduled_after` and `scheduled_before`. |
 
-Branch on `isPublished`, never on the promise resolving. A transport error
-(network or `4xx`) is the one case `create` rejects — that surfaces via `error`.
+They check every 5 seconds while a variant is publishing, waits for a file or is due. They check once a minute while a variant waits for the YouTube channel owner, is `held` or is `unconfirmed`. Then they stop. Pass `{ live: false }` as the second argument to turn the checks off.
 
-## Post to many platforms
+## Ask the YouTube channel owner
 
-Add a channel per platform. Each `settings` is that platform's **native**,
-fully-typed config — an Instagram setting on an X channel is a compile error:
+A YouTube video [waits for the channel owner](/approving-posts). Create the link with one mutation, and show its `url` to your user:
 
 ```tsx
-await create({
-  content: { body: "We're hiring." },
-  channels: {
-    x: { settings: {} },
-    linkedin: { settings: { visibility: "PUBLIC", content_kind: "text" } },
-  },
-  publish: "now",
-});
+import { approvalLinksCreateMutation, usePostrunMutation } from "@postrun/react";
+
+export function AskOwner({ variantId }: { variantId: string }) {
+  const link = usePostrunMutation((client) => approvalLinksCreateMutation({ client }));
+
+  if (link.data) return <input readOnly value={link.data.url} />;
+
+  return (
+    <button
+      disabled={link.isPending}
+      onClick={() => link.mutate({ body: { item_ids: [variantId] } })}
+    >
+      Get a link for the channel owner
+    </button>
+  );
+}
 ```
-
-Shared `content` applies to every channel; a channel can override `body` or
-`media` for itself. No normalization — you send each platform exactly what it
-supports.
-
-## Schedule or save a draft
-
-`publish` is `"now"`, `"schedule"`, or `"draft"`. For a scheduled post, add
-`scheduleAt` (ISO-8601):
-
-```tsx
-await create({
-  content: { body: "Out Friday." },
-  channels: { x: { settings: {} } },
-  publish: "schedule",
-  scheduleAt: "2026-07-01T15:00:00Z",
-});
-```
-
-## Validate before publishing
-
-`useValidatePost(profileId)` runs the same checks as publishing without sending
-anything — ideal for a "ready to post?" state on a composer:
-
-```tsx
-const { validate, publishable, issues } = useValidatePost(profileId);
-
-await validate({ content: { body }, channels: { x: { settings: {} } } });
-// `publishable` is true/false; `issues` lists what's wrong, per field.
-```
-
-## Track status live
-
-`usePost(id)` returns the post and **polls while it's publishing**, stopping the
-moment it settles — so a scheduled post transitions in your UI on its own (see
-[Fetching & mutations](/react/fetching-and-mutations#live-updates)):
-
-```tsx
-const { data: post } = usePost(id);
-return <StatusBadge status={post?.status} />;
-```
-
-## List and calendar
-
-`usePostsInfinite(filters)` is a load-more list; `useCalendar(filters)` returns
-posts across a date range and polls while any of them is publishing. Both take
-typed filters like `profile_id`.
-
-## Edit and delete
-
-`useUpdatePost(postId)` applies a light edit — `{ schedule_at }`, `{ tags }` — or
-a rebuilt body for content changes. `useDeletePost()` removes a post. Both
-refresh the affected lists on success.

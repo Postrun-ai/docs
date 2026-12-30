@@ -1,27 +1,18 @@
 ---
 title: "Transformations"
-description: "What Postrun adjusts in your file so each platform accepts it — and what it deliberately leaves untouched."
+description: "What Postrun changes in a file so that each platform accepts it, and what it never changes."
 ---
 
-## Images
+Postrun changes a file only where a platform in `targets` needs it.
 
-- **Resizes** down to the platform's dimension limit, keeping the aspect ratio.
-- **Converts** to the format the platform expects — JPEG for the social platforms, PNG where transparency needs to be preserved.
-- **Recompresses** to stay under the platform's file-size cap.
-- **Rasterizes** formats the platforms can't accept at all (AVIF, TIFF, SVG) into a standard raster.
+**Images.** Postrun makes an image smaller, converts its format or compresses it. The aspect ratio stays the same.
 
-## Video
+**Videos.** Postrun converts the container, the codec, the audio, the frame rate, the dimensions or the bitrate. A video that already fits is published as it is.
 
-- **Re-encodes the codec only when a target requires it.** X accepts H.264 only, so an HEVC clip (the iOS default) becomes H.264 when X is a target. Instagram, Facebook, LinkedIn, and TikTok all accept HEVC — a file going only to those platforms is re-wrapped without re-encoding: fast, and with no quality loss.
-- **Moves the MP4 index to the front** (the moov atom / faststart), so playback starts before the full download completes.
-- **Rounds odd pixel dimensions to even** (H.264 requires it) and **clamps frame rate** to the platform's maximum.
+**GIFs, documents and caption files.** Postrun checks them and does not change them.
 
-GIFs and documents are validated against platform limits but not transformed.
+Postrun never crops or cuts your content. If a video is too long for a platform, that platform is `failed` in [`per_platform`](/media/media-response), and its `errors` say why.
 
-## What Postrun never changes
+`warnings` in `per_platform` tell you what Postrun changed.
 
-Postrun adjusts the technical envelope — format, codec, size — **never your content**. It doesn't crop, trim, or restage your media. If a clip is longer than a platform allows, or an image's aspect ratio falls outside a platform's range, Postrun surfaces a typed error rather than silently cutting the content. See [Media Response](/media/media-response).
-
-## Knowing what was adjusted
-
-Every adjustment appears in `per_platform[target].warnings` — for example, that a video was re-encoded or an image recompressed. The rendition is ready to use; the warning records what changed. See [Media Response → Problems surface in three places](/media/media-response#problems-surface-in-three-places).
+To publish the original file, create the media asset with `raw: true`. The platform then decides whether it accepts the file.

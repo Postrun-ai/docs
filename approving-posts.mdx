@@ -1,180 +1,138 @@
 ---
-title: "Approving posts"
-description: "Hold a profile's posts until someone approves them."
+title: "Approving YouTube videos"
+description: "Get the channel owner's approval for a YouTube video, and hold the rest of the post until then."
 ---
 
-Turn on approval for a profile and its posts publish only once they're approved. Postrun records each post's approval status and never publishes a post that isn't approved. You decide who approves and in what order: an editor, then the client, or any workflow you build on approve and reject.
+YouTube [requires](https://developers.google.com/youtube/terms/developer-policies) the owner of the channel to approve each video before Postrun uploads it. You send the owner a link, and they answer on a page that Postrun hosts. Other platforms need no approval.
 
-## Turn on approval
+## Ask the owner
 
-Set `requires_approval` on the profile. This call needs your secret key, so the people and agents who write posts can't turn approval off.
-
-<CodeGroup>
-```ts @postrun/js
-import { createPostrunServer } from "@postrun/js/server";
-import { profilesSetRequiresApproval } from "@postrun/js";
-
-const postrun = createPostrunServer({
-  secretKey: process.env.POSTRUN_SECRET_KEY!,
-});
-
-await profilesSetRequiresApproval({
-  client: postrun.client,
-  path: { id: "prof_3b9d6bcd" },
-  body: { requires_approval: true },
-});
-```
-
-```bash cURL
-curl -X PUT https://api.postrun.ai/v1/profiles/prof_3b9d6bcd/requires-approval \
-  -H "Authorization: Bearer $POSTRUN_SECRET_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{ "requires_approval": true }'
-```
-</CodeGroup>
-
-It returns the profile, with `requires_approval` set.
-
-The setting applies to posts created or edited after you change it:
-
-- **Turning it on** doesn't hold posts that are already scheduled. They publish as planned.
-- **Turning it off** doesn't release posts that are already `pending`. Approve them, or they won't publish.
-
-## Approval status
-
-Every post has an `approval_status`:
-
-| Value | Meaning |
-| --- | --- |
-| `null` | The profile didn't require approval when the post was created or its content was last edited. The post publishes normally. |
-| `pending` | Waiting for a decision. The post doesn't publish. |
-| `approved` | The post publishes on its schedule. |
-| `rejected` | The post doesn't publish. |
-
-`approval_decided_at` is when the post was approved or rejected. It's `null` while the post is pending, and on posts without approval.
-
-### How the status changes
-
-| From | Action | To |
-| --- | --- | --- |
-| (new post) | Create the post in a profile that requires approval | `pending` |
-| `pending` | Approve | `approved` |
-| `pending` | Reject | `rejected` |
-| `rejected` | Approve | `approved` |
-| `approved` | Reject | `rejected` |
-| Any | Edit the content (`PATCH` with `variants`) | `pending` |
-
-- Changing a post's schedule, `tags`, `notes`, `metadata` or `external_id` keeps its status. Only a content edit sends it back for approval.
-- Deciding the status a post already has changes nothing and sends no webhook.
-- Once any variant is publishing or published, the status can't change. Approve and reject return `409` [`conflict`](/errors/conflict).
-
-## Who can approve
-
-Approving and rejecting need the `posts:approve` scope. `posts:write` doesn't grant it, so a token that drafts posts, like an agent's, can't approve them. `posts:approve` also grants `posts:read`, so an approver can see what they're approving. Your secret key can always approve.
-
-Mint an approver a token for just the profiles they review:
-
-```ts
-const { token } = await postrun.tokens.mint({
-  profile_scope: { type: "external_id", values: ["client_acme"] },
-  scopes: ["posts:approve"],
-});
-```
-
-See [Authentication](/authentication) for minting and scopes.
-
-## Approve or reject a post
+1. Publish or schedule the post. The YouTube variant becomes `approval_required`. A `draft` cannot be approved.
+2. List the items that wait for the owner.
+3. Create an approval link for them, and give its `url` to the owner.
 
 <CodeGroup>
 ```ts @postrun/js
-import { postsApprove, postsReject } from "@postrun/js";
+import { approvalLinksCreate, approvalLinksListItems } from "@postrun/js";
 
-const { data: post } = await postsApprove({
+const { data: items } = await approvalLinksListItems({
   client: postrun,
-  path: { id: "post_01kv3tda7ke48bang86hxw5tsz" },
+  query: { connection_id: "conn_01kv3tda7ke48bang86hxw5tsz", limit: 50 },
 });
 
-// or
-await postsReject({
+const { data: link } = await approvalLinksCreate({
   client: postrun,
-  path: { id: "post_01kv3tda7ke48bang86hxw5tsz" },
+  body: { item_ids: items.data.map((item) => item.id) },
 });
-```
 
-```tsx @postrun/react
-import {
-  usePostrunMutation,
-  postsApproveMutation,
-  postsRejectMutation,
-} from "@postrun/react";
-
-function ReviewButtons({ postId }) {
-  const approve = usePostrunMutation((client) => postsApproveMutation({ client }));
-  const reject = usePostrunMutation((client) => postsRejectMutation({ client }));
-
-  return (
-    <>
-      <button onClick={() => approve.mutate({ path: { id: postId } })}>Approve</button>
-      <button onClick={() => reject.mutate({ path: { id: postId } })}>Reject</button>
-    </>
-  );
-}
+console.log(link.url);
 ```
 
 ```bash cURL
-curl -X POST https://api.postrun.ai/v1/posts/post_01kv3tda7ke48bang86hxw5tsz/approve \
+curl "https://api.postrun.ai/v1/approval-items?connection_id=conn_01kv3tda7ke48bang86hxw5tsz" \
+  -H "Authorization: Bearer $POSTRUN_TOKEN"
+
+curl https://api.postrun.ai/v1/approval-links \
   -H "Authorization: Bearer $POSTRUN_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{}'
+  -d '{ "item_ids": ["pv_01kv3tda7me48banhv08s91scj"] }'
 ```
 </CodeGroup>
 
-Both return the post with its new `approval_status`. Both accept an [`Idempotency-Key`](/idempotency) and an optional body:
+One link holds 1 to 50 items of one YouTube connection. The link does not expire. A [frontend token](/authentication) needs `posts:publish` to create it.
 
-| Parameter | Description |
-| --- | --- |
-| `dry_run` | `true` returns the post as it would read after the decision, without recording it or publishing anything. Defaults to `false`. |
+The owner signs in with Google as the channel, then approves or rejects each item:
 
-A rejected post stays unpublished until you approve it or edit its content, which sends it back to `pending`. A rejection stops the post only if it arrives before the post starts sending. Once a variant is sending, reject returns `409` `conflict`.
+- **Approved**: the video publishes at `schedule_at`, or at once if that time has passed. Postrun sends `post.approved`.
+- **Rejected**: the variant becomes `approval_rejected`, and nothing goes to YouTube. Postrun sends `post.rejected`.
 
-## When an approved post publishes
+## After a rejection
 
-| The post | After approval |
-| --- | --- |
-| Is scheduled, and is approved before `schedule_at` | Publishes at `schedule_at`. |
-| Was published with `publish: "now"` and waited for approval | Publishes right away. |
-| Is a draft | Doesn't publish. It publishes when you schedule or publish it, with no second approval as long as the content doesn't change. |
-| Is approved after its `schedule_at` has passed | Doesn't publish. See [Late approvals](#late-approvals). |
+Change the video if needed, then put it in a new approval link. It becomes `approval_required` again.
 
-Right after approval, the response can still show the post as `scheduled` while it starts publishing. Follow the `post.*` webhooks, or read the post with `GET /v1/posts/{id}`, to see it publish.
+## What asks the owner again
 
-If approve returns a `5xx` error, call approve again. Approving an approved post is safe, and it makes sure the post is on its way.
+An approval counts for the video as the owner saw it. The owner must approve again when you change one of these on the YouTube variant:
 
-### Late approvals
+- `connection_id`, `media` or `body`
+- the `title`, `privacy_status` or `first_comment` setting
 
-A post can't publish while it's pending. When its `schedule_at` arrives and it's still pending, nothing publishes and `post.approval_overdue` fires.
+Any other change keeps the approval, a new `schedule_at` included.
 
-If it's then approved, it still doesn't publish: content approved after its slot may be out of date. The post stays `scheduled` and `approved`, and `post.approved_late` fires. Give it a new slot with `PATCH /v1/posts/{id}`, either `publish: "schedule"` with a new `schedule_at` or `publish: "now"`. It publishes without another approval.
+## Hold the other platforms
 
-## Webhooks
+By default, the other variants do not wait for the owner. To hold them until the owner approves the video, set `publish_strategy` to `wait_for_approvals`:
 
-Every change of `approval_status` sends one webhook, so you can notify the next approver or update your UI:
+<CodeGroup>
+```ts @postrun/js
+import { postsCreate } from "@postrun/js";
 
-| Event | When |
-| --- | --- |
-| `post.approval_requested` | A post becomes `pending`: it's created in a profile that requires approval, or its content is edited. |
-| `post.approved` | A post is approved. |
-| `post.rejected` | A post is rejected. |
-| `post.approved_late` | A post is approved after its `schedule_at`, so it's held for a new slot. |
-| `post.approval_overdue` | A post's `schedule_at` arrives while it's still pending. |
+const idempotencyKey = crypto.randomUUID();
 
-Subscribe to them with `POST /v1/webhooks/endpoints`.
+await postsCreate({
+  client: postrun,
+  headers: { "Idempotency-Key": idempotencyKey },
+  body: {
+    profile_id: "prof_01h455vb4pex5vsknk084sn02q",
+    publish: "now",
+    publish_strategy: "wait_for_approvals",
+    variants: [
+      {
+        platform: "youtube",
+        connection_id: "conn_01kv3tda7ke48bang86hxw5tsz",
+        media: [{ media_id: "med_01h455vb4pex5vsknk084sn02q" }],
+        settings: {
+          title: "Our new office",
+          privacy_status: "public",
+          self_declared_made_for_kids: false,
+        },
+      },
+      {
+        platform: "x",
+        connection_id: "conn_01kv3tg12kfvgv0kgnmjbbabbq",
+        body: "A look inside our new office.",
+      },
+    ],
+  },
+});
+```
 
-## Errors
+```bash cURL
+KEY=$(uuidgen)
 
-| Status | Code | When | What to do |
-| --- | --- | --- | --- |
-| `403` | [`forbidden`](/errors/forbidden) | The token lacks `posts:approve`, or the post belongs to a profile outside the token's profiles. Setting `requires_approval` with a token also returns `403`. | Approve with a `posts:approve` token. Set `requires_approval` with your secret key. |
-| `404` | [`not_found`](/errors/not_found) | No post or profile with this ID exists in your account. | Check the ID. |
-| `409` | [`approval_not_required`](/errors/approval_not_required) | The post's `approval_status` is `null`: its profile didn't require approval when it was created or last edited. | Nothing to decide. The post publishes normally. |
-| `409` | [`conflict`](/errors/conflict) | The post is publishing or published, so its approval can't change. | Read the post to see its current state. |
+curl https://api.postrun.ai/v1/posts \
+  -H "Authorization: Bearer $POSTRUN_TOKEN" \
+  -H "Idempotency-Key: $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "profile_id": "prof_01h455vb4pex5vsknk084sn02q",
+    "publish": "now",
+    "publish_strategy": "wait_for_approvals",
+    "variants": [
+      {
+        "platform": "youtube",
+        "connection_id": "conn_01kv3tda7ke48bang86hxw5tsz",
+        "media": [{ "media_id": "med_01h455vb4pex5vsknk084sn02q" }],
+        "settings": {
+          "title": "Our new office",
+          "privacy_status": "public",
+          "self_declared_made_for_kids": false
+        }
+      },
+      {
+        "platform": "x",
+        "connection_id": "conn_01kv3tg12kfvgv0kgnmjbbabbq",
+        "body": "A look inside our new office."
+      }
+    ]
+  }'
+```
+</CodeGroup>
+
+The X variant is `held` until the owner approves the video. It does not wait for the upload to YouTube, so it can be live before the video, or without it if the upload fails.
+
+If the owner rejects the video, the X variant stays `held`. To publish X without the video, set `publish_strategy` to `independent` with `PATCH /v1/posts/{id}`, or delete the YouTube variant with `DELETE /v1/variants/{id}`.
+
+## Comments on a YouTube video
+
+Creating, changing or deleting a comment on a YouTube video also needs the owner. The request returns a `comment_write` with the `status` `approval_required`. Put its ID in an approval link in the same way. Postrun sends `comment_write.completed` when it is done.

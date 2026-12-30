@@ -1,208 +1,152 @@
 ---
 title: "Connecting an account"
-description: "Run the whole OAuth flow inside your app with one hook — open the popup, pick an account, land an active connection. No redirect, no backend."
+description: "Let your user connect a platform account in your own page, or with a link."
 ---
 
-`useConnect` runs the entire connect flow in your frontend: it opens the platform's
-OAuth popup, handles the **grant** (the OAuth authorization the platform gives), shows
-an account picker when there's more than one reachable account, and gives you back a
-**bound** connection (an account attached to it). You drive your UI off a single
-`state.phase`.
+There are two ways to connect:
 
-## Basic usage
+- **In your page.** `useConnect` opens the platform's sign-in in a popup. Your user stays in your app.
+- **With a link.** Postrun hosts the page. You need no React, and you can send the link to someone else.
 
-```tsx @postrun/react icon="react"
+Both need a [frontend token](/authentication) with `connections:write`, or your secret key.
+
+## In your page
+
+```tsx
 import { useConnect } from "@postrun/react";
 
-function ConnectButton({ profileId }) {
-  const { state, start, select } = useConnect({
+export function ConnectFacebookPage({ profileId }: { profileId: string }) {
+  const { state, start, select, reset } = useConnect({
     profileId,
     platform: "facebook_page",
-    onConnected: (connection) => console.log("connected:", connection.external_account_name),
   });
 
-  // One Facebook login can manage several Pages — let the user pick which one.
-  if (state.phase === "picking") {
-    return (
-      <ul>
-        {state.accounts.map((account) => (
-          <li key={account.external_account_id}>
-            <button onClick={() => select(account.external_account_id)}>
-              {account.name ?? account.username ?? account.external_account_id}
-            </button>
-          </li>
-        ))}
-      </ul>
-    );
+  switch (state.phase) {
+    case "picking":
+      return (
+        <ul>
+          {state.accounts.map((account) => (
+            <li key={account.external_account_id}>
+              <button
+                disabled={account.selection.status === "not_selectable"}
+                onClick={() => select(account.external_account_id)}
+              >
+                {account.name ?? account.external_account_id}
+              </button>
+            </li>
+          ))}
+        </ul>
+      );
+    case "active":
+      return <p>Connected {state.connection.external_account_name}.</p>;
+    case "connected_pending":
+      return <p>Almost done. Your account appears here soon.</p>;
+    case "cancelled":
+    case "error":
+      return <button onClick={reset}>Try again</button>;
+    case "connecting":
+      return <button onClick={reset}>Cancel</button>;
+    default:
+      return (
+        <button onClick={start} disabled={state.phase === "preparing"}>
+          Connect a Facebook Page
+        </button>
+      );
   }
+}
+```
+
+Call `start` directly in the click handler, with no `await` before it. Otherwise the browser blocks the popup.
+
+The list of connections refreshes by itself after a connect. To run your own code, pass `onConnected`, `onSuccess`, `onError` or `onCancelled`.
+
+### Let your user choose an account
+
+When the sign-in reaches several platform accounts, `state.phase` is `picking`. Show `state.accounts`, and call `select` with the `external_account_id` that your user chose.
+
+### Show a button for each platform
+
+`useConnect` prepares the sign-in when the component appears. With many buttons on one page, prepare only the one your user is about to click:
+
+```tsx
+import type { ConnectablePlatform } from "@postrun/js";
+import { useConnect } from "@postrun/react";
+
+export function PlatformButton({
+  profileId,
+  platform,
+}: {
+  profileId: string;
+  platform: ConnectablePlatform;
+}) {
+  const { start, prepare } = useConnect({ profileId, platform, prepareOnMount: false });
 
   return (
-    <button onClick={start} disabled={state.phase === "connecting"}>
-      {state.phase === "connecting" ? "Connecting…" : "Connect a Facebook Page"}
+    <button onPointerEnter={prepare} onFocus={prepare} onClick={start}>
+      Connect {platform}
     </button>
   );
 }
 ```
 
-## The phases
+### Why a connect failed
 
-Everything you render keys off `state.phase`:
+When `state.phase` is `error`, `state.reason` says why:
 
-| `phase` | What it means |
+| `reason` | What happened |
 | --- | --- |
-| `preparing` | Minting the connect session. |
-| `idle` | Ready — a click will open the popup. |
-| `connecting` | The popup is open and the grant is in progress. |
-| `picking` | The grant reached multiple accounts — the user must choose. |
-| `active` | Done. `state.connection` is the bound connection. |
-| `connected_pending` | Granted, but the account binds out-of-band (a slow webhook). A success state, not an error. |
-| `cancelled` | The user closed the popup. |
-| `error` | The attempt failed; `state.reason` says why. |
+| `prepare_failed` | The sign-in could not be prepared. |
+| `auth_failed` | The platform's sign-in failed. |
+| `reauth_required` | Your user left out a permission that the platform needs. |
+| `nothing_to_connect` | The sign-in reaches no platform account that is not connected already. |
+| `account_not_available` | Your user reconnected with a different platform account. |
+| `connection_not_found`, `select_failed` | The connection could not be read, or the platform account could not be chosen. |
+| `link_full`, `link_used`, `link_revoked`, `link_invalid` | The link behind the sign-in no longer works. `reset` makes a new one. |
 
-When `phase === 'picking'`, render your account picker using `state.accounts` — see
-[The account selector](#the-account-selector) below.
+## With a link
 
-On `'error'` or `'cancelled'`, call `reset()` to return to `idle` and offer a retry:
+Create a connect link, then open its `url` or send it to your user:
 
-```tsx @postrun/react icon="react"
-const { state, start, reset } = useConnect({ profileId, platform: "x" });
+<CodeGroup>
+```ts @postrun/js
+import { connectionsConnect } from "@postrun/js";
 
-if (state.phase === "error" || state.phase === "cancelled") {
-  return (
-    <div>
-      {state.phase === "error" && <p>{state.reason}</p>}
-      <button onClick={reset}>Try again</button>
-    </div>
-  );
-}
-```
-
-## Error reasons
-
-`state.reason` (also passed to `onError(reason)`) is one of:
-
-| Reason | When it fires |
-| --- | --- |
-| `prepare_failed` | Couldn't mint the connect session — before any popup opens. |
-| `popup_blocked` | The browser blocked the OAuth popup (user must allow popups). |
-| `auth_failed` | The OAuth grant itself failed. |
-| `connection_not_found` | Couldn't read back the connection after the grant completed. |
-| `select_failed` | Account discovery or selection failed. |
-| `reauth_required` | The grant must be reconnected before an account can be bound. |
-
-## The account selector
-
-**One OAuth grant can reach more than one account** — a Facebook login manages every
-Page you admin. After the grant Postrun hands you the list and waits.
-
-- When `state.phase === 'picking'`, `state.accounts` holds the reachable accounts as
-  `DiscoverableAccount[]`, each with `external_account_id`, `name`, `username`,
-  and `avatar_url`.
-- Call **`select(account.external_account_id)`** to bind the connection to that account
-  and move it to `active`.
-- If the grant reaches **exactly one** account there's no `picking` phase — Postrun
-  binds it automatically.
-
-Personal X or LinkedIn connects usually skip the picker; Facebook Pages
-almost always show it.
-
-## One rule: start in the click handler
-
-Call `start()` **directly inside the user's click handler**, with no `await` before
-it. Browsers only open a popup synchronously, inside a real user gesture.
-
-For a **single** "Connect X" button, that's automatic: the hook pre-mints the session
-on mount (`prepareOnMount` defaults to `true`), so the first click already has a
-session.
-
-For a **multi-platform picker** — a row of "Connect X / LinkedIn / TikTok" buttons —
-pre-minting every session on mount is wasteful. Set `prepareOnMount: false` and call
-`prepare()` on `onPointerEnter`/`onFocus` so the session is ready by the time the
-user clicks:
-
-```tsx @postrun/react icon="react"
-import { useConnect } from "@postrun/react";
-
-function PlatformRow({ profileId }) {
-  const x = useConnect({ profileId, platform: "x", prepareOnMount: false });
-  const linkedin = useConnect({ profileId, platform: "linkedin", prepareOnMount: false });
-
-  return (
-    <div>
-      <button
-        onPointerEnter={() => x.prepare()}
-        onFocus={() => x.prepare()}
-        onClick={x.start}
-      >
-        Connect X
-      </button>
-      <button
-        onPointerEnter={() => linkedin.prepare()}
-        onFocus={() => linkedin.prepare()}
-        onClick={linkedin.start}
-      >
-        Connect LinkedIn
-      </button>
-    </div>
-  );
-}
-```
-
-## Callbacks
-
-Pass these instead of polling `state` if you'd rather react to events:
-
-- **`onConnected(connection)`** — fired when a connection becomes `active`, with the
-  bound connection.
-- **`onSuccess()`** — fired on `active` **or** `connected_pending` (use it to close
-  your dialog; the connections list auto-refetches either way).
-- **`onCancelled()`** — the user closed the popup.
-- **`onError(reason)`** — the attempt failed, with the same typed reason as `state.reason`.
-
-## Without the React SDK
-
-`POST /v1/profiles/{id}/connect` returns a `hosted_connect_url` — a Postrun-hosted
-page that runs the grant-and-pick flow, then returns the user to the `return_url`
-you send.
-
-```ts
-const res = await fetch(`https://api.postrun.ai/v1/profiles/${profileId}/connect`, {
-  method: "POST",
-  headers: {
-    Authorization: `Bearer ${apiKey}`,
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    platform: "facebook_page",
+const { data: link } = await connectionsConnect({
+  client: postrun,
+  path: { id: "prof_01h455vb4pex5vsknk084sn02q" },
+  body: {
+    platforms: ["facebook_page", "instagram"],
     return_url: "https://app.example.com/settings/accounts",
-  }),
+  },
 });
-const { hosted_connect_url } = await res.json();
-window.location.href = hosted_connect_url; // or window.open(hosted_connect_url)
+
+console.log(link.url);
 ```
 
-`return_url` must be an https URL, or `http://localhost` while you test locally.
-When the flow ends, the user lands back on it with the outcome in the query string:
+```bash cURL
+curl https://api.postrun.ai/v1/profiles/prof_01h455vb4pex5vsknk084sn02q/connect \
+  -H "Authorization: Bearer $POSTRUN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "platforms": ["facebook_page", "instagram"],
+    "return_url": "https://app.example.com/settings/accounts"
+  }'
+```
+</CodeGroup>
 
-| Param | When | Value |
-| --- | --- | --- |
-| `status` | always | `connected_active`, `connected_pending`, `cancelled` or `error` |
-| `connection_id` | the connection is known | the new connection's id |
-| `reason` | `status` is `error` | `auth_failed`, `popup_blocked`, `session_invalid`, `reauth_required`, `select_failed` or `connection_not_found` |
+Anyone who has the `url` can use it until `expires_at`, so treat it as a secret. It works for 10 minutes. To change that, send `ttl_seconds`, up to 7 days.
 
-Your other query parameters and the fragment are kept.
+When your user is done, the page opens your `return_url` with a `results` parameter. It is a JSON array with one entry for each platform:
 
-If you open the page with `window.open` instead, it doesn't navigate. It posts the
-same fields, plus `source: "postrun:connect"`, to your `return_url`'s origin, then
-closes:
-
-```ts
-window.addEventListener("message", (event) => {
-  if (event.origin !== "https://postrun.ai") return;
-  if (event.data?.source !== "postrun:connect") return;
-  // event.data.status, event.data.connection_id, event.data.reason
-});
+```json
+[
+  { "platform": "facebook_page", "status": "connected_active", "connection_id": "conn_01kv3tda7ke48bang86hxw5tsz" },
+  { "platform": "instagram", "status": "not_connected" }
+]
 ```
 
-Treat `connection_id` as a hint: anyone can put one in a URL. Confirm it with
-`GET /v1/connections/{id}` before you rely on it.
+If you open the page in a popup, it sends the same array to your page as a browser message, `{ source: "postrun:connect", results }`.
+
+<Warning>
+  Anyone can write a `connection_id` into a URL. Retrieve the connection with `GET /v1/connections/{id}` before you rely on it.
+</Warning>

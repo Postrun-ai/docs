@@ -1,0 +1,141 @@
+---
+title: "Changing and retrying posts"
+description: "Change, schedule and retry a post with one request."
+---
+
+`PATCH /v1/posts/{id}` changes a post, plans it and publishes a failed variant again. Send only what changes. A field or a variant you leave out stays as it is.
+
+## Change and schedule
+
+This request changes the text of one variant and moves the whole post to a new time:
+
+<CodeGroup>
+```ts @postrun/js
+import { postsUpdate } from "@postrun/js";
+
+await postsUpdate({
+  client: postrun,
+  path: { id: "post_01kv3tda7ke48bang86hxw5tsz" },
+  body: {
+    publish: "schedule",
+    schedule_at: "2027-03-01T09:00:00Z",
+    variants: [
+      { id: "pv_01kv3tda7me48banhv08s91scj", body: "We're hiring in Berlin." },
+    ],
+  },
+});
+```
+
+```bash cURL
+curl -X PATCH https://api.postrun.ai/v1/posts/post_01kv3tda7ke48bang86hxw5tsz \
+  -H "Authorization: Bearer $POSTRUN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "publish": "schedule",
+    "schedule_at": "2027-03-01T09:00:00Z",
+    "variants": [
+      { "id": "pv_01kv3tda7me48banhv08s91scj", "body": "We are hiring in Berlin." }
+    ]
+  }'
+```
+</CodeGroup>
+
+- `publish` on the post is `now`, `schedule` or `draft`. It moves every variant that was not sent. `now` and `schedule` also publish `failed` variants again.
+- An `unconfirmed` variant stays as it is. It needs [its own request](#retry-an-unconfirmed-variant).
+- To add a variant, send an entry with `platform` and no `id`. To delete one, call `DELETE /v1/variants/{id}`.
+- Postrun saves the whole request or none of it.
+
+After a variant is sent, the post takes no new variant and no new `schedule_at`, and it cannot go back to a draft. To change a post that is live on YouTube or a Facebook Page, use `PATCH /v1/variants/{id}`.
+
+## Retry a failed variant
+
+`error.retryable` on the variant tells you what to do:
+
+- **`true`**: the post is fine as it is. Publish it again once the cause is gone, for example after your user reconnects the platform account. If `error.retry_at` is set, wait until then.
+- **`false`**: do not send it again unchanged. Read the page of its [`error.code`](/errors/overview), then change the variant, or wait if the platform restricted the account.
+
+Show `error.display_error` to your user.
+
+Send `publish` in the entry of the variant, with your changes in the same entry:
+
+<CodeGroup>
+```ts @postrun/js
+import { postsUpdate } from "@postrun/js";
+
+await postsUpdate({
+  client: postrun,
+  path: { id: "post_01kv3tda7ke48bang86hxw5tsz" },
+  body: {
+    variants: [
+      {
+        id: "pv_01kv3tda7me48banhv08s91sck",
+        publish: "now",
+        body: "We're hiring two engineers.",
+      },
+    ],
+  },
+});
+```
+
+```bash cURL
+curl -X PATCH https://api.postrun.ai/v1/posts/post_01kv3tda7ke48bang86hxw5tsz \
+  -H "Authorization: Bearer $POSTRUN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "variants": [
+      {
+        "id": "pv_01kv3tda7me48banhv08s91sck",
+        "publish": "now",
+        "body": "We are hiring two engineers."
+      }
+    ]
+  }'
+```
+</CodeGroup>
+
+If the post's `schedule_at` is still ahead, send `publish: "schedule"` to publish the variant together with the post.
+
+<Warning>
+  Do not create a new post to retry. The new post can publish the same content twice.
+</Warning>
+
+## Retry an unconfirmed variant
+
+Postrun sent an `unconfirmed` variant, and the platform did not confirm it. The post may be live.
+
+1. Look at the platform account.
+2. If the post is there, leave the variant as it is.
+3. If the post is not there, publish the variant again with `confirm_not_live`:
+
+```ts @postrun/js
+import { postsUpdate } from "@postrun/js";
+
+const idempotencyKey = crypto.randomUUID();
+
+await postsUpdate({
+  client: postrun,
+  path: { id: "post_01kv3tda7ke48bang86hxw5tsz" },
+  headers: { "Idempotency-Key": idempotencyKey },
+  body: {
+    variants: [
+      {
+        id: "pv_01kv3tda7me48banhv08s91scj",
+        publish: "now",
+        confirm_not_live: true,
+      },
+    ],
+  },
+});
+```
+
+Send an [`Idempotency-Key`](/idempotency). Without it, repeating this request can publish twice.
+
+Without `confirm_not_live`, the request returns [`variant_may_be_live`](/errors/variant_may_be_live).
+
+## When a change is refused
+
+| Code | What to do |
+| --- | --- |
+| [`not_publishable`](/errors/not_publishable) | Fix each problem in `errors`. |
+| [`publish_required`](/errors/publish_required) | You changed a `failed` variant, or added a variant to a post that is not a draft and whose `schedule_at` is null or has passed. Send the change with `publish`. |
+| [`conflict`](/errors/conflict) | A variant is `publishing` or `published`, or the post changed in the meantime. Retrieve the post, then send a request that fits it. |

@@ -1,148 +1,84 @@
 ---
 title: "Media"
-description: "Upload a file and get back a platform-ready asset — the whole pipeline behind one hook."
+description: "Upload files from React, show their progress, and add them to a post."
 ---
 
-Postrun Media is not S3 with a nicer label. It's a full pipeline — upload,
-validation, encoding, and per-platform rendering — so you build the upload UX and
-Postrun handles the hard part: making your media valid and compliant with every
-platform's requirements.
+`useMediaUpload` creates the media asset, uploads the file in parts and waits until Postrun has prepared it. Postrun checks the file against the rules of each platform in `targets`.
 
-Hand it a raw file. Postrun detects the type, checks it against each platform's
-rules — size, dimensions, aspect ratio, duration, codec, container — and
-transcodes or re-renders it into a version that platform accepts. When a file
-doesn't fit, you don't get a cryptic failure; you get a typed, actionable result
-that says which platform and why, so you and your user know exactly what to fix.
-
-The upload itself is a resilient multipart upload, out of the box — chunked,
-parallelized, retried per part, and resumable, so a dropped connection picks up
-where it left off instead of starting over. `useMediaUpload` runs the whole
-journey behind one hook — create the asset, upload the bytes, and poll until
-processing settles — then hands you assets ready to attach to a post.
-
-## Upload a file
-
-`useMediaUpload` takes one file or many and tracks each one's live state:
+## Upload files
 
 ```tsx
 import { useMediaUpload } from "@postrun/react";
 
-function Uploader({ profileId }) {
-  const { add, items, isUploading } = useMediaUpload();
+export function Uploader({ profileId }: { profileId: string }) {
+  const { add, items, remove } = useMediaUpload();
 
   return (
-    <div>
+    <>
       <input
         type="file"
         multiple
-        disabled={isUploading}
-        onChange={(e) => add(e.target.files, { profileId })}
+        onChange={(event) => {
+          if (event.target.files) {
+            void add(event.target.files, { profileId, targets: ["instagram", "youtube"] });
+          }
+        }}
       />
-
       <ul>
         {items.map((item) => (
           <li key={item.id}>
-            {item.file.name} — {item.status}
-            {item.status === "uploading" && (
-              <progress value={item.progress} max={1} />
-            )}
+            {item.file.name}: {item.status}
+            {item.status === "uploading" && <progress value={item.progress} />}
+            <button onClick={() => remove(item.id)}>Remove</button>
           </li>
         ))}
       </ul>
-    </div>
+    </>
   );
 }
 ```
 
-File types are detected automatically — just hand `add` your files. Pass a single
-file or a whole list; the hook paces the uploads for you.
+Each item has its own state:
 
-## Track progress
-
-Each file is an `item` with its own live state:
-
-| Field | What it is |
+| Field | Meaning |
 | --- | --- |
-| `status` | `uploading` → `processing` → `ready` (or `failed`) |
-| `progress` | `0`–`1` byte-upload bar, while `status` is `uploading` |
-| `media` | The asset once it exists — `media.progress.{stage,percent}` is the live server-side processing bar |
-| `error` | Set if the upload failed |
+| `status` | `uploading`, `processing`, `ready` or `failed`. |
+| `progress` | The part of the file that is uploaded, from 0 to 1. |
+| `media` | The media asset while Postrun prepares it and after. `media.progress.percent` is for a second progress bar. |
+| `error` | Why the upload stopped. If Postrun cannot use the file, this is `null` and the reason is in `media.error`. |
 
-`isUploading` is true while any item is still uploading or processing — wire it to
-a disabled state. `remove(item.id)` drops one file (aborting it if in flight);
-`reset()` clears everything.
+`ready` holds the media assets that are ready, in order. The hook uploads 3 files at once. To change that, use `useMediaUpload({ concurrency: 5 })`.
 
-## Attach to a post
+`ready` does not mean that every platform accepts the file. Read [`per_platform`](/media/media-response) for each platform.
 
-`ready` is the settled assets, in order — what you hand to a post. For an
-imperative flow, `add` also resolves once each file settles:
+## Add a file to a post before it is ready
+
+`onCreated` gives you the media asset before the upload ends. Save its ID in a draft at once, so your user can close the page once the file is uploaded:
 
 ```tsx
-const [asset] = await add(file, { profileId });
+import { postsCreateMutation, useMediaUpload, usePostrunMutation } from "@postrun/react";
 
-if (asset.status === "ready") {
-  await create({
-    content: { media: [{ id: asset.id, kind: asset.kind }] },
-    channels: { instagram: { settings: {} } },
-    publish: "now",
-  });
+export function useDraftFromFile(profileId: string) {
+  const { add } = useMediaUpload();
+  const create = usePostrunMutation((client) => postsCreateMutation({ client }));
+
+  return (file: File) =>
+    add(file, {
+      profileId,
+      targets: ["instagram"],
+      onCreated: (media) =>
+        create.mutate({
+          body: {
+            profile_id: profileId,
+            variants: [{ platform: "instagram", media: [{ media_id: media.id }] }],
+          },
+        }),
+    });
 }
 ```
 
-(`create` comes from [`useCreatePost`](/react/posts).) Platform settings stay
-optional — Instagram's `media_type`, for instance, defaults to `IMAGE` for a
-single image.
+You can also publish or schedule the post before the file is ready. [Its variant waits for the file](/publishing-posts#publish-before-the-files-are-ready).
 
-## Render for the platforms you need
+## Read and change a media asset
 
-Pass `targets` to validate and render a version per platform up front:
-
-```tsx
-await add(file, { profileId, targets: ["instagram", "x"] });
-```
-
-Targets are `x`, `linkedin`, `facebook_page`, `instagram`, and `tiktok`. The asset's `per_platform` then carries each target's
-status, URL, and any warnings.
-
-### Add a platform later
-
-You don't have to choose every platform up front. Extend an existing asset's
-targets with `useUpdateMedia` — a `PATCH /v1/media/{id}` under the hood:
-
-```tsx
-const update = useUpdateMedia();
-
-// Also render this asset for TikTok now.
-update.mutate({ id: assetId, targets: ["tiktok"] });
-```
-
-Postrun renders the new platform from the asset's **stored source** — no
-re-upload — and leaves the platforms it already rendered untouched. `per_platform`
-gains an entry for the new target once it settles; re-read with `useMedia(id)` to
-watch it process.
-
-## Upload options
-
-`add(files, options)` takes:
-
-| Option | What it does |
-| --- | --- |
-| `profileId` | **Required** — the profile that owns the asset |
-| `targets` | Platforms to validate and render for |
-| `raw` | Store the file as-is, with no processing |
-| `altText` | Accessibility text |
-| `externalId` | Your own id for the asset |
-| `metadata` | Custom key/value context |
-
-Set how many files upload at once on the hook: `useMediaUpload({ concurrency: 5 })`
-(default 3).
-
-## Browse and manage
-
-- **`useMedia(id)`** — fetch one asset; it polls while the asset is still
-  `uploading` or `processing` and stops once it's `ready` or `failed`.
-- **`useMediaList(query)`** / **`useMediaInfinite(filters)`** — list assets, filter
-  by `profile_id`, `status`, `kind`, your own `external_id`, or `metadata`.
-- **`useUpdateMedia()`** — edit alt text, metadata, or external id, or extend
-  `targets`.
-- **`useDeleteMedia()`** — delete an asset and its rendered versions.
+`useMedia(id)` returns one media asset, and refreshes by itself until the file is `ready` or `failed`. For the rest, use the [builders](/react/fetching-and-mutations): `mediaListOptions`, `mediaUpdateMutation` and `mediaDeleteMutation`.

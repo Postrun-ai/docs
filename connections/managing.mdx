@@ -1,25 +1,24 @@
 ---
 title: "Managing connections"
-description: "List a profile's connections, handle re-auth when a grant expires, switch the bound account, and disconnect."
+description: "List, reconnect and delete the connections of a profile."
 ---
 
-## List a profile's connections
+## List
 
-`useConnections` returns a profile's connections, newest first. Filter by
-`status`:
+<CodeGroup>
+```tsx @postrun/react
+import { connectionsListByProfileOptions, usePostrunQuery } from "@postrun/react";
 
-```tsx @postrun/react icon="react"
-import { useConnections } from "@postrun/react";
-
-function Connections({ profileId }) {
-  const { data } = useConnections(profileId, { status: "active" });
+export function Connections({ profileId }: { profileId: string }) {
+  const { data } = usePostrunQuery((client) =>
+    connectionsListByProfileOptions({ client, path: { id: profileId } }),
+  );
 
   return (
     <ul>
-      {data?.data.map((c) => (
-        <li key={c.id}>
-          {c.avatar_url && <img src={c.avatar_url} width={20} />}
-          {c.username ?? c.external_account_name} — {c.status}
+      {data?.data.map((connection) => (
+        <li key={connection.id}>
+          {connection.username ?? connection.external_account_name}: {connection.status}
         </li>
       ))}
     </ul>
@@ -27,79 +26,79 @@ function Connections({ profileId }) {
 }
 ```
 
-## Re-auth
+```bash cURL
+curl https://api.postrun.ai/v1/profiles/prof_01h455vb4pex5vsknk084sn02q/connections \
+  -H "Authorization: Bearer $POSTRUN_TOKEN"
+```
+</CodeGroup>
 
-When `status === 'needs_reauth'`, the platform's grant expired or was revoked. Run the
-same connect flow again for the same `profileId` and `platform` — `useConnect` refreshes
-the grant in place. The same connection returns to `active`; no new connection is
-created. The `reauth_at` field records when it went stale.
+To get only the connections that work, filter with `status=active`.
 
-```tsx @postrun/react icon="react"
-import { useConnect } from "@postrun/react";
+## Reconnect
 
-function ReauthButton({ connection }) {
-  const { start } = useConnect({
+When `status` is `needs_reauth`, your user must authorize the platform account again. The connection keeps its ID and its scheduled posts.
+
+`useReconnect` works like [`useConnect`](/connections/connecting#in-your-page):
+
+<CodeGroup>
+```tsx @postrun/react
+import type { Connection } from "@postrun/js";
+import { useReconnect } from "@postrun/react";
+
+export function ReconnectButton({ connection }: { connection: Connection }) {
+  const { state, start, reset } = useReconnect({
     profileId: connection.profile_id,
-    platform: connection.platform,
+    connectionId: connection.id,
   });
 
-  if (connection.status !== "needs_reauth") return null;
-
-  return <button onClick={start}>Reconnect {connection.platform}</button>;
-}
-```
-
-## Switch the bound account
-
-To point a connection at a **different** account on the same grant — say, a different
-Facebook Page — read the reachable accounts and select a new one. Unlike the initial
-[account selector](/connections/connecting#the-account-selector), this doesn't re-run
-OAuth: `useDiscoverableAccounts` reads the accounts already reachable on the stored grant
-and `useSelectAccount` rebinds the connection without opening a popup.
-
-```tsx @postrun/react icon="react"
-import { useDiscoverableAccounts, useSelectAccount } from "@postrun/react";
-
-function SwitchAccount({ connectionId }) {
-  const { data: accounts } = useDiscoverableAccounts(connectionId);
-  const select = useSelectAccount();
+  if (state.phase === "cancelled" || state.phase === "error") {
+    return <button onClick={reset}>Try again</button>;
+  }
 
   return (
-    <ul>
-      {accounts?.data.map((a) => (
-        <li key={a.external_account_id}>
-          <button
-            onClick={() => select.mutate({ id: connectionId, external_account_id: a.external_account_id })}
-          >
-            {a.name ?? a.external_account_id}
-          </button>
-        </li>
-      ))}
-    </ul>
+    <button onClick={start} disabled={state.phase !== "idle"}>
+      Reconnect {connection.username}
+    </button>
   );
 }
 ```
 
-## Disconnect
+```bash cURL
+curl https://api.postrun.ai/v1/connections/conn_01kv3tda7ke48bang86hxw5tsz/reconnect \
+  -H "Authorization: Bearer $POSTRUN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{ "return_url": "https://app.example.com/settings/accounts" }'
+```
+</CodeGroup>
 
-`useDisconnect` removes a connection:
+The cURL request returns a [connect link](/connections/connecting#with-a-link). Your user must choose the same platform account as before. Another one changes nothing.
 
-```tsx @postrun/react icon="react"
-import { useDisconnect } from "@postrun/react";
+## Delete
 
-const disconnect = useDisconnect();
-disconnect.mutate(connectionId);
+Deleting needs `connections:delete`:
+
+<CodeGroup>
+```tsx @postrun/react
+import { connectionsDeleteMutation, usePostrunMutation } from "@postrun/react";
+
+export function DisconnectButton({ connectionId }: { connectionId: string }) {
+  const disconnect = usePostrunMutation((client) => connectionsDeleteMutation({ client }));
+
+  return (
+    <button
+      disabled={disconnect.isPending}
+      onClick={() => disconnect.mutate({ path: { id: connectionId } })}
+    >
+      Disconnect
+    </button>
+  );
+}
 ```
 
-Disconnecting never blocks on scheduled posts. A scheduled post that referenced the
-connection will fail at publish time — you'll see it in that post's result. Reconnecting
-creates a new connection with a new id; reassign affected posts to it if needed.
+```bash cURL
+curl -X DELETE https://api.postrun.ai/v1/connections/conn_01kv3tda7ke48bang86hxw5tsz \
+  -H "Authorization: Bearer $POSTRUN_TOKEN"
+```
+</CodeGroup>
 
-## Without the React SDK
-
-The REST equivalents:
-
-- **List** — `GET /v1/profiles/{id}/connections`
-- **Get one** — `GET /v1/connections/{id}`
-- **Switch account** — `PATCH /v1/connections/{id}` with body `{ "external_account_id": "..." }`
-- **Disconnect** — `DELETE /v1/connections/{id}`
+A scheduled variant of the connection stays in its post, and fails at `schedule_at` with [`connection_required`](/errors/connection_required). To publish it, give it another `connection_id` with [`PATCH /v1/posts/{id}`](/changing-posts) and schedule it again.

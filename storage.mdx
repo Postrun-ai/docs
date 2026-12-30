@@ -1,120 +1,65 @@
 ---
 title: "Storage"
-description: "Store your social posting data on Postrun and query it back — no database of your own."
+description: "Keep your profiles, posts and media on Postrun, and find them by your own IDs and data."
 ---
 
-Postrun is the **system of record** for your social posting domain. Your
-profiles, posts, schedules, and media live with us, and you read them back
-through one API — so you don't run a parallel database, write sync jobs, or stand
-up backend routes that exist only to wrap ours.
+Postrun stores your profiles, connections, posts and media assets. You read them back through the API, so you need no database for them. Two fields connect them to your own product.
 
-Two fields make it yours to organize: `external_id` maps your own identifiers
-onto Postrun resources, and `metadata` attaches your own context that you read
-back and filter on. Both work on **profiles, posts, and media**.
+## Your own IDs
 
-**Concretely:** say you're building a tool for 200 agencies. Key each agency to a
-profile with its own `external_id`, then mint each browser session a
-[token](/authentication) scoped to just that profile. Their dashboard now lists
-posts and uploads media straight from Postrun — seeing only
-their own data, with no database, no sync, and no backend of yours in between.
-
-## Map with your own IDs
-
-Set `external_id` to your own canonical id for a resource — your id for a client,
-a campaign, a draft. It's **unique per account**, so you resolve your identifier
-straight to a Postrun resource with no join table on your side. Reusing a value
-that's already taken returns `409` [`conflict`](/errors/conflict) — pick a different one.
-
-Filter by `external_id` on any resource that supports it — profiles, posts, and media:
+Set `external_id` to the ID that a profile, a post or a media asset has in your product. Then find it by that ID:
 
 <CodeGroup>
-```ts @postrun/js (profiles)
+```ts @postrun/js
 import { profilesList } from "@postrun/js";
 
-// Requires profiles:read
-const { data } = await profilesList({
+const { data: profiles } = await profilesList({
   client: postrun,
   query: { external_id: "client_acme" },
-});
-```
-
-```ts @postrun/js (posts)
-import { postsList } from "@postrun/js";
-
-// Requires posts:read
-const { data } = await postsList({
-  client: postrun,
-  query: { external_id: "campaign_q3_launch" },
 });
 ```
 
 ```bash cURL
 curl "https://api.postrun.ai/v1/profiles?external_id=client_acme" \
   -H "Authorization: Bearer $POSTRUN_TOKEN"
-
-curl "https://api.postrun.ai/v1/posts?external_id=campaign_q3_launch" \
-  -H "Authorization: Bearer $POSTRUN_TOKEN"
 ```
 </CodeGroup>
 
-This is also how your backend resolves "my client" to a profile when [minting a
-token](/authentication#token-parameters) — look up the profile id by `external_id`,
-then pass it into `profile_scope`.
+The `external_id` of a profile is unique in your account. The `external_id` of a post or a media asset is unique in its profile. A value that is taken returns [`external_id_taken`](/errors/external_id_taken).
 
-## Attach your own context
+You can also create a [token](/authentication#choose-the-profiles) for the `external_id` of a profile, without looking up its ID.
 
-`metadata` is a flat set of key/value pairs you own. Postrun stores it, returns
-it on every read, and lets you filter by it — descriptive context, not a place to
-branch authorization (it's writable from the browser, so never derive permissions
-from it).
+## Your own data
 
-```json
-{
-  "metadata": {
-    "tenant": "acme",
-    "plan": "pro",
-    "priority": 3,
-    "archived": false
-  }
-}
-```
-
-Values are scalars, and the shape is capped to stay cleanly queryable. Exceeding
-any limit returns `422` [`validation_failed`](/errors/validation_failed):
-
-| Rule | Limit |
-| --- | --- |
-| Value types | `string`, `number`, or `boolean` — no arrays or nested objects |
-| Keys | ≤ 50, each ≤ 40 characters |
-| String values | ≤ 500 characters |
-| Total size | ≤ 16 KiB (serialized JSON) |
-
-## Filter by your context
-
-List endpoints accept a `metadata` filter — a URL-encoded JSON object. Matching is
-**exact-match only**: no operators, no ranges, no partial matches. With several keys,
-a resource must match all of them.
+`metadata` holds key-value pairs that you choose. A value is a string, a number or a boolean. Lists of profiles, posts and media assets can filter by it:
 
 <CodeGroup>
 ```ts @postrun/js
 import { postsList } from "@postrun/js";
 
-// Requires posts:read — pass the object directly, types preserved.
-const { data } = await postsList({
+const { data: posts } = await postsList({
   client: postrun,
-  query: { metadata: { campaign: "summer-2026", priority: 3 } },
+  query: { metadata: { campaign: "summer", priority: 3 } },
 });
 ```
 
 ```bash cURL
-# ?metadata={"campaign":"summer-2026","priority":3}
-curl "https://api.postrun.ai/v1/posts?metadata=%7B%22campaign%22%3A%22summer-2026%22%2C%22priority%22%3A3%7D" \
-  -H "Authorization: Bearer $POSTRUN_TOKEN"
+curl -G https://api.postrun.ai/v1/posts \
+  -H "Authorization: Bearer $POSTRUN_TOKEN" \
+  --data-urlencode 'metadata={"campaign":"summer","priority":3}'
 ```
 </CodeGroup>
 
+A post matches when it has every pair. Matching is exact, and the type counts: `3` does not match `"3"`.
+
+An update changes only the keys you send. Send a key as `null` to remove it.
+
+| Limit | Value |
+| --- | --- |
+| Keys | At most 50, each at most 40 characters |
+| A string value | At most 500 characters |
+| The whole object | At most 16 KiB as JSON |
+
 <Warning>
-  Types must match exactly. A stored number `3` queried as the string `"3"` returns
-  zero rows — no error, just an empty result. Keep a key's value type consistent
-  across records.
+  Do not base permissions on `metadata`. A frontend token with a `write` scope can change it.
 </Warning>

@@ -1,159 +1,170 @@
 ---
 title: "Quickstart"
-description: "From zero to your first authenticated request."
+description: "Connect an account and publish your first post."
 ---
 
-Postrun is a REST API at `https://api.postrun.ai/v1` with a typed SDK,
-[`@postrun/js`](https://www.npmjs.com/package/@postrun/js). Every example below
-shows both. By the end you'll have made an authenticated request and minted a
-scoped token your frontend can call Postrun with directly.
-
-Two credentials do the work here: a **secret API key** (`pr_…`) with full account
-access, used on your backend only; and a **scoped token**, short-lived and
-limited to the profiles and scopes you grant it, safe to hand the browser. You'll
-use both below — see [Authentication](/authentication) for the full model.
+Postrun is a REST API at `https://api.postrun.ai/v1`. The examples show the API and its typed SDK, [`@postrun/js`](https://www.npmjs.com/package/@postrun/js).
 
 <Steps>
-  <Step title="Get a secret key">
-    Create a `pr_` key in the [dashboard](https://app.postrun.ai). Keep it on
-    your server — set it as an environment variable, never commit it.
+  <Step title="Get a secret key and add a card">
+    Create a secret key in the [dashboard](https://app.postrun.ai). It starts with `pr_`. Keep it on your server, in the environment variable `POSTRUN_SECRET_KEY`.
+
+    To publish, also add a card on the billing page. That starts 50 free publishes.
+
+    For TypeScript, install the SDK:
+
+    ```bash
+    npm install @postrun/js
+    npm pkg set type=module
+    ```
+
+    Save this file. The next examples import it, and you run each one with `npx tsx`:
+
+    ```ts postrun.ts
+    import { createPostrunServer } from "@postrun/js/server";
+
+    export const postrun = createPostrunServer({
+      secretKey: process.env.POSTRUN_SECRET_KEY!,
+    });
+    ```
   </Step>
-  <Step title="Make your first request">
-    List the profiles under your account. A profile is a brand or client you
-    publish for.
+  <Step title="Create a profile">
+    A profile is one client or brand. It owns connections, posts and media assets.
 
     <CodeGroup>
     ```ts @postrun/js
-    import { createPostrunServer } from "@postrun/js/server";
-    import { profilesList } from "@postrun/js";
+    import { profilesCreate } from "@postrun/js";
+    import { postrun } from "./postrun";
 
-    const postrun = createPostrunServer({
-      secretKey: process.env.POSTRUN_SECRET_KEY!,
+    const { data: profile } = await profilesCreate({
+      client: postrun.client,
+      body: { name: "Acme Inc.", external_id: "client_acme" },
     });
 
-    const { data } = await profilesList({ client: postrun.client });
+    console.log(profile.id);
     ```
 
     ```bash cURL
     curl https://api.postrun.ai/v1/profiles \
-      -H "Authorization: Bearer $POSTRUN_SECRET_KEY"
+      -H "Authorization: Bearer $POSTRUN_SECRET_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{ "name": "Acme Inc.", "external_id": "client_acme" }'
     ```
     </CodeGroup>
 
-    Every response is a typed envelope. A list looks like:
-
-    ```json
-    {
-      "object": "list",
-      "data": [
-        {
-          "id": "prof_01h455vb4pex5vsknk084sn02q",
-          "name": "Acme Co.",
-          "external_id": "client_acme",
-          "metadata": { "plan": "pro" },
-          "created_at": "2026-06-16T14:32:08Z"
-        }
-      ],
-      "total": 1,
-      "limit": 20,
-      "has_more": false
-    }
-    ```
+    Use the `id` of your profile in the next steps.
   </Step>
-  <Step title="Mint a frontend token">
-    From your backend, exchange the secret key for a scoped token and send it to
-    the browser. Scope it to exactly what that session needs. It's short-lived —
-    15 minutes by default; set [`ttl_seconds`](/authentication#lifetime) to
-    change it.
+  <Step title="Connect an account">
+    Create a connect link. Open its `url` within 10 minutes, and sign in to X:
 
     <CodeGroup>
     ```ts @postrun/js
-    import { createPostrunServer } from "@postrun/js/server";
+    import { connectionsConnect } from "@postrun/js";
+    import { postrun } from "./postrun";
 
-    const postrun = createPostrunServer({
-      secretKey: process.env.POSTRUN_SECRET_KEY!,
+    const { data: link } = await connectionsConnect({
+      client: postrun.client,
+      path: { id: "prof_01h455vb4pex5vsknk084sn02q" },
+      body: { platforms: ["x"] },
     });
 
-    const { token } = await postrun.tokens.mint({
-      profile_scope: { type: "profile_ids", values: ["prof_01h455vb4pex5vsknk084sn02q"] },
-      scopes: ["posts:read", "posts:write", "media:write"],
-    });
+    console.log(link.url);
     ```
 
     ```bash cURL
-    curl https://api.postrun.ai/v1/tokens \
+    curl https://api.postrun.ai/v1/profiles/prof_01h455vb4pex5vsknk084sn02q/connect \
       -H "Authorization: Bearer $POSTRUN_SECRET_KEY" \
       -H "Content-Type: application/json" \
-      -d '{
-        "profile_scope": { "type": "profile_ids", "values": ["prof_01h455vb4pex5vsknk084sn02q"] },
-        "scopes": ["posts:read", "posts:write", "media:write"]
-      }'
+      -d '{ "platforms": ["x"] }'
     ```
     </CodeGroup>
-  </Step>
-  <Step title="Call directly from the frontend">
-    The browser sends the token as its bearer and calls Postrun directly — no
-    proxy of your own. It's the same API and the same envelope, narrowed to the
-    token's scopes and profiles.
+
+    Then read the `id` of the new connection:
 
     <CodeGroup>
     ```ts @postrun/js
-    import { createPostrunClient, postsList } from "@postrun/js";
+    import { connectionsListByProfile } from "@postrun/js";
+    import { postrun } from "./postrun";
 
-    // Browser — getToken fetches the token your backend minted above.
-    const postrun = createPostrunClient({ getToken });
+    const { data: connections } = await connectionsListByProfile({
+      client: postrun.client,
+      path: { id: "prof_01h455vb4pex5vsknk084sn02q" },
+    });
 
-    const { data } = await postsList({ client: postrun, query: { limit: 20 } });
+    console.log(connections.data[0]?.id);
+    ```
+
+    ```bash cURL
+    curl https://api.postrun.ai/v1/profiles/prof_01h455vb4pex5vsknk084sn02q/connections \
+      -H "Authorization: Bearer $POSTRUN_SECRET_KEY"
+    ```
+    </CodeGroup>
+  </Step>
+  <Step title="Publish a post">
+    This publishes on your X account. The [`Idempotency-Key`](/idempotency) names this one post, so for 24 hours, running the example again does not publish it twice:
+
+    <CodeGroup>
+    ```ts @postrun/js
+    import { postsCreate } from "@postrun/js";
+    import { postrun } from "./postrun";
+
+    const { data: post } = await postsCreate({
+      client: postrun.client,
+      headers: { "Idempotency-Key": "my-first-post" },
+      body: {
+        profile_id: "prof_01h455vb4pex5vsknk084sn02q",
+        publish: "now",
+        variants: [
+          {
+            platform: "x",
+            connection_id: "conn_01kv3tda7ke48bang86hxw5tsz",
+            body: "Hello from my new app.",
+          },
+        ],
+      },
+    });
+
+    for (const variant of post.variants) {
+      console.log(variant.status, variant.result?.permalink, variant.error?.message);
+    }
     ```
 
     ```bash cURL
     curl https://api.postrun.ai/v1/posts \
-      -H "Authorization: Bearer $POSTRUN_FRONTEND_TOKEN"
+      -H "Authorization: Bearer $POSTRUN_SECRET_KEY" \
+      -H "Idempotency-Key: my-first-post" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "profile_id": "prof_01h455vb4pex5vsknk084sn02q",
+        "publish": "now",
+        "variants": [
+          {
+            "platform": "x",
+            "connection_id": "conn_01kv3tda7ke48bang86hxw5tsz",
+            "body": "Hello from my new app."
+          }
+        ]
+      }'
     ```
     </CodeGroup>
+
+    `published` means that the post is live. For any other `status`, see [what to do](/publishing-posts#read-the-status-of-each-variant).
+  </Step>
+  <Step title="Call Postrun from the browser">
+    Never send the secret key to a browser. Your server [creates a frontend token](/authentication#give-the-browser-a-token) with it, and the browser sends that token to Postrun directly.
+
+    In the other guides, `$POSTRUN_TOKEN` is this token, and `postrun` is a client that sends it.
   </Step>
 </Steps>
-
-## Writes are safe to retry
-
-Every write accepts an `Idempotency-Key` and a [dry-run](/idempotency), so a
-network blip never double-posts or double-spends:
-
-<CodeGroup>
-```ts @postrun/js
-import { randomUUID } from "node:crypto";
-import { postsCreate } from "@postrun/js";
-
-await postsCreate({
-  client: postrun,
-  headers: { "Idempotency-Key": randomUUID() },
-  body: { dry_run: true, /* ... */ },
-});
-```
-
-```bash cURL
-curl https://api.postrun.ai/v1/posts \
-  -H "Authorization: Bearer $POSTRUN_SECRET_KEY" \
-  -H "Idempotency-Key: $(uuidgen)" \
-  -H "Content-Type: application/json" \
-  -d '{ "dry_run": true, "...": "..." }'
-```
-</CodeGroup>
 
 ## Next steps
 
 <Columns cols={2}>
-  <Card title="Authentication" href="/authentication">
-    Secret keys, scoped tokens, and the scopes that gate them.
+  <Card title="Connecting an account" href="/connections/connecting">
+    Let your users connect their platform accounts.
   </Card>
-  <Card title="API reference" href="/api-reference">
-    Browse every endpoint live, with cURL and SDK examples.
-  </Card>
-  <Card title="Idempotency" href="/idempotency">
-    Retry any write safely, with no risk of doing it twice.
-  </Card>
-  <Card title="Error codes" href="/errors/overview">
-    The closed set of typed codes, and how to resolve each one.
+  <Card title="Publishing posts" href="/publishing-posts">
+    Publish to several platforms, and read the result.
   </Card>
 </Columns>
 
