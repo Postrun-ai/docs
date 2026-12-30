@@ -570,7 +570,7 @@ And this is the result:
 }
 ```
 
-A person or your server can then publish the draft with [`PATCH /v1/posts/{id}`](/changing-posts). To let the agent publish, create its token with `"scopes": ["posts:write", "posts:publish"]`, and tell it to give each step that publishes an [`idempotency_key`](#run-several-calls-at-once). A dry run needs only `posts:write`.
+A person or your server can then publish the draft with [`PATCH /v1/posts/{id}`](/changing-posts). To let the agent publish, create its token with `"scopes": ["posts:write", "posts:publish"]`, and tell it to give each step that publishes an [`idempotency_key`](#run-several-calls-at-once).
 
 ## What the agent sees
 

@@ -29,5 +29,5 @@ Each platform has its own `settings`, typed for that platform. Everything around
 - **One credential.** Send `Authorization: Bearer <credential>`, with a [secret key or a frontend token](/authentication).
 - **Typed errors.** Every error has a [`code`](/errors/overview) to branch on and a `display_error` for your user.
 - **Safe retries.** Send an [`Idempotency-Key`](/idempotency), and a repeated request does not act twice.
-- **Dry runs.** Send `dry_run: true` to see the result of a write without saving or publishing anything.
+- **Checks before you publish.** Send a post to [`POST /v1/posts/validate`](/validating-posts) to get every problem in one answer. Nothing is saved or published.
 - **Webhooks.** Postrun [tells you](/publishing-posts#follow-the-result) when a variant is published or fails.
