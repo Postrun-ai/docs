@@ -7,7 +7,7 @@ A variant's connection is on a different platform than the variant.
 
 ## When it happens
 
-A `POST /v1/posts`, `POST /v1/posts/validate`, or `PATCH /v1/posts/{id}` with `variants` has a variant whose `connection_id` belongs to the profile but is on another platform, such as an `x` variant with a LinkedIn connection. Drafts and dry runs are refused too, and nothing is saved. `errors` names the field, such as `variants.1.connection_id`, and `detail` names both platforms.
+A `POST /v1/posts`, `POST /v1/posts/validate`, or `PATCH /v1/posts/{id}` with `variants` has a variant whose `connection_id` belongs to the profile but is on another platform, such as an `x` variant with a LinkedIn connection. Drafts are refused too, and nothing is saved. `errors` names the field, such as `variants.1.connection_id`, and `detail` names both platforms.
 
 ## How to resolve
 

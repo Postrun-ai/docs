@@ -1811,7 +1811,7 @@
           ],
           "type": "string"
         },
-        "description": "The scopes the token grants, at least 1. A scope is `resource:action`, for the resources `profiles`, `connections`, `posts` and `media`. `read`: retrieve and list. `write`: create and update, and includes `read` on the same resource. `delete`: delete, and includes `read` on the same resource. `posts:publish`: publish, schedule and retry posts, and change a published variant: unpublish or edit it, or add, update or delete its comments. Includes `posts:read`. A token with `posts:write` and no `posts:publish` saves posts only as drafts. To create or update a post that publishes or is scheduled, the token needs both. Changing the `variants` of a scheduled post needs both too, in every profile, unless the request sends `publish` as `draft` to move the post back to a draft. A dry run needs only `posts:write`. `write` includes neither `delete` nor `posts:publish`. An endpoint that accepts only a secret key refuses every token. Each endpoint's authentication note names the scope it needs."
+        "description": "The scopes the token grants, at least 1. A scope is `resource:action`, for the resources `profiles`, `connections`, `posts` and `media`. `read`: retrieve and list. `write`: create and update, and includes `read` on the same resource. `delete`: delete, and includes `read` on the same resource. `posts:publish`: publish, schedule and retry posts, and change a published variant: unpublish or edit it, or add, update or delete its comments. Includes `posts:read`. A token with `posts:write` and no `posts:publish` saves posts only as drafts. To create or update a post that publishes or is scheduled, the token needs both. Changing the `variants` of a scheduled post needs both too, in every profile, unless the request sends `publish` as `draft` to move the post back to a draft. `write` includes neither `delete` nor `posts:publish`. An endpoint that accepts only a secret key refuses every token. Each endpoint's authentication note names the scope it needs."
       },
       "Post": {
         "type": "object",
@@ -1930,26 +1930,6 @@
           "updated_at"
         ],
         "description": "A post is content to publish for one profile. Each of its variants publishes to one platform account. A draft can have no variants."
-      },
-      "PostWriteResult": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/Post"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "dry_run": {
-                "type": "boolean",
-                "description": "Whether the request was a dry run. If true, nothing was saved or published, and the post is a preview. In a preview, a post or variant that does not exist yet has a placeholder ID."
-              }
-            },
-            "required": [
-              "dry_run"
-            ]
-          }
-        ],
-        "description": "The post as the request left it. On a dry run, the post as the request would leave it."
       },
       "PostList": {
         "type": "object",
@@ -3986,7 +3966,7 @@
                 "type": "null"
               }
             ],
-            "description": "The scope that a token also needs when the request changes what goes live and `dry_run` is not true. A request that sends `schedule_at`, or `publish` as `now` or `schedule` for the post or for one variant, does. A request that changes the variants or the `publish_strategy` of a post with a variant that is not a `draft` does too, unless it sends `publish` as `draft`. null when every request to the endpoint needs only `token_scope`."
+            "description": "The scope that a token also needs when the request changes what goes live. A request that sends `schedule_at`, or `publish` as `now` or `schedule` for the post or for one variant, does. A request that changes the variants or the `publish_strategy` of a post with a variant that is not a `draft` does too, unless it sends `publish` as `draft`. null when every request to the endpoint needs only `token_scope`."
           }
         },
         "required": [
@@ -4189,152 +4169,6 @@
         ],
         "description": "A page of comments."
       },
-      "CommentWriteResult": {
-        "type": "object",
-        "properties": {
-          "object": {
-            "const": "comment",
-            "description": "The type of the object, always `comment`."
-          },
-          "id": {
-            "type": "string",
-            "description": "The ID of the comment on the platform.",
-            "examples": [
-              "122104567890123456_1234567890123456"
-            ]
-          },
-          "parent_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The ID of the comment that this comment replies to. null for a comment on the post itself."
-          },
-          "text": {
-            "type": "string",
-            "description": "The text of the comment. Empty when the comment is only a photo or a sticker, or when YouTube does not return the text."
-          },
-          "author": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "description": "The ID of the person or platform account.",
-                    "examples": [
-                      "1234567890"
-                    ]
-                  },
-                  "name": {
-                    "anyOf": [
-                      {
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "description": "The name of the person, Facebook Page or YouTube channel. On YouTube this is often the channel's handle, such as `@acme`. null on Instagram, and when YouTube does not return it."
-                  },
-                  "username": {
-                    "anyOf": [
-                      {
-                        "type": "string"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "description": "The Instagram username, or the YouTube channel's handle without the `@`. null on Facebook, and on YouTube when YouTube does not return a handle."
-                  }
-                },
-                "required": [
-                  "id",
-                  "name",
-                  "username"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Who wrote the comment. null when the platform does not say who wrote it."
-          },
-          "like_count": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The number of likes on the comment. null when the platform does not report it."
-          },
-          "reply_count": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The number of replies to the comment. null on Instagram, which does not report it, and on a reply on YouTube."
-          },
-          "hidden": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Whether the comment is hidden from the public. null when the platform does not report it."
-          },
-          "supported_actions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CommentAction"
-            },
-            "description": "What you can ask Postrun to do with the comment now. An action that is not listed cannot work. The platform can still refuse a listed action, and the request then returns an error. Empty when the comment has no supported action."
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "description": "When the comment was written, as an ISO 8601 timestamp."
-          },
-          "dry_run": {
-            "type": "boolean",
-            "description": "Whether the request was a dry run. If true, nothing changed on the platform."
-          }
-        },
-        "required": [
-          "object",
-          "id",
-          "parent_id",
-          "text",
-          "author",
-          "like_count",
-          "reply_count",
-          "hidden",
-          "supported_actions",
-          "created_at",
-          "dry_run"
-        ],
-        "additionalProperties": false,
-        "description": "The comment as the request left it. On a dry run, the comment as the request would leave it. A new comment then has the placeholder ID `dryrun` and a null `author`."
-      },
       "DeletedComment": {
         "type": "object",
         "properties": {
@@ -4350,19 +4184,14 @@
             ]
           },
           "deleted": {
-            "type": "boolean",
-            "description": "Whether the comment was deleted. False on a dry run."
-          },
-          "dry_run": {
-            "type": "boolean",
-            "description": "Whether the request was a dry run. If true, nothing changed on the platform."
+            "const": true,
+            "description": "Always true: the comment was deleted."
           }
         },
         "required": [
           "object",
           "id",
-          "deleted",
-          "dry_run"
+          "deleted"
         ],
         "description": "The result of a request to delete a comment."
       },
@@ -4511,143 +4340,13 @@
         "additionalProperties": false,
         "description": "A comment create, edit or delete on a YouTube video. YouTube asks the channel owner to approve each one before it happens, so Postrun stores it until the owner answers through an approval link, then sends it."
       },
-      "StoredCommentWrite": {
-        "type": "object",
-        "properties": {
-          "object": {
-            "const": "comment_write",
-            "description": "The type of the object, always `comment_write`."
-          },
-          "id": {
-            "type": "string",
-            "description": "The ID of the comment write.",
-            "examples": [
-              "cw_01h455vb4pex5vsknk084sn02q"
-            ]
-          },
-          "post_id": {
-            "type": "string",
-            "description": "The ID of the post.",
-            "examples": [
-              "post_01h455vb4pex5vsknk084sn02q"
-            ]
-          },
-          "variant_id": {
-            "type": "string",
-            "description": "The ID of the YouTube variant.",
-            "examples": [
-              "pv_01h455vb4pex5vsknk084sn02q"
-            ]
-          },
-          "action": {
-            "$ref": "#/components/schemas/CommentWriteAction"
-          },
-          "comment_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The ID of the comment that an `edit` or `delete` changes. null for a `create`."
-          },
-          "parent_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The ID of the comment that a `create` replies to. null for a comment on the video itself, and for an `edit` or `delete`."
-          },
-          "text": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The text that a `create` or `edit` writes. null for a `delete`."
-          },
-          "status": {
-            "$ref": "#/components/schemas/CommentWriteStatus"
-          },
-          "approved_at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "When the channel owner approved the comment write, as an ISO 8601 timestamp. null until then."
-          },
-          "comment": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PostComment"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The comment as YouTube returned it. null unless a `create` or `edit` has `status` `succeeded`. The comment becomes null within 30 days, or when the YouTube connection of the video is deleted."
-          },
-          "error": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PostVariantError"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Why the comment write did not happen. null unless `status` is `failed` or `approval_rejected`. `error.retryable` is always `false`, because Postrun does not send a comment write again. After `failed`, send a new comment request. After `approval_rejected`, change the `text` of the comment write to ask the owner again."
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "description": "When the comment write was requested, as an ISO 8601 timestamp."
-          },
-          "dry_run": {
-            "type": "boolean",
-            "description": "Whether the request was a dry run. If true, nothing was stored, and a new comment write has the placeholder ID `dryrun`."
-          }
-        },
-        "required": [
-          "object",
-          "id",
-          "post_id",
-          "variant_id",
-          "action",
-          "comment_id",
-          "parent_id",
-          "text",
-          "status",
-          "approved_at",
-          "comment",
-          "error",
-          "created_at",
-          "dry_run"
-        ],
-        "additionalProperties": false,
-        "description": "The comment write that the request created or changed, which waits for the channel owner to approve it. On a dry run, the comment write as the request would leave it."
-      },
       "CommentChangeResult": {
         "anyOf": [
           {
-            "$ref": "#/components/schemas/CommentWriteResult"
+            "$ref": "#/components/schemas/PostComment"
           },
           {
-            "$ref": "#/components/schemas/StoredCommentWrite"
+            "$ref": "#/components/schemas/CommentWrite"
           }
         ],
         "description": "A `comment` when the change happened on the platform. A `comment_write` on a YouTube variant, where the change waits for the channel owner to approve it."
@@ -4658,7 +4357,7 @@
             "$ref": "#/components/schemas/DeletedComment"
           },
           {
-            "$ref": "#/components/schemas/StoredCommentWrite"
+            "$ref": "#/components/schemas/CommentWrite"
           }
         ],
         "description": "A deleted `comment` when the platform deleted it. A `comment_write` on a YouTube variant, where the delete waits for the channel owner to approve it."
@@ -4678,19 +4377,14 @@
             "description": "The type of the object, always `comment_write`."
           },
           "deleted": {
-            "type": "boolean",
-            "description": "Whether the comment write was withdrawn. False on a dry run."
-          },
-          "dry_run": {
-            "type": "boolean",
-            "description": "Whether this was a dry run. In a dry run nothing is deleted."
+            "const": true,
+            "description": "Always true: the comment write was withdrawn."
           }
         },
         "required": [
           "id",
           "object",
-          "deleted",
-          "dry_run"
+          "deleted"
         ],
         "description": "The result of a request to withdraw a comment write."
       },
@@ -4748,10 +4442,6 @@
             "type": "string",
             "format": "date-time",
             "description": "When the approval link was created, as an ISO 8601 timestamp."
-          },
-          "dry_run": {
-            "type": "boolean",
-            "description": "Whether this was a dry run. In a dry run nothing is stored."
           }
         },
         "required": [
@@ -4760,8 +4450,7 @@
           "connection_id",
           "url",
           "items",
-          "created_at",
-          "dry_run"
+          "created_at"
         ],
         "description": "A link to a page where a YouTube channel owner approves or rejects video uploads and comment writes before Postrun sends them to YouTube. An approved item goes out at its post’s `schedule_at`, or at once when that time has passed or is null."
       },
@@ -4876,11 +4565,6 @@
           },
           "branding": {
             "$ref": "#/components/schemas/LinkBranding"
-          },
-          "dry_run": {
-            "type": "boolean",
-            "default": false,
-            "description": "If true, checks the items and returns the approval link it would create. Nothing is stored and the link has the placeholder ID `dryrun`."
           }
         },
         "required": [
@@ -8294,7 +7978,7 @@
                 "type": "null"
               }
             ],
-            "description": "The state of each variant of the post after the action. Set when the action created, updated or retried a post, and on a publish Postrun ran outside a request. When the request publishes the post, each variant that goes out now is `publishing` here. Its result is in the later request log whose `action` is `posts.publish`. The results of YouTube variants are removed after 6 days. null for every other action, for a dry run and for a request that failed."
+            "description": "The state of each variant of the post after the action. Set when the action created, updated or retried a post, and on a publish Postrun ran outside a request. When the request publishes the post, each variant that goes out now is `publishing` here. Its result is in the later request log whose `action` is `posts.publish`. The results of YouTube variants are removed after 6 days. null for every other action and for a request that failed."
           },
           "post_id": {
             "anyOf": [
@@ -8696,7 +8380,7 @@
                 "type": "null"
               }
             ],
-            "description": "The state of each variant of the post after the action. Set when the action created, updated or retried a post, and on a publish Postrun ran outside a request. When the request publishes the post, each variant that goes out now is `publishing` here. Its result is in the later request log whose `action` is `posts.publish`. The results of YouTube variants are removed after 6 days. null for every other action, for a dry run and for a request that failed."
+            "description": "The state of each variant of the post after the action. Set when the action created, updated or retried a post, and on a publish Postrun ran outside a request. When the request publishes the post, each variant that goes out now is `publishing` here. Its result is in the later request log whose `action` is `posts.publish`. The results of YouTube variants are removed after 6 days. null for every other action and for a request that failed."
           },
           "post_id": {
             "anyOf": [
@@ -9378,11 +9062,6 @@
             "type": "string",
             "description": "A note for your own use. Postrun never publishes it."
           },
-          "dry_run": {
-            "type": "boolean",
-            "default": false,
-            "description": "If true, checks the post and returns it as it would be created, without saving or publishing it. Unless `publish` is `draft`, a dry run also checks that the post is ready to publish."
-          },
           "variants": {
             "type": "array",
             "minItems": 1,
@@ -9461,11 +9140,6 @@
               }
             ],
             "description": "A note for your own use. Postrun never publishes it. Send null to clear it."
-          },
-          "dry_run": {
-            "type": "boolean",
-            "default": false,
-            "description": "If true, checks the update and returns the post as the update would leave it, without saving or publishing it."
           },
           "variants": {
             "type": "array",
@@ -37434,7 +37108,7 @@
       "post": {
         "operationId": "posts.create",
         "summary": "Create a post",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile and grants `posts:write`. With `posts:write` alone, the token saves the post as a draft. To publish or schedule the post, the token also needs `posts:publish`. A dry run needs only `posts:write`.\n\nCreates a post and its variants. `publish` decides whether the post publishes now, publishes at `schedule_at`, or is saved as a draft.\n\nEach variant’s connection and media assets must belong to the post’s profile, drafts included. When `publish` is `now` or `schedule`, Postrun also checks that the post is ready to publish. The `not_publishable` error lists each problem in `errors`. A draft is saved even when it is not ready.\n\nA media asset that is still processing is not a problem. At the time to publish, its variant waits as `waiting_for_media` until the media asset is `ready`.\n\nA `schedule_at` less than 1 minute or more than 2 years away is one of those problems. When it is the only one, the error is `schedule_in_past` or `schedule_too_far`.\n\nWhen the request publishes the post, the response does not wait for the platforms. Each variant that goes out now is `publishing` in the response. For its result, follow the `post.*` events or retrieve the post.\n\nTo retry a `failed` or `unconfirmed` variant, update its post with `PATCH /v1/posts/{id}`. A new post can publish the same content twice.\n\nA YouTube variant waits as `approval_required` until the channel owner approves it. To ask the owner, list the waiting items with `GET /v1/approval-items`, create a link with `POST /v1/approval-links`, and give its `url` to the channel owner.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile and grants `posts:write`. With `posts:write` alone, the token saves the post as a draft. To publish or schedule the post, the token also needs `posts:publish`.\n\nCreates a post and its variants. `publish` decides whether the post publishes now, publishes at `schedule_at`, or is saved as a draft.\n\nEach variant’s connection and media assets must belong to the post’s profile, drafts included. When `publish` is `now` or `schedule`, Postrun also checks that the post is ready to publish. The `not_publishable` error lists each problem in `errors`. A draft is saved even when it is not ready.\n\nA media asset that is still processing is not a problem. At the time to publish, its variant waits as `waiting_for_media` until the media asset is `ready`.\n\nA `schedule_at` less than 1 minute or more than 2 years away is one of those problems. When it is the only one, the error is `schedule_in_past` or `schedule_too_far`.\n\nWhen the request publishes the post, the response does not wait for the platforms. Each variant that goes out now is `publishing` in the response. For its result, follow the `post.*` events or retrieve the post.\n\nTo retry a `failed` or `unconfirmed` variant, update its post with `PATCH /v1/posts/{id}`. A new post can publish the same content twice.\n\nA YouTube variant waits as `approval_required` until the channel owner approves it. To ask the owner, list the waiting items with `GET /v1/approval-items`, create a link with `POST /v1/approval-links`, and give its `url` to the channel owner.",
         "tags": [
           "Posts"
         ],
@@ -37454,7 +37128,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PostWriteResult"
+                  "$ref": "#/components/schemas/Post"
                 },
                 "examples": {
                   "example": {
@@ -37816,8 +37490,7 @@
                         }
                       ],
                       "created_at": "2026-06-16T14:32:08Z",
-                      "updated_at": "2026-06-16T14:32:08Z",
-                      "dry_run": false
+                      "updated_at": "2026-06-16T14:32:08Z"
                     }
                   }
                 }
@@ -40870,7 +40543,7 @@
       "patch": {
         "operationId": "posts.update",
         "summary": "Update a post",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:write`. With `posts:write` alone, the token changes only a post whose variants are all `draft`. Whatever changes what goes live also needs `posts:publish`: publishing or scheduling the post, and changing the variants or `publish_strategy` of a post that is not a draft. Moving a post back to a draft, and a dry run, need only `posts:write`.\n\nUpdates a post. Send only the fields to change, and at least one field besides `dry_run`. A field you omit keeps its value.\n\n`variants` lists only the variants to change or to add. A variant you leave out stays as it is. A variant that is `publishing` or `published` cannot change here. To change a published post on its platform, use `PATCH /v1/variants/{id}`.\n\n`publish` moves every variant that has not been published. Once a variant is `publishing`, `published` or `unconfirmed`, the post takes no new variant and no new `schedule_at`, and it cannot go back to a draft.\n\nTo retry a `failed` variant, send `publish` in its entry, with or without changes. An `unconfirmed` variant also needs `confirm_not_live`, because its post may already be live.\n\nPostrun checks that the post is ready when the update publishes or schedules it, and checks each variant you change in a post that is not a draft. The `not_publishable` error lists each problem in `errors`. A media asset that is still processing is not a problem: its variant waits as `waiting_for_media`.\n\nThe owner of a YouTube channel is asked to approve a video again only when you change its `connection_id`, `media`, `body`, or its `title`, `privacy_status` or `first_comment` setting.\n\nThe update is saved in full or not at all. If the post changed after your request read it, nothing is saved. Retrieve the post and send the update again.\n\nWhen the request publishes the post, the response does not wait for the platforms. Each variant that goes out now is `publishing` in the response. For its result, follow the `post.*` events or retrieve the post.\n\nA YouTube variant waits as `approval_required` until the channel owner approves it. To ask the owner, list the waiting items with `GET /v1/approval-items`, create a link with `POST /v1/approval-links`, and give its `url` to the channel owner.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the post and grants `posts:write`. With `posts:write` alone, the token changes only a post whose variants are all `draft`. Whatever changes what goes live also needs `posts:publish`: publishing or scheduling the post, and changing the variants or `publish_strategy` of a post that is not a draft. Moving a post back to a draft needs only `posts:write`.\n\nUpdates a post. Send only the fields to change, and at least one. A field you omit keeps its value.\n\n`variants` lists only the variants to change or to add. A variant you leave out stays as it is. A variant that is `publishing` or `published` cannot change here. To change a published post on its platform, use `PATCH /v1/variants/{id}`.\n\n`publish` moves every variant that has not been published. Once a variant is `publishing`, `published` or `unconfirmed`, the post takes no new variant and no new `schedule_at`, and it cannot go back to a draft.\n\nTo retry a `failed` variant, send `publish` in its entry, with or without changes. An `unconfirmed` variant also needs `confirm_not_live`, because its post may already be live.\n\nPostrun checks that the post is ready when the update publishes or schedules it, and checks each variant you change in a post that is not a draft. The `not_publishable` error lists each problem in `errors`. A media asset that is still processing is not a problem: its variant waits as `waiting_for_media`.\n\nThe owner of a YouTube channel is asked to approve a video again only when you change its `connection_id`, `media`, `body`, or its `title`, `privacy_status` or `first_comment` setting.\n\nThe update is saved in full or not at all. If the post changed after your request read it, nothing is saved. Retrieve the post and send the update again.\n\nWhen the request publishes the post, the response does not wait for the platforms. Each variant that goes out now is `publishing` in the response. For its result, follow the `post.*` events or retrieve the post.\n\nA YouTube variant waits as `approval_required` until the channel owner approves it. To ask the owner, list the waiting items with `GET /v1/approval-items`, create a link with `POST /v1/approval-links`, and give its `url` to the channel owner.",
         "tags": [
           "Posts"
         ],
@@ -40904,7 +40577,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PostWriteResult"
+                  "$ref": "#/components/schemas/Post"
                 },
                 "examples": {
                   "example": {
@@ -41266,8 +40939,7 @@
                         }
                       ],
                       "created_at": "2026-06-16T14:32:08Z",
-                      "updated_at": "2026-06-16T14:32:08Z",
-                      "dry_run": false
+                      "updated_at": "2026-06-16T14:32:08Z"
                     }
                   }
                 }
@@ -42784,7 +42456,7 @@
       "post": {
         "operationId": "posts.validate",
         "summary": "Validate a post",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile and grants `posts:read`.\n\nChecks whether a post is ready to publish, without creating it. The checks are the ones `POST /v1/posts` runs with the same `publish` and `schedule_at`, in the same order. Nothing is saved.\n\nYou can send the body of a `POST /v1/posts` request unchanged. `publish_strategy`, `metadata`, `tags`, `notes` and `dry_run` are checked as `POST /v1/posts` checks them, then ignored. Any other field the endpoint does not know is refused with `unknown_field`.\n\nThe response lists each problem in `issues`. An entry has the same fields as an entry in the `errors` of a `not_publishable` error, so one handler reads both. An `external_id` that another post in the profile has is listed too, as `external_id_taken`. `variants` reports how much of each platform limit every variant uses, for a composer to show.\n\nThe request fails, instead of returning `issues`, when a variant’s connection or media asset is not in the profile, when its connection is on another platform, or when two variants use the same connection.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile and grants `posts:read`.\n\nChecks whether a post is ready to publish, without creating it. The checks are the ones `POST /v1/posts` runs with the same `publish` and `schedule_at`, in the same order. Nothing is saved.\n\nYou can send the body of a `POST /v1/posts` request unchanged. `publish_strategy`, `metadata`, `tags` and `notes` are checked as `POST /v1/posts` checks them, then ignored. Any other field the endpoint does not know is refused with `unknown_field`.\n\nThe response lists each problem in `issues`. An entry has the same fields as an entry in the `errors` of a `not_publishable` error, so one handler reads both. An `external_id` that another post in the profile has is listed too, as `external_id_taken`. `variants` reports how much of each platform limit every variant uses, for a composer to show.\n\nThe request fails, instead of returning `issues`, when a variant’s connection or media asset is not in the profile, when its connection is on another platform, or when two variants use the same connection.",
         "tags": [
           "Posts"
         ],
@@ -42856,11 +42528,6 @@
                   },
                   "notes": {
                     "type": "string",
-                    "description": "Accepted so that a `POST /v1/posts` body can be sent unchanged, checked as `POST /v1/posts` checks it, and then ignored."
-                  },
-                  "dry_run": {
-                    "type": "boolean",
-                    "default": false,
                     "description": "Accepted so that a `POST /v1/posts` body can be sent unchanged, checked as `POST /v1/posts` checks it, and then ignored."
                   },
                   "variants": {
@@ -44399,31 +44066,13 @@
             "$ref": "#/components/parameters/IdempotencyKey"
           }
         ],
-        "requestBody": {
-          "required": false,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "dry_run": {
-                    "type": "boolean",
-                    "default": false,
-                    "description": "If true, checks that the variant can be unpublished and returns the post as unpublishing would leave it. Nothing is deleted from the platform, nothing is saved, and no event is sent."
-                  }
-                },
-                "additionalProperties": false
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
             "description": "Successful response.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PostWriteResult"
+                  "$ref": "#/components/schemas/Post"
                 },
                 "examples": {
                   "example": {
@@ -44785,8 +44434,7 @@
                         }
                       ],
                       "created_at": "2026-06-16T14:32:08Z",
-                      "updated_at": "2026-06-16T14:32:08Z",
-                      "dry_run": false
+                      "updated_at": "2026-06-16T14:32:08Z"
                     }
                   }
                 }
@@ -45617,7 +45265,7 @@
           {
             "lang": "javascript",
             "label": "@postrun/js",
-            "source": "import { createPostrunClient, variantsUnpublish } from '@postrun/js';\n\nconst client = createPostrunClient({ getToken });\n\nconst { data } = await variantsUnpublish({\n  client,\n  path: { id: '…' },\n  body: { /* … */ },\n});"
+            "source": "import { createPostrunClient, variantsUnpublish } from '@postrun/js';\n\nconst client = createPostrunClient({ getToken });\n\nconst { data } = await variantsUnpublish({\n  client,\n  path: { id: '…' },\n});"
           }
         ]
       }
@@ -45750,11 +45398,6 @@
                     },
                     "additionalProperties": false,
                     "description": "The YouTube settings to change. A setting you omit keeps its current value. `notify_subscribers`, `first_comment`, `playlist_ids` and `captions` cannot change. On a Facebook Page variant no setting can change, so omit `settings` and send `body`."
-                  },
-                  "dry_run": {
-                    "type": "boolean",
-                    "default": false,
-                    "description": "If true, checks the edit and returns the post as the edit would leave it. Nothing changes on the platform and nothing is saved."
                   }
                 },
                 "additionalProperties": false
@@ -45768,7 +45411,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PostWriteResult"
+                  "$ref": "#/components/schemas/Post"
                 },
                 "examples": {
                   "example": {
@@ -46130,8 +45773,7 @@
                         }
                       ],
                       "created_at": "2026-06-16T14:32:08Z",
-                      "updated_at": "2026-06-16T14:32:08Z",
-                      "dry_run": false
+                      "updated_at": "2026-06-16T14:32:08Z"
                     }
                   }
                 }
@@ -46982,7 +46624,7 @@
       "delete": {
         "operationId": "variants.delete",
         "summary": "Delete a variant",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the variant and grants `posts:write`. With `posts:write` alone, the token changes only a post whose variants are all `draft`. Whatever changes what goes live also needs `posts:publish`: publishing or scheduling the post, and changing the variants or `publish_strategy` of a post that is not a draft. Moving a post back to a draft, and a dry run, need only `posts:write`.\n\nDeletes one variant of a post. The rest of the post stays as it is. A variant that is `publishing`, `published` or `unconfirmed` cannot be deleted, because its post is or may be live. To delete a published post from its platform, use `POST /v1/variants/{id}/unpublish`.\n\nA draft can lose its last variant, and stays as an empty draft. The last variant of any other post cannot be deleted. Delete the post with `DELETE /v1/posts/{id}`, or first move it back to a draft.\n\nA variant that was `held` for a YouTube video you delete goes out at the post’s `schedule_at`, or at once when that time has passed or is null. When every variant left has finished publishing, Postrun sends `post.completed`.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the variant and grants `posts:write`. With `posts:write` alone, the token changes only a post whose variants are all `draft`. Whatever changes what goes live also needs `posts:publish`: publishing or scheduling the post, and changing the variants or `publish_strategy` of a post that is not a draft. Moving a post back to a draft needs only `posts:write`.\n\nDeletes one variant of a post. The rest of the post stays as it is. A variant that is `publishing`, `published` or `unconfirmed` cannot be deleted, because its post is or may be live. To delete a published post from its platform, use `POST /v1/variants/{id}/unpublish`.\n\nA draft can lose its last variant, and stays as an empty draft. The last variant of any other post cannot be deleted. Delete the post with `DELETE /v1/posts/{id}`, or first move it back to a draft.\n\nA variant that was `held` for a YouTube video you delete goes out at the post’s `schedule_at`, or at once when that time has passed or is null. When every variant left has finished publishing, Postrun sends `post.completed`.",
         "tags": [
           "Posts"
         ],
@@ -46995,17 +46637,6 @@
               "type": "string",
               "description": "The ID of the variant to delete."
             }
-          },
-          {
-            "name": "dry_run",
-            "in": "query",
-            "schema": {
-              "type": "boolean",
-              "default": false,
-              "description": "If true, checks that the variant can be deleted. Nothing is deleted and no event is sent."
-            },
-            "allowEmptyValue": true,
-            "allowReserved": true
           },
           {
             "$ref": "#/components/parameters/IdempotencyKey"
@@ -47031,19 +46662,14 @@
                       "description": "The type of the object, always `post_variant`."
                     },
                     "deleted": {
-                      "type": "boolean",
-                      "description": "Whether the variant was deleted. False on a dry run."
-                    },
-                    "dry_run": {
-                      "type": "boolean",
-                      "description": "Whether this was a dry run. In a dry run nothing is deleted."
+                      "const": true,
+                      "description": "Always true: the variant was deleted."
                     }
                   },
                   "required": [
                     "id",
                     "object",
-                    "deleted",
-                    "dry_run"
+                    "deleted"
                   ]
                 },
                 "examples": {
@@ -47051,8 +46677,7 @@
                     "value": {
                       "id": "pv_01h455vb4pex5vsknk084sn02q",
                       "object": "post_variant",
-                      "deleted": false,
-                      "dry_run": false
+                      "deleted": true
                     }
                   }
                 }
@@ -47697,7 +47322,7 @@
           {
             "lang": "javascript",
             "label": "@postrun/js",
-            "source": "import { createPostrunClient, variantsDelete } from '@postrun/js';\n\nconst client = createPostrunClient({ getToken });\n\nconst { data } = await variantsDelete({\n  client,\n  path: { id: '…' },\n  query: { /* filters */ },\n});"
+            "source": "import { createPostrunClient, variantsDelete } from '@postrun/js';\n\nconst client = createPostrunClient({ getToken });\n\nconst { data } = await variantsDelete({\n  client,\n  path: { id: '…' },\n});"
           }
         ]
       }
@@ -48663,11 +48288,6 @@
                     "type": "string",
                     "pattern": "^[A-Za-z0-9_.-]+$",
                     "description": "The ID of the comment to reply to. Omit `parent_id` to comment on the post itself. Instagram and YouTube add a reply to a reply under the first comment of the thread."
-                  },
-                  "dry_run": {
-                    "type": "boolean",
-                    "default": false,
-                    "description": "If true, checks the request and returns the comment it would create. Nothing is sent to your user’s audience. Without `parent_id`, the dry run does not check that the post is still on the platform."
                   }
                 },
                 "required": [
@@ -48704,8 +48324,7 @@
                       "supported_actions": [
                         "reply"
                       ],
-                      "created_at": "2026-06-16T14:32:08Z",
-                      "dry_run": false
+                      "created_at": "2026-06-16T14:32:08Z"
                     }
                   }
                 }
@@ -49614,11 +49233,6 @@
                   "hidden": {
                     "type": "boolean",
                     "description": "If true, hides the comment from the public. If false, shows it again. A comment whose `supported_actions` does not have `hide` cannot be hidden, but it can be shown again. YouTube comments cannot be hidden."
-                  },
-                  "dry_run": {
-                    "type": "boolean",
-                    "default": false,
-                    "description": "If true, checks the change and returns the comment as the change would leave it. Nothing changes on the platform."
                   }
                 },
                 "additionalProperties": false
@@ -49652,8 +49266,7 @@
                       "supported_actions": [
                         "reply"
                       ],
-                      "created_at": "2026-06-16T14:32:08Z",
-                      "dry_run": false
+                      "created_at": "2026-06-16T14:32:08Z"
                     }
                   }
                 }
@@ -50529,17 +50142,6 @@
             }
           },
           {
-            "name": "dry_run",
-            "in": "query",
-            "schema": {
-              "type": "boolean",
-              "default": false,
-              "description": "If true, checks that the comment can be deleted, and deletes nothing."
-            },
-            "allowEmptyValue": true,
-            "allowReserved": true
-          },
-          {
             "$ref": "#/components/parameters/IdempotencyKey"
           }
         ],
@@ -50556,8 +50158,7 @@
                     "value": {
                       "object": "comment",
                       "id": "122104567890123456_1234567890123456",
-                      "deleted": false,
-                      "dry_run": false
+                      "deleted": true
                     }
                   }
                 }
@@ -51401,7 +51002,7 @@
           {
             "lang": "javascript",
             "label": "@postrun/js",
-            "source": "import { createPostrunClient, variantsDeleteComment } from '@postrun/js';\n\nconst client = createPostrunClient({ getToken });\n\nconst { data } = await variantsDeleteComment({\n  client,\n  path: { id: '…', comment_id: '…' },\n  query: { /* filters */ },\n});"
+            "source": "import { createPostrunClient, variantsDeleteComment } from '@postrun/js';\n\nconst client = createPostrunClient({ getToken });\n\nconst { data } = await variantsDeleteComment({\n  client,\n  path: { id: '…', comment_id: '…' },\n});"
           }
         ]
       }
@@ -52946,11 +52547,6 @@
                     "type": "string",
                     "minLength": 1,
                     "description": "The new text for the channel owner to approve."
-                  },
-                  "dry_run": {
-                    "type": "boolean",
-                    "default": false,
-                    "description": "If true, checks the change and returns the comment write as the change would leave it. Nothing is stored, and the channel owner is not asked."
                   }
                 },
                 "required": [
@@ -52967,7 +52563,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StoredCommentWrite"
+                  "$ref": "#/components/schemas/CommentWrite"
                 },
                 "examples": {
                   "example": {
@@ -52984,8 +52580,7 @@
                       "approved_at": null,
                       "comment": null,
                       "error": null,
-                      "created_at": "2026-12-27T10:00:00.000Z",
-                      "dry_run": false
+                      "created_at": "2026-12-27T10:00:00.000Z"
                     }
                   }
                 }
@@ -53780,17 +53375,6 @@
             }
           },
           {
-            "name": "dry_run",
-            "in": "query",
-            "schema": {
-              "type": "boolean",
-              "default": false,
-              "description": "If true, checks that the comment write can be withdrawn. Nothing is deleted."
-            },
-            "allowEmptyValue": true,
-            "allowReserved": true
-          },
-          {
             "$ref": "#/components/parameters/IdempotencyKey"
           }
         ],
@@ -53807,8 +53391,7 @@
                     "value": {
                       "id": "cw_01h455vb4pex5vsknk084sn02q",
                       "object": "comment_write",
-                      "deleted": true,
-                      "dry_run": false
+                      "deleted": true
                     }
                   }
                 }
@@ -54453,7 +54036,7 @@
           {
             "lang": "javascript",
             "label": "@postrun/js",
-            "source": "import { createPostrunClient, variantsWithdrawCommentWrite } from '@postrun/js';\n\nconst client = createPostrunClient({ getToken });\n\nconst { data } = await variantsWithdrawCommentWrite({\n  client,\n  path: { id: '…', write_id: '…' },\n  query: { /* filters */ },\n});"
+            "source": "import { createPostrunClient, variantsWithdrawCommentWrite } from '@postrun/js';\n\nconst client = createPostrunClient({ getToken });\n\nconst { data } = await variantsWithdrawCommentWrite({\n  client,\n  path: { id: '…', write_id: '…' },\n});"
           }
         ]
       }
@@ -54505,8 +54088,7 @@
                           "created_at": "2026-12-27T10:00:00.000Z"
                         }
                       ],
-                      "created_at": "2026-12-27T10:00:00.000Z",
-                      "dry_run": false
+                      "created_at": "2026-12-27T10:00:00.000Z"
                     }
                   }
                 }
