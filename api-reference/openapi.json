@@ -4205,7 +4205,7 @@
           "failed"
         ],
         "type": "string",
-        "description": "Where a YouTube comment write is. `approval_required`: it waits for the channel owner to approve it. `approval_rejected`: the channel owner rejected it, and nothing changed on YouTube. Changing its `text` with `PATCH /v1/variants/{id}/comment-writes/{write_id}` asks the owner again. `sending`: the owner approved it and Postrun is sending it to YouTube. `succeeded`: YouTube made the change. `failed`: YouTube did not confirm the change, or the video’s YouTube connection was deleted while the write waited for the owner, and `error` says why."
+        "description": "Where a YouTube comment write is. `approval_required`: it waits for the channel owner to approve it. `approval_rejected`: the channel owner rejected it, and nothing changed on YouTube. The owner can still approve it on any approval link that has it. Putting it in a new approval link, or changing its `text` with `PATCH /v1/variants/{id}/comment-writes/{write_id}`, asks the owner again and makes it `approval_required`. `sending`: the owner approved it and Postrun is sending it to YouTube. `succeeded`: YouTube made the change. `failed`: YouTube did not confirm the change, or the video’s YouTube connection was deleted while the write waited for the owner, and `error` says why."
       },
       "CommentWriteAction": {
         "enum": [
@@ -4315,7 +4315,7 @@
                 "type": "null"
               }
             ],
-            "description": "Why the comment write did not happen. null unless `status` is `failed` or `approval_rejected`. `error.retryable` is always `false`, because Postrun does not send a comment write again. After `failed`, send a new comment request. After `approval_rejected`, change the `text` of the comment write to ask the owner again."
+            "description": "Why the comment write did not happen. null unless `status` is `failed` or `approval_rejected`. `error.retryable` is always `false`, because Postrun does not send a comment write again. After `failed`, send a new comment request."
           },
           "created_at": {
             "type": "string",
@@ -4404,7 +4404,7 @@
           "failed"
         ],
         "type": "string",
-        "description": "The `status` of the item. `approval_required`: the item waits for the channel owner. `approval_rejected`: the owner rejected the video. Putting it in a new approval link asks the owner again and makes it `approval_required`. `failed`: the video cannot publish, and `error` says why. Only the response of `POST /v1/approval-links` has it, for a rejected video whose file or connection cannot be used any more."
+        "description": "The `status` of the item. `approval_required`: the item waits for the channel owner. `approval_rejected`: the owner rejected the item, and can still approve it on any approval link that has it. Putting it in a new approval link asks the owner again and makes it `approval_required`. `failed`: the video cannot publish, and `error` says why. Only the response of `POST /v1/approval-links` has it, for a rejected video whose file or connection cannot be used any more."
       },
       "ApprovalLink": {
         "type": "object",
@@ -4524,7 +4524,7 @@
                 "type": "null"
               }
             ],
-            "description": "Why the video is `approval_rejected` or `failed`. A video that the channel owner rejected has the `code` `approval_rejected`. To ask the owner again, change the video if needed and put it in a new approval link. null for an item that waits for the owner."
+            "description": "Why the item is `approval_rejected` or `failed`. An item that the channel owner rejected has the `code` `approval_rejected`. To ask the owner again, change the item if needed and put it in a new approval link. null for an item that waits for the owner."
           },
           "created_at": {
             "type": "string",
@@ -4556,7 +4556,7 @@
             "items": {
               "type": "string"
             },
-            "description": "The IDs of the items for the channel owner to answer, from 1 to 50. Each is a YouTube variant with `status` `approval_required` or `approval_rejected`, or a comment write with `status` `approval_required`. A `draft` cannot be approved: publish or schedule its post first, and the video then waits as `approval_required`. Send each item once. All items must be on the same YouTube connection, because one owner signs in for one channel. A rejected video in a new link becomes `approval_required` again."
+            "description": "The IDs of the items for the channel owner to answer, from 1 to 50. Each is a YouTube variant or a comment write with `status` `approval_required` or `approval_rejected`. A `draft` cannot be approved: publish or schedule its post first, and the video then waits as `approval_required`. Send each item once. All items must be on the same YouTube connection, because one owner signs in for one channel. A rejected item in a new link becomes `approval_required` again."
           },
           "locale": {
             "type": "string",
@@ -7888,7 +7888,7 @@
                             "unconfirmed"
                           ],
                           "type": "string",
-                          "description": "The status of the variant. `draft`: saved, not scheduled. `scheduled`: waiting to publish at `schedule_at`. `held`: waiting until the channel owner approves the YouTube video in the same post. `waiting_for_media`: due to publish, and waiting for a media asset to become `ready`. It publishes once all its media assets are `ready`, and becomes `failed` after 1 hour. `approval_required`: a YouTube video waiting for the channel owner to approve it. It publishes once approved. To ask the owner, list the waiting items with `GET /v1/approval-items`, create a link with `POST /v1/approval-links`, and give its `url` to the channel owner. `approval_rejected`: the channel owner rejected the YouTube video. Putting it in a new approval link asks the owner again and makes it `approval_required`. `publishing`: Postrun is publishing it now. `published`: on its platform. `failed`: not published, and `error` says why. A variant becomes `failed` before `schedule_at` when one of its media assets becomes `ready` and the variant then breaks a rule of its platform, or when a media asset cannot be used on its platform. `unconfirmed`: Postrun sent it, and the platform did not confirm it, so it may be on the platform."
+                          "description": "The status of the variant. `draft`: saved, not scheduled. `scheduled`: waiting to publish at `schedule_at`. `held`: waiting until the channel owner approves the YouTube video in the same post. `waiting_for_media`: due to publish, and waiting for a media asset to become `ready`. It publishes once all its media assets are `ready`, and becomes `failed` after 1 hour. `approval_required`: a YouTube video waiting for the channel owner to approve it. It publishes once approved. To ask the owner, list the waiting items with `GET /v1/approval-items`, create a link with `POST /v1/approval-links`, and give its `url` to the channel owner. `approval_rejected`: the channel owner rejected the YouTube video, and can still approve it on any approval link that has it. Putting it in a new approval link asks the owner again and makes it `approval_required`. `publishing`: Postrun is publishing it now. `published`: on its platform. `failed`: not published, and `error` says why. A variant becomes `failed` before `schedule_at` when one of its media assets becomes `ready` and the variant then breaks a rule of its platform, or when a media asset cannot be used on its platform. `unconfirmed`: Postrun sent it, and the platform did not confirm it, so it may be on the platform."
                         },
                         "platform_post_id": {
                           "anyOf": [
@@ -8290,7 +8290,7 @@
                             "unconfirmed"
                           ],
                           "type": "string",
-                          "description": "The status of the variant. `draft`: saved, not scheduled. `scheduled`: waiting to publish at `schedule_at`. `held`: waiting until the channel owner approves the YouTube video in the same post. `waiting_for_media`: due to publish, and waiting for a media asset to become `ready`. It publishes once all its media assets are `ready`, and becomes `failed` after 1 hour. `approval_required`: a YouTube video waiting for the channel owner to approve it. It publishes once approved. To ask the owner, list the waiting items with `GET /v1/approval-items`, create a link with `POST /v1/approval-links`, and give its `url` to the channel owner. `approval_rejected`: the channel owner rejected the YouTube video. Putting it in a new approval link asks the owner again and makes it `approval_required`. `publishing`: Postrun is publishing it now. `published`: on its platform. `failed`: not published, and `error` says why. A variant becomes `failed` before `schedule_at` when one of its media assets becomes `ready` and the variant then breaks a rule of its platform, or when a media asset cannot be used on its platform. `unconfirmed`: Postrun sent it, and the platform did not confirm it, so it may be on the platform."
+                          "description": "The status of the variant. `draft`: saved, not scheduled. `scheduled`: waiting to publish at `schedule_at`. `held`: waiting until the channel owner approves the YouTube video in the same post. `waiting_for_media`: due to publish, and waiting for a media asset to become `ready`. It publishes once all its media assets are `ready`, and becomes `failed` after 1 hour. `approval_required`: a YouTube video waiting for the channel owner to approve it. It publishes once approved. To ask the owner, list the waiting items with `GET /v1/approval-items`, create a link with `POST /v1/approval-links`, and give its `url` to the channel owner. `approval_rejected`: the channel owner rejected the YouTube video, and can still approve it on any approval link that has it. Putting it in a new approval link asks the owner again and makes it `approval_required`. `publishing`: Postrun is publishing it now. `published`: on its platform. `failed`: not published, and `error` says why. A variant becomes `failed` before `schedule_at` when one of its media assets becomes `ready` and the variant then breaks a rule of its platform, or when a media asset cannot be used on its platform. `unconfirmed`: Postrun sent it, and the platform did not confirm it, so it may be on the platform."
                         },
                         "platform_post_id": {
                           "anyOf": [
@@ -8602,7 +8602,7 @@
           "unconfirmed"
         ],
         "type": "string",
-        "description": "The status of the variant. `draft`: saved, not scheduled. `scheduled`: waiting to publish at `schedule_at`. `held`: waiting until the channel owner approves the YouTube video in the same post. `waiting_for_media`: due to publish, and waiting for a media asset to become `ready`. It publishes once all its media assets are `ready`, and becomes `failed` after 1 hour. `approval_required`: a YouTube video waiting for the channel owner to approve it. It publishes once approved. To ask the owner, list the waiting items with `GET /v1/approval-items`, create a link with `POST /v1/approval-links`, and give its `url` to the channel owner. `approval_rejected`: the channel owner rejected the YouTube video. Putting it in a new approval link asks the owner again and makes it `approval_required`. `publishing`: Postrun is publishing it now. `published`: on its platform. `failed`: not published, and `error` says why. A variant becomes `failed` before `schedule_at` when one of its media assets becomes `ready` and the variant then breaks a rule of its platform, or when a media asset cannot be used on its platform. `unconfirmed`: Postrun sent it, and the platform did not confirm it, so it may be on the platform."
+        "description": "The status of the variant. `draft`: saved, not scheduled. `scheduled`: waiting to publish at `schedule_at`. `held`: waiting until the channel owner approves the YouTube video in the same post. `waiting_for_media`: due to publish, and waiting for a media asset to become `ready`. It publishes once all its media assets are `ready`, and becomes `failed` after 1 hour. `approval_required`: a YouTube video waiting for the channel owner to approve it. It publishes once approved. To ask the owner, list the waiting items with `GET /v1/approval-items`, create a link with `POST /v1/approval-links`, and give its `url` to the channel owner. `approval_rejected`: the channel owner rejected the YouTube video, and can still approve it on any approval link that has it. Putting it in a new approval link asks the owner again and makes it `approval_required`. `publishing`: Postrun is publishing it now. `published`: on its platform. `failed`: not published, and `error` says why. A variant becomes `failed` before `schedule_at` when one of its media assets becomes `ready` and the variant then breaks a rule of its platform, or when a media asset cannot be used on its platform. `unconfirmed`: Postrun sent it, and the platform did not confirm it, so it may be on the platform."
       },
       "PostVariantAction": {
         "enum": [
@@ -52510,7 +52510,7 @@
       "patch": {
         "operationId": "variants.updateCommentWrite",
         "summary": "Change a rejected comment write",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the variant and grants `posts:publish`.\n\nChanges the `text` of a comment write that the channel owner rejected, and asks the owner again. Its `status` becomes `approval_required`, and `error` becomes null. To ask again without a change, send the same `text`. Nothing changes on YouTube until the owner approves.\n\nThe owner answers on the same page as before: every approval link that has the comment write shows the new text.\n\nA comment write whose `status` is not `approval_rejected`, or whose `action` is `delete`, returns `conflict`. When the `action` is `create` and the YouTube video is private, the request returns `youtube_video_private`.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the variant and grants `posts:publish`.\n\nChanges the `text` of a comment write that the channel owner rejected, and asks the owner again. Its `status` becomes `approval_required`, and `error` becomes null. Nothing changes on YouTube until the owner approves.\n\nThe owner answers on the same page as before: every approval link that has the comment write shows the new text.\n\nA comment write whose `status` is not `approval_rejected`, or whose `action` is `delete`, returns `conflict`. When the `action` is `create` and the YouTube video is private, the request returns `youtube_video_private`.",
         "tags": [
           "Comments"
         ],
@@ -54046,7 +54046,7 @@
       "post": {
         "operationId": "approvalLinks.create",
         "summary": "Create an approval link",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that grants `posts:publish`. A token gets results only from the profiles it covers.\n\nCreates a link to a hosted page where a YouTube channel owner approves or rejects video uploads and comment writes. YouTube requires the owner’s approval before each one happens. Give `url` to the owner. They sign in with Google as the channel, then approve or reject the items.\n\nThe owner answers only what is about to go out. An approved video publishes, or goes `scheduled` until the `schedule_at` of its post. An approved comment write is sent to YouTube. A `draft` cannot be in a link: publish or schedule its post first.\n\nTo ask again about a rejected video, change it if needed and put it in a new link. It becomes `approval_required` again, and the owner can answer it once more. To ask again about a rejected comment write, change its `text` with `PATCH /v1/variants/{id}/comment-writes/{write_id}`. It needs no new link.\n\nFind the items with `GET /v1/approval-items`. One link holds the items of one YouTube connection. An item can be in several links, and the first answer counts. The link does not expire.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that grants `posts:publish`. A token gets results only from the profiles it covers.\n\nCreates a link to a hosted page where a YouTube channel owner approves or rejects video uploads and comment writes. YouTube requires the owner’s approval before each one happens. Give `url` to the owner. They sign in with Google as the channel, then approve or reject the items.\n\nThe owner answers only what is about to go out. An approved video publishes, or goes `scheduled` until the `schedule_at` of its post. An approved comment write is sent to YouTube. A `draft` cannot be in a link: publish or schedule its post first.\n\nThe owner can still approve a rejected item on any link that has it, without a change from you. To ask again yourself, change the item if needed and put it in a new link. It becomes `approval_required` again.\n\nFind the items with `GET /v1/approval-items`. One link holds the items of one YouTube connection. An item can be in several links. After the owner approves it, an answer on any link changes nothing, unless the item becomes `approval_required` again. The link does not expire.",
         "tags": [
           "Approval links"
         ],
@@ -54814,7 +54814,7 @@
               "default": [
                 "approval_required"
               ],
-              "description": "Returns only the items whose `status` is one of these values, `approval_required` when you send none. `approval_rejected` lists the videos the owner rejected. A rejected video put in a new approval link is `approval_required` again. Repeat the parameter to send both, for example `?status=approval_required&status=approval_rejected`."
+              "description": "Returns only the items whose `status` is one of these values, `approval_required` when you send none. `approval_rejected` lists the items the owner rejected. A rejected item put in a new approval link is `approval_required` again. Repeat the parameter to send both, for example `?status=approval_required&status=approval_rejected`."
             },
             "style": "form",
             "explode": true,

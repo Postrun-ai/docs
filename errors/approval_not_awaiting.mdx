@@ -7,7 +7,7 @@ The item does not wait for the channel owner.
 
 ## When it happens
 
-An item in `item_ids` of `POST /v1/approval-links` is a YouTube video whose `status` is not `approval_required` or `approval_rejected`, or a comment write whose `status` is not `approval_required`. A `draft` is refused this way too: the channel owner approves only a video that is about to go out. It appears in the `errors` of a `validation_failed` error, with `field` `item_ids.<index>`. Nothing is created.
+An item in `item_ids` of `POST /v1/approval-links` is a YouTube video or a comment write whose `status` is not `approval_required` or `approval_rejected`. A `draft` is refused this way too: the channel owner approves only a video that is about to go out. It appears in the `errors` of a `validation_failed` error, with `field` `item_ids.<index>`. Nothing is created.
 
 ## How to resolve
 
@@ -25,4 +25,4 @@ Remove the item from `item_ids`. For a `draft`, publish or schedule its post fir
 | --- | --- |
 | Code | `approval_not_awaiting` |
 | Channel | Problem response, HTTP 422 |
-| Retryable | No. Change the request or its content before you send it again. |
+| Retryable | No. Follow "How to resolve" on this page. |
