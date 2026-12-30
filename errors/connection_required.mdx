@@ -11,7 +11,7 @@ The variant's `connection_id` is null, because no connection was chosen or its c
 
 ## How to resolve
 
-Set the variant's `connection_id` with `PATCH /v1/posts/{id}`, using a connection on the variant's platform from `GET /v1/profiles/{id}/connections`. Then schedule or publish the post.
+Set the variant's `connection_id` to a connection on the variant's platform from `GET /v1/profiles/{id}/connections`. Send it in the `POST /v1/posts` that creates the post, or with `PATCH /v1/posts/{id}` when the post exists. Then schedule or publish the post.
 
 ## What your user sees
 

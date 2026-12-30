@@ -290,6 +290,7 @@
           "tiktok_privacy_not_allowed",
           "tiktok_interaction_not_allowed",
           "tiktok_thumbnail_offset_invalid",
+          "tiktok_photo_cover_invalid",
           "tiktok_duration_exceeds_max",
           "tiktok_media_processing",
           "tiktok_not_authorized",
@@ -3092,7 +3093,7 @@
               "type": "string",
               "pattern": "^[0-9]{1,19}$"
             },
-            "description": "The IDs of X users to tag in the media of the post, at most 10."
+            "description": "The IDs of X users to tag in the variant's `media`, at most 10. A draft can have tags without media. Scheduling or publishing a post with tags requires an image, a GIF or a video in `media`. Media in `thread_items` does not count."
           },
           "thread_items": {
             "type": "array",
@@ -9408,13 +9409,13 @@
                   "type": "string",
                   "pattern": "^[0-9]{1,19}$"
                 },
-                "description": "The IDs of X users to tag in the media of the post, at most 10."
+                "description": "The IDs of X users to tag in the variant's `media`, at most 10. A draft can have tags without media. Scheduling or publishing a post with tags requires an image, a GIF or a video in `media`. Media in `thread_items` does not count."
               },
               {
                 "type": "null"
               }
             ],
-            "description": "The IDs of X users to tag in the media of the post, at most 10."
+            "description": "The IDs of X users to tag in the variant's `media`, at most 10. A draft can have tags without media. Scheduling or publishing a post with tags requires an image, a GIF or a video in `media`. Media in `thread_items` does not count."
           },
           "thread_items": {
             "anyOf": [
@@ -11853,7 +11854,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -12667,7 +12668,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -13356,7 +13357,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -14094,7 +14095,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -14811,7 +14812,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -15609,7 +15610,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -16306,7 +16307,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -17028,7 +17029,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -17955,7 +17956,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -18665,7 +18666,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -19566,7 +19567,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -20283,7 +20284,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -21001,7 +21002,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -21899,7 +21900,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -22587,7 +22588,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -23554,7 +23555,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -24515,7 +24516,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -25224,7 +25225,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -26110,7 +26111,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -26835,7 +26836,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -27640,7 +27641,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -28745,7 +28746,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -29951,7 +29952,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -30703,7 +30704,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -31660,7 +31661,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -32670,7 +32671,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -33419,7 +33420,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -34145,7 +34146,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -34880,7 +34881,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -35895,7 +35896,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -36880,7 +36881,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -37917,7 +37918,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -39280,7 +39281,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -40317,7 +40318,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -41367,7 +41368,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -42228,7 +42229,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -43017,7 +43018,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -43820,7 +43821,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -44862,7 +44863,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -46201,7 +46202,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -47103,7 +47104,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -47844,7 +47845,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -48753,7 +48754,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -49694,7 +49695,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -50586,7 +50587,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -51582,7 +51583,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -52283,7 +52284,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -53009,7 +53010,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -53817,7 +53818,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -54514,7 +54515,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -55319,7 +55320,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -56015,7 +56016,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -56868,7 +56869,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -57673,7 +57674,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -58539,7 +58540,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -59528,7 +59529,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -60244,7 +60245,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -61018,7 +61019,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -61828,7 +61829,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -62566,7 +62567,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -63352,7 +63353,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -64054,7 +64055,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -64729,7 +64730,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -65402,7 +65403,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -66099,7 +66100,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -66870,7 +66871,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -67642,7 +67643,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -68334,7 +68335,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -69029,7 +69030,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -69969,7 +69970,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -70766,7 +70767,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -71544,7 +71545,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -72344,7 +72345,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -73110,7 +73111,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },
@@ -73836,7 +73837,7 @@
                       "status": 409,
                       "code": "conflict",
                       "detail": "The request conflicts with the current state of the resource.",
-                      "display_error": "That didn't go through. Please refresh and try again.",
+                      "display_error": "This isn't possible right now, so nothing was changed. Check the current details to decide what to do next.",
                       "request_id": "req_8x2k4m9q1z"
                     }
                   },

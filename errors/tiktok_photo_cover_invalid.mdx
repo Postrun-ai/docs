@@ -1,0 +1,28 @@
+---
+title: "tiktok_photo_cover_invalid"
+description: "The cover image is not one of the images of the photo post."
+---
+
+The cover image is not one of the images of the photo post.
+
+## When it happens
+
+A TikTok photo post sets `settings.photo_cover_index` past the last image in the variant's `media`. The first image is 0, so a post with 3 images takes 0 to 2. `allowed` gives the highest number and `got` the number you sent. Reported in `not_publishable` errors and `POST /v1/posts/validate` issues.
+
+## How to resolve
+
+Set `settings.photo_cover_index` to the position of an image in `media`, or omit it to use the first image. Then send the request again.
+
+## What your user sees
+
+`display_error` is:
+
+> The cover you chose isn't one of the photos in this TikTok post. Choose one of its photos.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `tiktok_photo_cover_invalid` |
+| Channel | Domain verdict, inside a 200 response |
+| Retryable | No. Change the request or its content before you send it again. |

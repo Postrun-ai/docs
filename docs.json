@@ -470,6 +470,7 @@
               "errors/tiktok_privacy_not_allowed",
               "errors/tiktok_interaction_not_allowed",
               "errors/tiktok_thumbnail_offset_invalid",
+              "errors/tiktok_photo_cover_invalid",
               "errors/tiktok_duration_exceeds_max",
               "errors/tiktok_media_processing",
               "errors/tiktok_not_authorized",
