@@ -4473,7 +4473,7 @@
                 "type": "null"
               }
             ],
-            "description": "The comment as YouTube returned it. null unless a `create` or `edit` has `status` `succeeded`."
+            "description": "The comment as YouTube returned it. null unless a `create` or `edit` has `status` `succeeded`. The comment becomes null within 30 days, or when the YouTube connection of the video is deleted."
           },
           "error": {
             "anyOf": [
@@ -4598,7 +4598,7 @@
                 "type": "null"
               }
             ],
-            "description": "The comment as YouTube returned it. null unless a `create` or `edit` has `status` `succeeded`."
+            "description": "The comment as YouTube returned it. null unless a `create` or `edit` has `status` `succeeded`. The comment becomes null within 30 days, or when the YouTube connection of the video is deleted."
           },
           "error": {
             "anyOf": [
@@ -17801,7 +17801,7 @@
       "delete": {
         "operationId": "connections.delete",
         "summary": "Delete a connection",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the connection and grants `connections:delete`.\n\nDeletes a connection, even when variants are scheduled to publish through it. To fix a connection whose `status` is `needs_reauth`, reconnect it with `POST /v1/connections/{id}/reconnect`, which keeps the connection and its scheduled variants.\n\nEach variant that used the connection stays in its post, and its `connection_id` becomes null. A scheduled variant then fails at its `schedule_at` with `connection_required`, a YouTube video waiting for its channel owner included. To publish it, set its `connection_id` with `PATCH /v1/posts/{id}` and schedule it again.\n\nA YouTube comment write that waited for the channel owner becomes `failed` with `connection_required`, and Postrun sends `comment_write.completed`. The connection’s approval links stop working.\n\nPostrun sends `connection.deleted` with the connection as it was before the delete.\n\nDeleting a YouTube connection also asks Google to revoke Postrun's access to the channel, unless another connection uses the channel. Postrun deletes what YouTube returned for the connection's variants: each `result` becomes null, and each `error` keeps its `code` without YouTube's details.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the connection and grants `connections:delete`.\n\nDeletes a connection, even when variants are scheduled to publish through it. To fix a connection whose `status` is `needs_reauth`, reconnect it with `POST /v1/connections/{id}/reconnect`, which keeps the connection and its scheduled variants.\n\nEach variant that used the connection stays in its post, and its `connection_id` becomes null. A scheduled variant then fails at its `schedule_at` with `connection_required`, a YouTube video waiting for its channel owner included. To publish it, set its `connection_id` with `PATCH /v1/posts/{id}` and schedule it again.\n\nA YouTube comment write that waited for the channel owner becomes `failed` with `connection_required`, and Postrun sends `comment_write.completed`. The connection’s approval links stop working.\n\nPostrun sends `connection.deleted` with the connection as it was before the delete.\n\nDeleting a YouTube connection also asks Google to revoke Postrun's access to the channel, unless another connection uses the channel.\n\nPostrun deletes what YouTube returned for the connection's variants: each `result` becomes null, and each `error` keeps its `code` without YouTube's details. The same goes for the `comment` and the `error` of their comment writes.",
         "tags": [
           "Connections"
         ],
@@ -52195,7 +52195,7 @@
       "get": {
         "operationId": "variants.getCommentWrite",
         "summary": "Retrieve a comment write",
-        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the variant and grants `posts:read`.\n\nReturns a comment create, edit or delete on a YouTube variant, with its `status`. When the channel owner has approved it and YouTube made the change, `status` is `succeeded` and `comment` holds the comment.",
+        "description": "**Authentication.** A secret key, or a token from `POST /v1/tokens` that covers the profile of the variant and grants `posts:read`.\n\nReturns a comment create, edit or delete on a YouTube variant, with its `status`. When the channel owner has approved it and YouTube made the change, `status` is `succeeded`.",
         "tags": [
           "Comments"
         ],
