@@ -7,11 +7,11 @@ Postrun could not confirm the post after the variant was sent, so the result is 
 
 ## When it happens
 
-Postrun failed unexpectedly after it sent the variant to the platform and before the platform confirmed the post, so the post may be live. The variant becomes `failed` with this code at once, and Postrun sends `post.failed`. When the publish stops unexpectedly after it sent the variant, the variant gets this code about 20 minutes later. Postrun sends no event for that change, so retrieve the post to find it. Postrun never sends the variant again, and `POST /v1/posts/{id}/retry` does not either.
+Postrun failed unexpectedly after it sent the variant to the platform and before the platform confirmed the post, so the post may be live. The variant becomes `unconfirmed` with this code, and Postrun sends `post.failed`. Postrun does not send the variant again by itself.
 
 ## How to resolve
 
-Check the platform account for the post. If it is not there, create a new post.
+Check the platform account for the post. If it is not there, publish the variant again with `publish: "now"` and `confirm_not_live: true`.
 
 ## What your user sees
 

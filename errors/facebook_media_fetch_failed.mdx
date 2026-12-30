@@ -7,17 +7,17 @@ Facebook could not download or upload the video, and nothing was published.
 
 ## When it happens
 
-Facebook could not download the video file, or reported a temporary problem while it received the video, so nothing went live. The post itself is valid. `message` is Facebook's reason, and `source.platform_code` is Facebook's code or error type. Returned as the variant's `error`.
+Facebook could not download the video file, or reported a temporary problem while it received the video, so nothing went live. The post itself is valid. `detail` is Facebook's reason, and `source.platform_code` is Facebook's code or error type. Returned as the variant's `error`.
 
 ## How to resolve
 
-Retry the post later with `POST /v1/posts/{id}/retry`. If it keeps failing, contact support with `message`.
+Publish the variant again later with `PATCH /v1/posts/{id}` and `publish: "now"`. If it keeps failing, contact support with `detail`.
 
 ## What your user sees
 
 `display_error` is:
 
-> Facebook couldn't receive this video, so nothing was published. Please try again later.
+> Facebook couldn't receive this video, so the post wasn't published there. Please try again later.
 
 ## Reference
 

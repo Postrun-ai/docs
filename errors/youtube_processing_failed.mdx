@@ -7,7 +7,7 @@ YouTube could not process the uploaded video.
 
 ## When it happens
 
-The upload created a video, and YouTube failed to process it, for example because of an unsupported codec or a damaged file. YouTube can fail it while it publishes, or later while it processes a published video. Then the variant becomes `failed` with this `error`, its `platform_status` becomes `failed`, and Postrun sends `post.platform_status_changed` and `post.failed`. `message` has YouTube's reason and the video's ID, and `source.platform_code` is the reason. The failed video stays on the channel, so Postrun never sends it again.
+The upload created a video, and YouTube failed to process it, for example because of an unsupported codec or a damaged file. YouTube can fail it while it publishes, or later while it processes a published video. Then the variant becomes `failed` with this `error`, its `platform_status` becomes `failed`, and Postrun sends `post.platform_status_changed` and `post.failed`. `detail` has YouTube's reason and the video's ID, and `source.platform_code` is the reason. The failed video stays on the channel, so Postrun does not send it again by itself.
 
 ## How to resolve
 

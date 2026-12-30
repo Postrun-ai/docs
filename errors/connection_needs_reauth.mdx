@@ -11,7 +11,7 @@ The variant's connection has `status: needs_reauth`, so nothing can publish thro
 
 ## How to resolve
 
-Ask your user to reconnect the platform account. Then send the request again, or retry the post with `POST /v1/posts/{id}/retry`.
+Ask your user to reconnect the platform account. Then send the request again, or publish the variant again with `PATCH /v1/posts/{id}` and `publish: "now"`.
 
 ## What your user sees
 

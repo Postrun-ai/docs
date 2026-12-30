@@ -11,7 +11,7 @@ LinkedIn reported the account's authorization as missing or expired, or the conn
 
 ## How to resolve
 
-Ask your user to reconnect the LinkedIn account. Then retry the post with `POST /v1/posts/{id}/retry`.
+Ask your user to reconnect the LinkedIn account. Then publish the variant again with `PATCH /v1/posts/{id}` and `publish: "now"`.
 
 ## What your user sees
 

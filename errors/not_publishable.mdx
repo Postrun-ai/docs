@@ -7,11 +7,11 @@ The post is not ready to publish.
 
 ## When it happens
 
-A create or update that publishes or schedules the post, keeps it scheduled, or is a dry run found a variant that is not ready, or found a `schedule_at` less than 1 minute away along with another problem. `errors` lists each problem, at most 20, with `field` as its path, such as `variants.0.body`, and a specific `code`. When the post has more than 20 problems, `detail` gives the total and `errors` lists the first 20. `POST /v1/posts/validate` returns the same problems, with the same fields, in `issues` instead.
+A create or update that publishes or schedules the post, or changes a variant of a scheduled post, found a variant that is not ready, or found a `schedule_at` less than 1 minute or more than 2 years away along with another problem. `errors` lists each problem, at most 20, with `field` as its path, such as `variants.0.body`, and a specific `code`. When the post has more than 20 problems, `detail` gives the total and `errors` lists the first 20. `POST /v1/posts/validate` returns the same problems, with the same fields, in `issues` instead. A problem that depends on a media asset still processing shows once the media asset is `ready`: the variant then becomes `failed`, with the same `code` in its `error`.
 
 ## How to resolve
 
-Fix each problem in `errors` as its `code` describes, then send the request again. A problem such as `media_not_ready` clears when the media asset finishes processing.
+Fix each problem in `errors` as its `code` describes, then send the request again.
 
 ## What your user sees
 

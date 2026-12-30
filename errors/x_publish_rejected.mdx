@@ -7,17 +7,17 @@ X refused the post, and nothing was published.
 
 ## When it happens
 
-X refused the post because the account may not do what the post asks, such as quote a post or reply to a protected account. Nothing was posted. `message` is X's reason. Returned as the variant's `error`.
+X refused the post because the account may not do what the post asks, such as quote a post or reply to a protected account. Nothing was posted. `detail` is X's reason. Returned as the variant's `error`.
 
 ## How to resolve
 
-Read `message`, and change the post so it no longer does what X refused. Then publish the post again with `PATCH /v1/posts/{id}`, or create a new post. Sent unchanged, it fails the same way.
+Read `detail`, and change the post so it no longer does what X refused. Then publish the post again with `PATCH /v1/posts/{id}`, or create a new post. Sent unchanged, it fails the same way.
 
 ## What your user sees
 
 `display_error` is:
 
-> X didn't accept this post, so nothing was published. Please edit it and try again.
+> X didn't accept this post, so it wasn't published there. Please edit it and try again.
 
 ## Reference
 

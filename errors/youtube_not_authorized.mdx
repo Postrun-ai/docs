@@ -11,7 +11,7 @@ YouTube refused the upload because the authorization expired, was revoked or lac
 
 ## How to resolve
 
-Ask your user to reconnect the YouTube account and grant every permission it asks for. Then retry the post with `POST /v1/posts/{id}/retry`.
+Ask your user to reconnect the YouTube account and grant every permission it asks for. Then publish the variant again with `PATCH /v1/posts/{id}` and `publish: "now"`.
 
 ## What your user sees
 

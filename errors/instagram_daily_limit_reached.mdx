@@ -11,7 +11,7 @@ The account reached Instagram's limit of 100 published posts in 24 hours. A caro
 
 ## How to resolve
 
-Retry the post with `POST /v1/posts/{id}/retry` once the oldest of the last 100 posts is more than 24 hours old.
+Publish the variant again with `PATCH /v1/posts/{id}` and `publish: "now"` once the oldest of the last 100 posts is more than 24 hours old.
 
 ## What your user sees
 

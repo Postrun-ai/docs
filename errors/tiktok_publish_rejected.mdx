@@ -7,17 +7,17 @@ TikTok refused the post, and nothing was published.
 
 ## When it happens
 
-TikTok reported the post as failed, with a reason that matches no more specific code or with no reason. Nothing was posted. `message` is TikTok's reason. Returned as the variant's `error`.
+TikTok reported the post as failed, with a reason that matches no more specific code or with no reason. Nothing was posted. `detail` is TikTok's reason. Returned as the variant's `error`.
 
 ## How to resolve
 
-Read `message`, and fix the cause in the post or its media. Then publish the post again with `PATCH /v1/posts/{id}`, or create a new post. If the failure repeats, contact support with `message`.
+Read `detail`, and fix the cause in the post or its media. Then publish the post again with `PATCH /v1/posts/{id}`, or create a new post. If the failure repeats, contact support with `detail`.
 
 ## What your user sees
 
 `display_error` is:
 
-> TikTok didn't accept this post, so nothing was published. Please edit it and post it again.
+> TikTok didn't accept this post, so it wasn't published there. Please edit it and post it again.
 
 ## Reference
 

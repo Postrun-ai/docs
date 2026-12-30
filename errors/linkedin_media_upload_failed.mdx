@@ -7,11 +7,11 @@ The media could not be uploaded to LinkedIn.
 
 ## When it happens
 
-An image or document could not be uploaded to LinkedIn or prepared for it, so the post was not created. `message` describes the failure. Returned as the variant's `error`.
+An image or document could not be uploaded to LinkedIn or prepared for it, so the post was not created. `detail` describes the failure. Returned as the variant's `error`.
 
 ## How to resolve
 
-Retry the post with `POST /v1/posts/{id}/retry`. If it fails again, read `message`, upload the file again as a new media asset, and use the new ID in the variant.
+Publish the variant again with `PATCH /v1/posts/{id}` and `publish: "now"`. If it fails again, read `detail`, upload the file again as a new media asset, and use the new ID in the variant.
 
 ## What your user sees
 

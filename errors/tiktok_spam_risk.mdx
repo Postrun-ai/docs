@@ -7,11 +7,11 @@ TikTok limited posting for the account.
 
 ## When it happens
 
-TikTok refused the post because the account reached a posting limit, failed a spam check, or is not allowed to post. `message` is TikTok's reason. Returned as the variant's `error`.
+TikTok refused the post because the account reached a posting limit, failed a spam check, or is not allowed to post. `detail` is TikTok's reason. Returned as the variant's `error`.
 
 ## How to resolve
 
-Wait, post to the account less often, and create a new post later. `POST /v1/posts/{id}/retry` does not send this variant again. If `message` says the account is banned from posting, your user must resolve it with TikTok first.
+Wait, post to the account less often, and create a new post later. If `detail` says the account is banned from posting, your user must resolve it with TikTok first.
 
 ## What your user sees
 

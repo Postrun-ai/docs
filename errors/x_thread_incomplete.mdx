@@ -7,11 +7,11 @@ The first tweet of the thread published, but a later tweet failed.
 
 ## When it happens
 
-The first tweet published, and a later tweet in the thread failed, so the thread stopped there. The variant stays `published`, and this code is one of its `warnings`. A problem that X reported with the first tweet is an earlier entry in `warnings`. `message` lists the IDs of the live tweets, and says whether the failed tweet may also have posted. If Postrun failed unexpectedly after the first tweet published, `message` is generic, and later tweets may also be live.
+The first tweet published, and a later tweet in the thread failed, so the thread stopped there. The variant stays `published`, and this code is one of its `warnings`. A problem that X reported with the first tweet is an earlier entry in `warnings`. `detail` lists the IDs of the live tweets, and says whether the failed tweet may also have posted. If Postrun failed unexpectedly after the first tweet published, `detail` is generic, and later tweets may also be live.
 
 ## How to resolve
 
-If `message` says the failed tweet may have posted, or `message` is generic, check the X account first. Then post the missing tweets yourself, as replies to the last live tweet. Postrun does not send a `published` variant again. Unpublishing the variant deletes only the tweets that `message` lists as live.
+If `detail` says the failed tweet may have posted, or `detail` is generic, check the X account first. Then post the missing tweets yourself, as replies to the last live tweet. Postrun does not send a `published` variant again. Unpublishing the variant deletes only the tweets that `detail` lists as live.
 
 ## What your user sees
 

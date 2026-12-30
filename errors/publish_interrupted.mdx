@@ -7,11 +7,11 @@ The publish stopped before the variant was sent.
 
 ## When it happens
 
-The publish stopped unexpectedly before it sent the variant, so nothing reached the platform. About 20 minutes later, the variant becomes `failed` with this code and the post can be edited again. Postrun sends no event for that change, so retrieve the post to find it. When a `publish: "now"` request cannot start publishing, its response has this code on the variants at once, and Postrun sends `post.failed`. A variant also gets this code at once when the publish has no time left to wait for the platform to process its media. Postrun does not send that variant, and sends `post.failed`.
+The publish could not start, stopped before the variant was sent, or had no time left to wait for the platform to process the media, so nothing was published. The variant becomes `failed` with this code, and Postrun sends `post.failed`. When a `publish: "now"` request cannot start publishing, its response already has this code on the variants.
 
 ## How to resolve
 
-Retry the post with `POST /v1/posts/{id}/retry`. Nothing was sent, so the retry cannot create a duplicate.
+Publish the variant again with `PATCH /v1/posts/{id}` and `publish: "now"`. Nothing was sent, so the retry cannot create a duplicate.
 
 ## What your user sees
 

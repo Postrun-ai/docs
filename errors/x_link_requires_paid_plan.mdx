@@ -11,7 +11,7 @@ When the variant was due to publish, a tweet of the X variant, the first or a la
 
 ## How to resolve
 
-Start the paid plan on the billing page of the Postrun dashboard, or remove the link. It also starts on its own when the 50 free publishes are used. Then retry the post with `POST /v1/posts/{id}/retry`.
+Start the paid plan on the billing page of the Postrun dashboard, or remove the link. It also starts on its own when the 50 free publishes are used. Then publish the variant again with `PATCH /v1/posts/{id}` and `publish: "now"`.
 
 ## What your user sees
 

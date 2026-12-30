@@ -11,7 +11,7 @@ A request created, changed or deleted a comment on a published post, and the pla
 
 ## How to resolve
 
-List the comments with `GET /v1/posts/{id}/variants/{variant_id}/comments` to see whether the change applied. Send the request again only if it did not. If you sent an `Idempotency-Key`, use a new key, because the same key returns this error again.
+List the comments with `GET /v1/variants/{id}/comments` to see whether the change applied. Send the request again only if it did not. If you sent an `Idempotency-Key`, use a new key, because the same key returns this error again.
 
 ## What your user sees
 

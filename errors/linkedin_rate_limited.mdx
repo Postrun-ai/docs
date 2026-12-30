@@ -7,11 +7,11 @@ LinkedIn rate-limited the request.
 
 ## When it happens
 
-LinkedIn refused the request because a daily limit was reached, or because it is limiting traffic for a short time. `message` is LinkedIn's own text. This limit is LinkedIn's, and Postrun's own limit returns `rate_limited`. Returned as the variant's `error`.
+LinkedIn refused the request because a daily limit was reached, or because it is limiting traffic for a short time. `detail` is LinkedIn's own text. This limit is LinkedIn's, and Postrun's own limit returns `rate_limited`. Returned as the variant's `error`.
 
 ## How to resolve
 
-Retry the post later with `POST /v1/posts/{id}/retry`. A daily limit lifts when LinkedIn resets it, the next day.
+Publish the variant again later with `PATCH /v1/posts/{id}` and `publish: "now"`. A daily limit lifts when LinkedIn resets it, the next day.
 
 ## What your user sees
 

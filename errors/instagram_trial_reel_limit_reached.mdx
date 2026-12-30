@@ -11,7 +11,7 @@ The variant is a trial reel, with `settings.trial_params`, and the account has p
 
 ## How to resolve
 
-Retry the post later with `POST /v1/posts/{id}/retry`. To publish it now as a regular reel, remove `settings.trial_params` with `PATCH /v1/posts/{id}`.
+Publish the variant again later with `PATCH /v1/posts/{id}` and `publish: "now"`. To publish it now as a regular reel, remove `settings.trial_params` with `PATCH /v1/posts/{id}`.
 
 ## What your user sees
 

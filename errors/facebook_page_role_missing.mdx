@@ -11,7 +11,7 @@ Facebook refused the post because the Facebook account that connected the Page n
 
 ## How to resolve
 
-Ask a Page admin to give that Facebook account a role on the Page again, or reconnect the Page with an account that has a role on it. Then retry the post with `POST /v1/posts/{id}/retry`.
+Ask a Page admin to give that Facebook account a role on the Page again, or reconnect the Page with an account that has a role on it. Then publish the variant again with `PATCH /v1/posts/{id}` and `publish: "now"`.
 
 ## What your user sees
 

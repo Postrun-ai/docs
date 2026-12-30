@@ -11,7 +11,7 @@ X refused to create the post for a reason on its side, with a payment-required r
 
 ## How to resolve
 
-Retry the post later with `POST /v1/posts/{id}/retry`. If it keeps failing, contact support with the variant's `message`.
+Publish the variant again later with `PATCH /v1/posts/{id}` and `publish: "now"`. If it keeps failing, contact support with the variant's `detail`.
 
 ## What your user sees
 

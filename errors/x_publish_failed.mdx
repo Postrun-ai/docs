@@ -1,17 +1,17 @@
 ---
 title: "x_publish_failed"
-description: "The publish to X failed, and the post may be live."
+description: "X did not confirm the post, and the post may be live."
 ---
 
-The publish to X failed, and the post may be live.
+X did not confirm the post, and the post may be live.
 
 ## When it happens
 
-X returned an error that matches no more specific code, or the request to X ended without an answer. The post may be live on X, so Postrun never sends it again. `message` describes the failure. Returned as the variant's `error`.
+X returned an error that matches no more specific code, or the request to X ended without an answer. The post may be live on X, so the variant becomes `unconfirmed` and Postrun does not send it again by itself. `detail` describes the failure. Returned as the variant's `error`.
 
 ## How to resolve
 
-Check the X account for the post. If it is not there, read `message`, fix the cause if it is in the post, and create a new post. If the failure repeats, contact support with `message`.
+Check the X account for the post. If it is not there, read `detail`, fix the cause if it is in the post, and publish the variant again with `publish: "now"` and `confirm_not_live: true`. If the failure repeats, contact support with `detail`.
 
 ## What your user sees
 

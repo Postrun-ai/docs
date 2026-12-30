@@ -11,13 +11,13 @@ Postrun could not read the image of `settings.cover_media_id` when a Facebook vi
 
 ## How to resolve
 
-Retry the post with `POST /v1/posts/{id}/retry`.
+Publish the variant again with `PATCH /v1/posts/{id}` and `publish: "now"`.
 
 ## What your user sees
 
 `display_error` is:
 
-> We couldn't load the cover image, so nothing was published. Please try again.
+> We couldn't load the cover image, so the post wasn't published on Facebook. Please try again.
 
 ## Reference
 

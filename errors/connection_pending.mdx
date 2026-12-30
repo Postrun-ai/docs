@@ -11,7 +11,7 @@ The variant's connection has `status: pending`, because no platform account was 
 
 ## How to resolve
 
-Select the platform account with `PATCH /v1/connections/{id}`, choosing from `GET /v1/connections/{id}/accounts`. Then send the request again, or retry the post with `POST /v1/posts/{id}/retry`.
+Select the platform account with `PATCH /v1/connections/{id}`, choosing from `GET /v1/connections/{id}/accounts`. Then send the request again, or publish the variant again with `PATCH /v1/posts/{id}` and `publish: "now"`.
 
 ## What your user sees
 

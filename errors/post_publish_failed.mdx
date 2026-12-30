@@ -1,23 +1,23 @@
 ---
 title: "post_publish_failed"
-description: "Every variant of the post failed to publish."
+description: "At least one variant of the post is failed or unconfirmed."
 ---
 
-Every variant of the post failed to publish.
+At least one variant of the post is failed or unconfirmed.
 
 ## When it happens
 
-A publish ended with every variant `failed`. This code is the top-level `error` of the request log, whose `status` is `error`. Each variant's own code is in `outcome.variants[].error.code`. A variant whose code says the post may be live can be on its platform.
+An action on a post left at least one variant `failed` or `unconfirmed`. This code is the top-level `error` of the request log, whose `status` is `error`. Each variant's own code is in `outcome.variants[].error.code`. An `unconfirmed` variant can be on its platform.
 
 ## How to resolve
 
-Read each `outcome.variants[].error.code` and fix what it names. For a code that says the post may be live, check that platform account before you publish again.
+Read each `outcome.variants[].error.code` and fix what it names. For an `unconfirmed` variant, check the platform account before you publish again.
 
 ## What your user sees
 
 `display_error` is:
 
-> We couldn't confirm this post was published. Check your accounts before posting again.
+> We couldn't confirm this post was published to every account. Check your accounts before posting again.
 
 ## Reference
 

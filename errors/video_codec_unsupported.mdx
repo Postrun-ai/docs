@@ -7,7 +7,7 @@ The platform does not accept the video's codec.
 
 ## When it happens
 
-The video's codec or chroma subsampling is not one a platform in its `targets` accepts, such as HEVC where X accepts only H.264. Postrun converts the video, so the code appears in that platform's `errors` only when the converted video still does not fit. With `raw: true`, it is in that platform's `warnings`. `allowed` lists the accepted values and `got` the video's.
+The video's codec, chroma subsampling, scan type or pixel shape is not one a platform in its `targets` accepts, such as HEVC where X accepts only H.264. Postrun converts the video, so the code appears in that platform's `errors` only when the converted video still does not fit. With `raw: true`, it is in that platform's `warnings`. `allowed` lists the accepted values and `got` the video's.
 
 ## How to resolve
 

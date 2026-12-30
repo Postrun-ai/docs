@@ -11,7 +11,7 @@ When the variant was due to publish, your account had no active plan. The varian
 
 ## How to resolve
 
-Add a card on the billing page of the Postrun dashboard, which starts 50 free publishes. Then retry the post with `POST /v1/posts/{id}/retry`.
+Add a card on the billing page of the Postrun dashboard, which starts 50 free publishes. Then publish the variant again with `PATCH /v1/posts/{id}` and `publish: "now"`.
 
 ## What your user sees
 

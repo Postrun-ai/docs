@@ -11,7 +11,7 @@ The owner of the YouTube channel rejected the video or the change to a comment o
 
 ## How to resolve
 
-Ask the channel owner what to change, change the video, then put it in a new approval link. A rejected comment write stays rejected: send a new comment request.
+Ask the channel owner what to change. Change a rejected video, then put it in a new approval link. Change the `text` of a rejected comment write with `PATCH /v1/variants/{id}/comment-writes/{write_id}`, which asks the owner again on the same link. A rejected comment write whose `action` is `delete` has no `text`: send a new comment request.
 
 ## What your user sees
 

@@ -7,17 +7,17 @@ Instagram refused the post, and nothing was published.
 
 ## When it happens
 
-Instagram refused the post before anything went live, for a reason that matches no more specific code. `message` is Instagram's reason, and `source` carries Meta's code. `display_error` can carry Instagram's own explanation. Returned as the variant's `error`.
+Instagram refused the post before anything went live, for a reason that matches no more specific code. `detail` is Instagram's reason, and `source` carries Meta's code. `display_error` can carry Instagram's own explanation. Returned as the variant's `error`.
 
 ## How to resolve
 
-Read `message`, and change the post, its media or its settings to fix the cause. Then publish the post again with `PATCH /v1/posts/{id}`, or create a new post. Sent unchanged, it fails the same way.
+Read `detail`, and change the post, its media or its settings to fix the cause. Then publish the post again with `PATCH /v1/posts/{id}`, or create a new post. Sent unchanged, it fails the same way.
 
 ## What your user sees
 
 `display_error` is:
 
-> Instagram didn't accept this post, so nothing was published. Please edit it and try again.
+> Instagram didn't accept this post, so it wasn't published there. Please edit it and try again.
 
 ## Reference
 

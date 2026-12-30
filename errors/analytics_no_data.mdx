@@ -7,7 +7,7 @@ The platform has no metrics for this variant.
 
 ## When it happens
 
-A variant's `error` on `GET /v1/posts/{id}/analytics`: there are no metrics to return. The variant is not published, its connection was removed, the post is not public on TikTok, or the platform returned no data for it. A post the platform removed, or one on a TikTok account without analytics turned on, has no data. `message` names the cause for debugging. A published variant whose connection was removed also has `connection_id: null`.
+A variant's `error` on `GET /v1/posts/{id}/analytics`: there are no metrics to return. The variant is not published, its connection was removed, the post is not public on TikTok, or the platform returned no data for it. A post the platform removed, or one on a TikTok account without analytics turned on, has no data. `detail` names the cause for debugging. A published variant whose connection was removed also has `connection_id: null`.
 
 ## How to resolve
 

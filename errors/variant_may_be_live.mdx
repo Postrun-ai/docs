@@ -1,0 +1,28 @@
+---
+title: "variant_may_be_live"
+description: "The variant is `unconfirmed`, and the request does not confirm that its post is not live."
+---
+
+The variant is `unconfirmed`, and the request does not confirm that its post is not live.
+
+## When it happens
+
+A `PATCH /v1/posts/{id}` changed an `unconfirmed` variant or published it again without `confirm_not_live`. Postrun sent the variant, but the platform never confirmed the post, so publishing again could post twice. Nothing is saved.
+
+## How to resolve
+
+Look at the platform account. If the post is not there, send the variant again with `publish: "now"` and `confirm_not_live: true`. If the post is there, leave the variant as it is.
+
+## What your user sees
+
+`display_error` is:
+
+> This post may already be live. Check the account before you send it again.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `variant_may_be_live` |
+| Channel | Problem response, HTTP 409 |
+| Retryable | No. Change the request or its content before you send it again. |

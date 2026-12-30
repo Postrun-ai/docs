@@ -7,11 +7,11 @@ YouTube refused one of the video's details.
 
 ## When it happens
 
-YouTube refused the upload because of the video's title, description, tags, category, recording date, privacy setting or license. `message` is YouTube's explanation, and `source.platform_code` its reason. When the reason names a field, `source.field` is the variant field: `settings.title`, `body`, `settings.tags`, `settings.category_id`, `settings.recording_date`, `settings.privacy_status` or `settings.license`. No video was created. Returned as the variant's `error`.
+YouTube refused the upload because of the video's title, description, tags, category, recording date, privacy setting or license. `detail` is YouTube's explanation, and `source.platform_code` its reason. When the reason names a field, `source.field` is the variant field: `settings.title`, `body`, `settings.tags`, `settings.category_id`, `settings.recording_date`, `settings.privacy_status` or `settings.license`. No video was created. Returned as the variant's `error`.
 
 ## How to resolve
 
-Fix the field that `source.field` names. A `settings.category_id` must be a category YouTube offers in the channel's region. Then send the corrected `variants` with `PATCH /v1/posts/{id}`, or create a new post. `POST /v1/posts/{id}/retry` does not send this variant again.
+Fix the field that `source.field` names. A `settings.category_id` must be a category YouTube offers in the channel's region. Then send the corrected `variants` with `PATCH /v1/posts/{id}`, or create a new post.
 
 ## What your user sees
 

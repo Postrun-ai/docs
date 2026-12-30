@@ -11,7 +11,7 @@ Postrun failed unexpectedly while it handled the request. A variant can also car
 
 ## How to resolve
 
-Send the request again after a short wait, or retry the variant with `POST /v1/posts/{id}/retry`. If it keeps failing, contact support with the `request_id` from the response. Do not treat the request as successful.
+Send the request again after a short wait, or publish the `failed` variant again with `PATCH /v1/posts/{id}` and `publish: "now"`. If it keeps failing, contact support with the `request_id` from the response. Do not treat the request as successful.
 
 ## What your user sees
 

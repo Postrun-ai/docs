@@ -1,0 +1,28 @@
+---
+title: "external_id_taken"
+description: "The `external_id` is already in use."
+---
+
+The `external_id` is already in use.
+
+## When it happens
+
+The request gives a post, media asset or profile an `external_id` that another one already has. Two posts in a profile cannot share an `external_id`. Neither can two media assets in a profile, or two profiles in your account. Nothing is saved. `errors` holds one entry whose `field` is `external_id`, the same entry that `POST /v1/posts/validate` reports in `issues` for a post.
+
+## How to resolve
+
+Send a different `external_id`. To find the resource that has it, list the posts, media assets or profiles with the `external_id` filter. To show your user your own message instead of `display_error`, branch on `external_id_taken`. If you sent an `Idempotency-Key`, use a new key, because the same key returns this error again.
+
+## What your user sees
+
+`display_error` is:
+
+> This already exists.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `external_id_taken` |
+| Channel | Problem response, HTTP 409 |
+| Retryable | No. Change the request or its content before you send it again. |

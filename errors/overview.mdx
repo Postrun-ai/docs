@@ -20,6 +20,7 @@ An error arrives in one of two ways. Both use the same codes.
 | [`forbidden`](/errors/forbidden) | 403 | No | The credential is valid but does not permit this request. |
 | [`not_found`](/errors/not_found) | 404 | No | The resource does not exist in your account. |
 | [`conflict`](/errors/conflict) | 409 | No | The request conflicts with the current state of the resource. |
+| [`external_id_taken`](/errors/external_id_taken) | 409 | No | The `external_id` is already in use. |
 | [`validation_failed`](/errors/validation_failed) | 422 | No | The request body or parameters are not valid. |
 | [`unknown_field`](/errors/unknown_field) | 422 | No | The request contains a field the endpoint does not accept. |
 | [`invalid_value`](/errors/invalid_value) | 422 | No | A field holds a value outside its allowed set. |
@@ -57,7 +58,8 @@ An error arrives in one of two ways. Both use the same codes.
 | [`media_upload_incomplete`](/errors/media_upload_incomplete) | 409 | Yes | The upload has no file to complete. |
 | [`media_upload_invalid_parts`](/errors/media_upload_invalid_parts) | 422 | No | The uploaded parts do not form a complete file. |
 | [`not_publishable`](/errors/not_publishable) | 422 | No | The post is not ready to publish. |
-| [`post_not_retryable`](/errors/post_not_retryable) | 409 | No | The post has no failed variant that can be sent again unchanged. |
+| [`publish_required`](/errors/publish_required) | 422 | No | The change needs a `publish`. |
+| [`variant_may_be_live`](/errors/variant_may_be_live) | 409 | No | The variant is `unconfirmed`, and the request does not confirm that its post is not live. |
 | [`variant_not_published`](/errors/variant_not_published) | 409 | No | The variant has no published post on its platform. |
 | [`unpublish_failed`](/errors/unpublish_failed) | 502 | Yes | The platform did not delete the published post. |
 | [`edit_failed`](/errors/edit_failed) | 502 | Yes | The platform did not apply the edit to the published post. |
@@ -66,6 +68,7 @@ An error arrives in one of two ways. Both use the same codes.
 | [`duplicate_connection`](/errors/duplicate_connection) | 422 | No | Two variants of the post use the same connection. |
 | [`invalid_media`](/errors/invalid_media) | 422 | No | A variant uses a media asset that is not in the post's profile. |
 | [`schedule_in_past`](/errors/schedule_in_past) | 422 | No | The `schedule_at` is less than 1 minute in the future. |
+| [`schedule_too_far`](/errors/schedule_too_far) | 422 | No | The `schedule_at` is more than 2 years in the future. |
 | [`profile_scope_invalid`](/errors/profile_scope_invalid) | 422 | No | The frontend token's `profile_scope` names a profile that is not in your account. |
 | [`media_upload_abandoned`](/errors/media_upload_abandoned) | 409 | No | The upload was cancelled or never finished. |
 | [`approval_not_awaiting`](/errors/approval_not_awaiting) | 422 | No | The item does not wait for the channel owner. |
@@ -124,13 +127,12 @@ An error arrives in one of two ways. Both use the same codes.
 | [`media_failed`](/errors/media_failed) | 200 | No | A media asset in the variant failed to process. |
 | [`media_unsupported`](/errors/media_unsupported) | 200 | No | A media asset in the variant is not prepared for the variant's platform. |
 | [`media_kind_mismatch`](/errors/media_kind_mismatch) | 200 | No | A media asset is the wrong kind of file for where the variant uses it. |
-| [`variant_unparseable`](/errors/variant_unparseable) | 200 | No | A saved variant's `settings` are no longer valid for its platform. |
 | [`publishing_unavailable`](/errors/publishing_unavailable) | 200 | No | Postrun cannot publish to the variant's platform. |
 | [`x_duplicate_content`](/errors/x_duplicate_content) | 200 | No | X refused the post as a duplicate. |
 | [`x_not_authorized`](/errors/x_not_authorized) | 200 | Yes | X refused the request because the authorization is not valid. |
 | [`x_access_not_permitted`](/errors/x_access_not_permitted) | 200 | Yes | X did not allow the post to be created. |
 | [`x_rate_limited`](/errors/x_rate_limited) | 200 | Yes | X rate-limited the request. |
-| [`x_publish_failed`](/errors/x_publish_failed) | 200 | No | The publish to X failed, and the post may be live. |
+| [`x_publish_failed`](/errors/x_publish_failed) | 200 | No | X did not confirm the post, and the post may be live. |
 | [`x_publish_rejected`](/errors/x_publish_rejected) | 200 | No | X refused the post, and nothing was published. |
 | [`x_media_upload_failed`](/errors/x_media_upload_failed) | 200 | Yes | The media could not be uploaded to X. |
 | [`x_thread_incomplete`](/errors/x_thread_incomplete) | 200 | No | The first tweet of the thread published, but a later tweet failed. |
@@ -141,7 +143,7 @@ An error arrives in one of two ways. Both use the same codes.
 | [`linkedin_media_processing`](/errors/linkedin_media_processing) | 200 | Yes | LinkedIn had not finished processing the media. |
 | [`linkedin_media_failed`](/errors/linkedin_media_failed) | 200 | No | LinkedIn could not process the file. |
 | [`linkedin_media_upload_failed`](/errors/linkedin_media_upload_failed) | 200 | Yes | The media could not be uploaded to LinkedIn. |
-| [`linkedin_publish_failed`](/errors/linkedin_publish_failed) | 200 | No | The publish to LinkedIn failed, and the post may be live. |
+| [`linkedin_publish_failed`](/errors/linkedin_publish_failed) | 200 | No | LinkedIn did not confirm the post, and the post may be live. |
 | [`instagram_media_processing`](/errors/instagram_media_processing) | 200 | Yes | Instagram had not finished processing the media. |
 | [`instagram_container_expired`](/errors/instagram_container_expired) | 200 | Yes | Instagram expired the prepared media before it was published. |
 | [`instagram_container_failed`](/errors/instagram_container_failed) | 200 | No | Instagram could not process the media. |
@@ -156,7 +158,7 @@ An error arrives in one of two ways. Both use the same codes.
 | [`instagram_thumb_offset_invalid`](/errors/instagram_thumb_offset_invalid) | 200 | No | The cover frame is not inside the reel video. |
 | [`instagram_media_unsupported`](/errors/instagram_media_unsupported) | 200 | No | Instagram refused the file. |
 | [`instagram_not_authorized`](/errors/instagram_not_authorized) | 200 | Yes | The Instagram authorization is invalid or lacks a permission. |
-| [`instagram_publish_failed`](/errors/instagram_publish_failed) | 200 | No | The publish to Instagram failed, and the post may be live. |
+| [`instagram_publish_failed`](/errors/instagram_publish_failed) | 200 | No | Instagram did not confirm the post, and the post may be live. |
 | [`instagram_publish_rejected`](/errors/instagram_publish_rejected) | 200 | No | Instagram refused the post, and nothing was published. |
 | [`instagram_comment_failed`](/errors/instagram_comment_failed) | 200 | No | The post published, but its first comment did not. |
 | [`facebook_video_processing`](/errors/facebook_video_processing) | 200 | No | Facebook had not finished processing the video, and it may still publish. |
@@ -167,7 +169,7 @@ An error arrives in one of two ways. Both use the same codes.
 | [`facebook_account_restricted`](/errors/facebook_account_restricted) | 200 | Yes | Facebook restricted the account, so it cannot publish. |
 | [`facebook_page_role_missing`](/errors/facebook_page_role_missing) | 200 | Yes | The Facebook account that connected the Page no longer has a role on the Page. |
 | [`facebook_not_authorized`](/errors/facebook_not_authorized) | 200 | Yes | The Facebook Page authorization is invalid or lacks a permission. |
-| [`facebook_publish_failed`](/errors/facebook_publish_failed) | 200 | No | The publish to Facebook failed, and the post may be live. |
+| [`facebook_publish_failed`](/errors/facebook_publish_failed) | 200 | No | Facebook did not confirm the post, and the post may be live. |
 | [`facebook_publish_rejected`](/errors/facebook_publish_rejected) | 200 | No | Facebook refused the post, and nothing was published. |
 | [`facebook_media_fetch_failed`](/errors/facebook_media_fetch_failed) | 200 | Yes | Facebook could not download or upload the video, and nothing was published. |
 | [`facebook_media_unsupported`](/errors/facebook_media_unsupported) | 200 | No | Facebook refused the photo or video file, and nothing was published. |
@@ -194,7 +196,7 @@ An error arrives in one of two ways. Both use the same codes.
 | [`tiktok_resolution_invalid`](/errors/tiktok_resolution_invalid) | 200 | No | TikTok refused the media's resolution. |
 | [`tiktok_media_pull_failed`](/errors/tiktok_media_pull_failed) | 200 | Yes | TikTok could not download the media. |
 | [`tiktok_server_error`](/errors/tiktok_server_error) | 200 | Yes | TikTok reported a temporary error while it processed the post. |
-| [`tiktok_publish_failed`](/errors/tiktok_publish_failed) | 200 | No | The publish to TikTok failed, and the post may be live. |
+| [`tiktok_publish_failed`](/errors/tiktok_publish_failed) | 200 | No | TikTok did not confirm the post, and the post may be live. |
 | [`tiktok_publish_rejected`](/errors/tiktok_publish_rejected) | 200 | No | TikTok refused the post, and nothing was published. |
 | [`youtube_long_upload_not_allowed`](/errors/youtube_long_upload_not_allowed) | 200 | Yes | The YouTube channel cannot upload videos longer than 15 minutes. |
 | [`youtube_playlist_not_found`](/errors/youtube_playlist_not_found) | 200 | No | A playlist that the variant names is not on the YouTube channel. |
@@ -203,15 +205,14 @@ An error arrives in one of two ways. Both use the same codes.
 | [`youtube_daily_limit_reached`](/errors/youtube_daily_limit_reached) | 200 | Yes | YouTube refused the upload because a daily upload limit was reached. |
 | [`youtube_upload_failed`](/errors/youtube_upload_failed) | 200 | Yes | The upload ended before YouTube created a video. |
 | [`youtube_invalid_metadata`](/errors/youtube_invalid_metadata) | 200 | No | YouTube refused one of the video's details. |
-| [`youtube_upload_unconfirmed`](/errors/youtube_upload_unconfirmed) | 200 | No | Postrun sent the whole video, but YouTube did not confirm the upload. |
+| [`youtube_upload_unconfirmed`](/errors/youtube_upload_unconfirmed) | 200 | No | Postrun started sending the video, but YouTube did not confirm the upload. |
 | [`youtube_video_rejected`](/errors/youtube_video_rejected) | 200 | No | YouTube rejected the uploaded video. |
 | [`youtube_processing_failed`](/errors/youtube_processing_failed) | 200 | No | YouTube could not process the uploaded video. |
 | [`youtube_thumbnail_failed`](/errors/youtube_thumbnail_failed) | 200 | No | The video published, but its custom thumbnail did not. |
 | [`youtube_comment_failed`](/errors/youtube_comment_failed) | 200 | No | The video published, but its first comment did not. |
 | [`youtube_playlist_failed`](/errors/youtube_playlist_failed) | 200 | No | The video published, but YouTube did not add it to a playlist. |
 | [`youtube_caption_failed`](/errors/youtube_caption_failed) | 200 | No | The video published, but YouTube did not add one of its caption tracks. |
-| [`post_publish_failed`](/errors/post_publish_failed) | 200 | No | Every variant of the post failed to publish. |
-| [`post_partially_published`](/errors/post_partially_published) | 200 | No | Some variants of the post published and others failed. |
+| [`post_publish_failed`](/errors/post_publish_failed) | 200 | No | At least one variant of the post is failed or unconfirmed. |
 | [`connection_platform_mismatch`](/errors/connection_platform_mismatch) | 200 | No | The variant's connection is on a different platform than the variant. |
 | [`connection_required`](/errors/connection_required) | 200 | No | The variant has no connection. |
 | [`connection_pending`](/errors/connection_pending) | 200 | Yes | The connection has no platform account selected. |
@@ -221,7 +222,6 @@ An error arrives in one of two ways. Both use the same codes.
 | [`x_link_requires_paid_plan`](/errors/x_link_requires_paid_plan) | 200 | Yes | An X post with a link needs the paid plan. |
 | [`publish_interrupted`](/errors/publish_interrupted) | 200 | Yes | The publish stopped before the variant was sent. |
 | [`approval_rejected`](/errors/approval_rejected) | 200 | No | The channel owner rejected the YouTube video or comment change. |
-| [`approval_unanswered`](/errors/approval_unanswered) | 200 | No | The channel owner did not approve the YouTube video before its scheduled time. |
 | [`publish_outcome_unknown`](/errors/publish_outcome_unknown) | 200 | No | Postrun could not confirm the post after the variant was sent, so the result is unknown. |
 | [`analytics_not_supported`](/errors/analytics_not_supported) | 200 | No | Postrun does not report metrics for this variant. |
 | [`analytics_no_data`](/errors/analytics_no_data) | 200 | Yes | The platform has no metrics for this variant. |

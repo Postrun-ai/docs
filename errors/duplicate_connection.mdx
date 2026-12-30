@@ -7,7 +7,7 @@ Two variants of the post use the same connection.
 
 ## When it happens
 
-A `POST /v1/posts`, `POST /v1/posts/validate`, or `PATCH /v1/posts/{id}` with `variants` has two variants with the same `connection_id`, so the post would publish twice to one platform account. Drafts and dry runs are refused too, and nothing is saved. A variant without a `connection_id` does not count. `errors` names the second variant's field, such as `variants.2.connection_id`, and `detail` names both variants.
+A `POST /v1/posts`, `POST /v1/posts/validate`, or `PATCH /v1/posts/{id}` with `variants` has two variants with the same `connection_id`, so the post would publish twice to one platform account. Drafts and dry runs are refused too, and nothing is saved. A variant without a `connection_id` does not count. `errors` names the field to change, such as `variants.2.connection_id`, and `detail` names both variants.
 
 ## How to resolve
 

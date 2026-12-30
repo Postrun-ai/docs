@@ -7,7 +7,7 @@ YouTube rejected the uploaded video.
 
 ## When it happens
 
-The upload created a video, and YouTube rejected it, for example as a duplicate of a video on the channel or for copyright. YouTube can reject it while it publishes, or later while it processes a published video. Then the variant becomes `failed` with this `error`, its `platform_status` becomes `rejected`, and Postrun sends `post.platform_status_changed` and `post.failed`. `message` has YouTube's reason and the video's ID, and `source.platform_code` is the reason. The rejected video stays on the channel, so Postrun never sends it again.
+The upload created a video, and YouTube rejected it, for example as a duplicate of a video on the channel or for copyright. YouTube can reject it while it publishes, or later while it processes a published video. Then the variant becomes `failed` with this `error`, its `platform_status` becomes `rejected`, and Postrun sends `post.platform_status_changed` and `post.failed`. `detail` has YouTube's reason and the video's ID, and `source.platform_code` is the reason. The rejected video stays on the channel, so Postrun does not send it again by itself.
 
 ## How to resolve
 

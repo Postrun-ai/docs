@@ -1,0 +1,28 @@
+---
+title: "publish_required"
+description: "The change needs a `publish`."
+---
+
+The change needs a `publish`.
+
+## When it happens
+
+A `PATCH /v1/posts/{id}` changed a `failed` variant without publishing it, or added a variant to a post whose `schedule_at` is null or has passed. The change alone would leave the variant unpublished, so nothing is saved. `errors` names the `publish` field to send, and `detail` names its value.
+
+## How to resolve
+
+Send the same change again with the `publish` that `detail` names: `now`, or `schedule` when the `schedule_at` of the post is still ahead.
+
+## What your user sees
+
+`display_error` is:
+
+> This change also has to publish the post. Please choose when to publish it.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `publish_required` |
+| Channel | Problem response, HTTP 422 |
+| Retryable | No. Change the request or its content before you send it again. |

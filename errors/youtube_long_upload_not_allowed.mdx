@@ -7,11 +7,11 @@ The YouTube channel cannot upload videos longer than 15 minutes.
 
 ## When it happens
 
-The video is longer than 15 minutes, and YouTube does not allow long uploads on the channel, because the owner has not verified the channel or YouTube has disabled long uploads for it. Postrun checks this only when it knows the video's duration. When you create, update or validate the post, the issue has 15 minutes in `allowed`, the duration in `got`, and the channel's status in `message`. At publish, the code is the variant's `error`.
+The video is longer than 15 minutes, and YouTube does not allow long uploads on the channel, because the owner has not verified the channel or YouTube has disabled long uploads for it. Postrun checks this only when it knows the video's duration. When you create, update or validate the post, the issue has 15 minutes in `allowed`, the duration in `got`, and the channel's status in `detail`. At publish, the code is the variant's `error`.
 
 ## How to resolve
 
-If the channel is not verified, ask its owner to verify it in YouTube Studio, under Settings, Channel, Feature eligibility. Postrun sees the change within 5 minutes. Then send the request again, or retry the post with `POST /v1/posts/{id}/retry`. If YouTube has disabled long uploads on the channel, trim the video to 15 minutes or less.
+If the channel is not verified, ask its owner to verify it in YouTube Studio, under Settings, Channel, Feature eligibility. Postrun sees the change within 5 minutes. Then send the request again, or publish the variant again with `PATCH /v1/posts/{id}` and `publish: "now"`. If YouTube has disabled long uploads on the channel, trim the video to 15 minutes or less.
 
 ## What your user sees
 

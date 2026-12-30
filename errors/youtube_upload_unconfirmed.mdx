@@ -1,17 +1,17 @@
 ---
 title: "youtube_upload_unconfirmed"
-description: "Postrun sent the whole video, but YouTube did not confirm the upload."
+description: "Postrun started sending the video, but YouTube did not confirm the upload."
 ---
 
-Postrun sent the whole video, but YouTube did not confirm the upload.
+Postrun started sending the video, but YouTube did not confirm the upload.
 
 ## When it happens
 
-Postrun sent the whole video to YouTube, and YouTube did not confirm the upload. The video may be on the channel, so Postrun never sends it again. For about an hour and a half after the failure, Postrun keeps checking the upload with YouTube. If YouTube confirms the video, the variant becomes `published` and Postrun sends `post.published`. If YouTube rejected the video or could not process it, the `error` becomes `youtube_video_rejected` or `youtube_processing_failed`, and Postrun sends `post.failed`. If YouTube reports that it holds only part of the video, the `error` becomes `youtube_upload_failed`, and Postrun sends `post.failed`. After each of these changes, Postrun sends `post.completed` again. Otherwise the variant keeps this `error`. Returned as the variant's `error`.
+Postrun started sending the video to YouTube, and YouTube did not confirm the upload. The video may be on the channel, so the variant becomes `unconfirmed` and Postrun does not send it again by itself. For about an hour and a half, Postrun keeps checking the upload with YouTube. If YouTube confirms the video, the variant becomes `published` and Postrun sends `post.published`. If YouTube rejected the video or could not process it, the variant becomes `failed`, its `error` becomes `youtube_video_rejected` or `youtube_processing_failed`, and Postrun sends `post.failed`. If YouTube reports that it holds only part of the video, the variant becomes `failed`, its `error` becomes `youtube_upload_failed`, and Postrun sends `post.failed`. After each of these changes, Postrun sends `post.completed` again. Otherwise the variant stays `unconfirmed`. Returned as the variant's `error`.
 
 ## How to resolve
 
-Wait an hour and a half, then retrieve the post. If the variant still has this `error`, check the channel in YouTube Studio. If the video is not there, create a new post.
+Wait an hour and a half, then retrieve the post. If the variant is still `unconfirmed`, check the channel in YouTube Studio. If the video is not there, publish the variant again with `publish: "now"` and `confirm_not_live: true`.
 
 ## What your user sees
 

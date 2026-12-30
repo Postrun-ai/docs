@@ -7,11 +7,11 @@ TikTok had not finished processing the post, and it may still publish.
 
 ## When it happens
 
-Postrun sent the post to TikTok, and TikTok had not finished processing it, or its status could not be read, when the publish ended. TikTok may still publish it, so Postrun never sends it again. Returned as the variant's `error`.
+Postrun sent the post to TikTok, and TikTok had not finished processing it, or its status could not be read, when the publish ended. TikTok may still publish it, so the variant becomes `unconfirmed` and Postrun does not send it again by itself. Returned as the variant's `error`.
 
 ## How to resolve
 
-Check the TikTok account for the post. If it never appears, create a new post.
+Check the TikTok account for the post. If it never appears, publish the variant again with `publish: "now"` and `confirm_not_live: true`.
 
 ## What your user sees
 

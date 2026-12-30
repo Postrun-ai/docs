@@ -7,11 +7,11 @@ The caption file is not a valid SRT or WebVTT file.
 
 ## When it happens
 
-The uploaded caption file is not UTF-8 text, has a line that breaks the SRT or WebVTT format, or has no cues. A line that breaks the format is a timing line that is malformed, missing, or ends before it starts, or a WebVTT header or cue setting that is not valid. The media asset's `status` becomes `failed`, with this code in `error`. `message` names the line number and what is wrong with it.
+The uploaded caption file is not UTF-8 text, has a line that breaks the SRT or WebVTT format, or has no cues. A line that breaks the format is a timing line that is malformed, missing, or ends before it starts, or a WebVTT header or cue setting that is not valid. The media asset's `status` becomes `failed`, with this code in `error`. `detail` names the line number and what is wrong with it.
 
 ## How to resolve
 
-Fix the line that `message` names, save the file as UTF-8, and upload it as a new media asset.
+Fix the line that `detail` names, save the file as UTF-8, and upload it as a new media asset.
 
 ## What your user sees
 

@@ -7,11 +7,11 @@ A media asset in the variant is not ready yet.
 
 ## When it happens
 
-A variant uses a media asset whose `status` is not `ready` yet, because its upload or processing has not finished. A saved post whose media asset no longer exists also gets this code. Reported in `not_publishable` errors and `POST /v1/posts/validate` issues.
+A `PATCH /v1/variants/{id}` sets a thumbnail whose media asset is not `ready` yet, because its upload or processing has not finished. It appears in the `errors` of a `validation_failed` error. A saved post whose media asset no longer exists also gets this code, in the `errors` of `not_publishable`. Creating, updating or scheduling a post with a media asset that is still processing is not an error: its variant waits as `waiting_for_media`. When a media asset is still not `ready` 1 hour after the variant was due to publish, the variant becomes `failed` with this code.
 
 ## How to resolve
 
-Wait until the media asset's `status` is `ready`, then send the request again. Retrieve the asset with `GET /v1/media/{id}` to check it. If the asset no longer exists, upload the file again and use the new ID.
+Wait until the media asset's `status` is `ready`, then send the request again. For a `failed` variant, send `publish` in its entry with `PATCH /v1/posts/{id}`. Retrieve the asset with `GET /v1/media/{id}` to check it. If the asset no longer exists, upload the file again and use the new ID.
 
 ## What your user sees
 

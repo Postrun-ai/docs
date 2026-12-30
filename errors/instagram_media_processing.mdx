@@ -7,11 +7,11 @@ Instagram had not finished processing the media.
 
 ## When it happens
 
-Instagram had not finished processing the media in time, or reported a temporary failure while it prepared the media, so the post was not published. `message` gives Instagram's reason when it sends one. Returned as the variant's `error`.
+Instagram had not finished processing the media in time, or reported a temporary failure while it prepared the media, so the post was not published. `detail` gives Instagram's reason when it sends one. Returned as the variant's `error`.
 
 ## How to resolve
 
-Retry the post later with `POST /v1/posts/{id}/retry`.
+Publish the variant again later with `PATCH /v1/posts/{id}` and `publish: "now"`.
 
 ## What your user sees
 

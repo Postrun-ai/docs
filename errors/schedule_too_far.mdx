@@ -1,0 +1,28 @@
+---
+title: "schedule_too_far"
+description: "The `schedule_at` is more than 2 years in the future."
+---
+
+The `schedule_at` is more than 2 years in the future.
+
+## When it happens
+
+A `POST /v1/posts` or `PATCH /v1/posts/{id}` scheduled the post for a `schedule_at` more than 2 years from now. Nothing is saved or scheduled. `errors` holds one entry whose `field` is `schedule_at`, the same entry that `POST /v1/posts/validate` reports in `issues`. When the post has other problems too, the request fails with `not_publishable` instead, and its `errors` starts with this entry.
+
+## How to resolve
+
+Send a `schedule_at` at most 2 years in the future.
+
+## What your user sees
+
+`display_error` is:
+
+> We can schedule posts up to 2 years ahead. Please choose an earlier time.
+
+## Reference
+
+| Field | Value |
+| --- | --- |
+| Code | `schedule_too_far` |
+| Channel | Problem response, HTTP 422 |
+| Retryable | No. Change the request or its content before you send it again. |

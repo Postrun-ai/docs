@@ -11,7 +11,7 @@ Instagram expired the media it had prepared for the post, or could no longer fin
 
 ## How to resolve
 
-Retry the post with `POST /v1/posts/{id}/retry`. Each publish prepares the media again.
+Publish the variant again with `PATCH /v1/posts/{id}` and `publish: "now"`. Each publish prepares the media again.
 
 ## What your user sees
 

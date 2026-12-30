@@ -7,7 +7,7 @@ The platform did not delete the published post.
 
 ## When it happens
 
-`POST /v1/posts/{id}/variants/{variant_id}/unpublish` asked the platform to delete the published post, and the platform returned an error that is not about authorization. `detail` has the platform's message, and `source` has the platform and its own error code. The variant is unchanged. On X, some later tweets of a thread can already be deleted.
+`POST /v1/variants/{id}/unpublish` asked the platform to delete the published post, and the platform returned an error that is not about authorization. Or the platform did not answer, so the post may or may not be deleted. `detail` says what happened, in the platform's own words when it gave a message. `source` has the platform, and its error code when it sent one. The variant is unchanged. On X, some later tweets of a thread can already be deleted.
 
 ## How to resolve
 

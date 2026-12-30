@@ -7,11 +7,11 @@ Your account has no publishes left, and the automatic charge did not go through.
 
 ## When it happens
 
-When the variant was due to publish, your account had no publishes left. The automatic charge that adds more did not go through, or needs the cardholder to confirm it. That charge starts the $29 plan when the free publishes run out, or adds 1,000 publishes for $15 on the paid plan. `message` names the reason. The variant becomes `failed` and nothing is sent. The post's other variants are not affected.
+When the variant was due to publish, your account had no publishes left. The automatic charge that adds more did not go through, or needs the cardholder to confirm it. That charge starts the $29 plan when the free publishes run out, or adds 1,000 publishes for $15 on the paid plan. `detail` names the reason. The variant becomes `failed` and nothing is sent. The post's other variants are not affected.
 
 ## How to resolve
 
-Update the card on the billing page of the Postrun dashboard, then retry the post with `POST /v1/posts/{id}/retry`.
+Update the card on the billing page of the Postrun dashboard, then publish the variant again with `PATCH /v1/posts/{id}` and `publish: "now"`.
 
 ## What your user sees
 

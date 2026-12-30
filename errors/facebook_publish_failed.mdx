@@ -1,17 +1,17 @@
 ---
 title: "facebook_publish_failed"
-description: "The publish to Facebook failed, and the post may be live."
+description: "Facebook did not confirm the post, and the post may be live."
 ---
 
-The publish to Facebook failed, and the post may be live.
+Facebook did not confirm the post, and the post may be live.
 
 ## When it happens
 
-The request to Facebook ended without a clear answer, or Facebook returned an error that matches no more specific code while it made the post live. The post may be live on Facebook, so Postrun never sends it again. `message` describes the failure. When Facebook answered, `source` carries Meta's code, and `display_error` can carry Facebook's own explanation. Returned as the variant's `error`.
+The request to Facebook ended without a clear answer, or Facebook returned an error that matches no more specific code while it made the post live. The post may be live on Facebook, so the variant becomes `unconfirmed` and Postrun does not send it again by itself. `detail` describes the failure. When Facebook answered, `source` carries Meta's code, and `display_error` can carry Facebook's own explanation. Returned as the variant's `error`.
 
 ## How to resolve
 
-Check the Page for the post. If it is not there, read `message`, fix the cause if it is in the post or its media, and create a new post. If the failure repeats, contact support with `message`.
+Check the Page for the post. If it is not there, read `detail`, fix the cause if it is in the post or its media, and publish the variant again with `publish: "now"` and `confirm_not_live: true`. If the failure repeats, contact support with `detail`.
 
 ## What your user sees
 

@@ -11,7 +11,7 @@ Instagram reported the account's authorization as invalid or expired, or missing
 
 ## How to resolve
 
-Ask your user to reconnect the Instagram account and grant every permission it asks for. Then retry the post with `POST /v1/posts/{id}/retry`.
+Ask your user to reconnect the Instagram account and grant every permission it asks for. Then publish the variant again with `PATCH /v1/posts/{id}` and `publish: "now"`.
 
 ## What your user sees
 

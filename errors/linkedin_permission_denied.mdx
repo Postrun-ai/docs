@@ -11,7 +11,7 @@ LinkedIn refused the action for lack of permission. The authorization may lack a
 
 ## How to resolve
 
-Ask your user to reconnect the LinkedIn account and grant every permission it asks for. For a Company Page, the member must be an administrator of the Page. Then retry the post with `POST /v1/posts/{id}/retry`.
+Ask your user to reconnect the LinkedIn account and grant every permission it asks for. For a Company Page, the member must be an administrator of the Page. Then publish the variant again with `PATCH /v1/posts/{id}` and `publish: "now"`.
 
 ## What your user sees
 
