@@ -10354,6 +10354,12 @@
             "format": "uri",
             "description": "The URL of your square icon, shown next to the platform logo. An https URL, at most 2,048 characters."
           },
+          "favicon_url": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri",
+            "description": "The URL of your favicon, the icon in the browser tab of the page. An https URL, at most 2,048 characters. Without it, the tab shows Postrun's favicon, even when you set `icon_url`."
+          },
           "appearance": {
             "enum": [
               "auto",
@@ -10411,7 +10417,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "How the hosted page of a link looks. Every field is optional, and a field you leave out uses Postrun's neutral theme. The page and its message for a link that no longer works both use it."
+        "description": "How the hosted page of a link looks. Every field is optional. A `display_name`, `logo_url`, `icon_url` or footer link you leave out is not shown. Any other field you leave out uses Postrun's default. The page and its message for a link that no longer works both use it."
       },
       "LinkBrandingColors": {
         "type": "object",
